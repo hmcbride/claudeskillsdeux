@@ -1,5 +1,5 @@
-# Kept on disk, not published: these two apps reuse a colleague's page code
-# (and, in ccar_f_drill, their questions) that has not been cleared for release.
+# Earlier local versions, kept on disk and not published. The published
+# Architect drills are ccar-f-drill and ccar-p-drill.
 ccar_f_drill/
 ccar_p_drill/
 

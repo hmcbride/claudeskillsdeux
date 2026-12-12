@@ -1,0 +1,2552 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practice</title>
+<style>
+/* ------------------------------------------------------------------
+   Colour tokens. Light is the default; dark applies when the system
+   asks for it (unless the learner chose light) or when chosen by hand.
+   The dark block appears twice on purpose: once for the media query,
+   once for the manual override.
+   ------------------------------------------------------------------ */
+:root {
+  color-scheme: light;
+  --bg: #f4f3ee; --surface: #ffffff; --surface-2: #eceae3;
+  --ink: #1e2227; --ink-2: #4b535c;
+  --line: #d3d0c7; --line-strong: #8b887f;
+  --accent: #2b5c8a; --accent-ink: #ffffff; --accent-soft: #e4edf6;
+  --good: #1c6a38; --good-bg: #e2f2e6;
+  --bad: #a1261d; --bad-bg: #fae6e3;
+  --warn: #7a4a00; --warn-bg: #fcefd3;
+  --focus: #0b57d0; --flag: #b45309;
+  /* accuracy shading for the objective grid, low to high */
+  --acc1: #f7dbd6; --acc2: #fae9c6; --acc3: #dcefd8; --acc4: #b7dfbf;
+  /* domain palette: ten colours, assigned to domains in order */
+  --d1: #2f6fb0; --d2: #b3541e; --d3: #2e7d5b; --d4: #8a4fa8; --d5: #a8323e;
+  --d6: #1f7f8c; --d7: #8a6d00; --d8: #5b5fc7; --d9: #b0447f; --d10: #5f6b2e;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #14171b; --surface: #1c2025; --surface-2: #272c33;
+    --ink: #e7e9eb; --ink-2: #adb5be;
+    --line: #3a4149; --line-strong: #737c87;
+    --accent: #8fbbe9; --accent-ink: #0f1720; --accent-soft: #1f3044;
+    --good: #7fd39b; --good-bg: #17341f;
+    --bad: #f3a59d; --bad-bg: #41201c;
+    --warn: #f1c373; --warn-bg: #3d2f11;
+    --focus: #9cc5ff; --flag: #f2a557;
+    --acc1: #4d2622; --acc2: #4b3b17; --acc3: #21402c; --acc4: #1c5634;
+    --d1: #6fa8e0; --d2: #e08a55; --d3: #5fc296; --d4: #b98bd6; --d5: #e57882;
+    --d6: #56bccb; --d7: #d1b040; --d8: #9296ee; --d9: #e07fb3; --d10: #a3b35c;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #14171b; --surface: #1c2025; --surface-2: #272c33;
+  --ink: #e7e9eb; --ink-2: #adb5be;
+  --line: #3a4149; --line-strong: #737c87;
+  --accent: #8fbbe9; --accent-ink: #0f1720; --accent-soft: #1f3044;
+  --good: #7fd39b; --good-bg: #17341f;
+  --bad: #f3a59d; --bad-bg: #41201c;
+  --warn: #f1c373; --warn-bg: #3d2f11;
+  --focus: #9cc5ff; --flag: #f2a557;
+  --acc1: #4d2622; --acc2: #4b3b17; --acc3: #21402c; --acc4: #1c5634;
+  --d1: #6fa8e0; --d2: #e08a55; --d3: #5fc296; --d4: #b98bd6; --d5: #e57882;
+  --d6: #56bccb; --d7: #d1b040; --d8: #9296ee; --d9: #e07fb3; --d10: #a3b35c;
+}
+
+/* Each domain gets one palette colour through --dc. */
+.dc0 { --dc: var(--d1); } .dc1 { --dc: var(--d2); } .dc2 { --dc: var(--d3); }
+.dc3 { --dc: var(--d4); } .dc4 { --dc: var(--d5); } .dc5 { --dc: var(--d6); }
+.dc6 { --dc: var(--d7); } .dc7 { --dc: var(--d8); } .dc8 { --dc: var(--d9); }
+.dc9 { --dc: var(--d10); }
+
+/* ---------- base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 1.0625rem/1.55 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+h1, h2, h3 { line-height: 1.25; margin: 0 0 .5rem; }
+h1 { font-size: 1.55rem; }
+h2 { font-size: 1.2rem; }
+h3 { font-size: 1.05rem; }
+p { margin: 0 0 .75rem; }
+a { color: var(--accent); }
+ul, ol { margin: 0 0 .75rem; padding-left: 1.3rem; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+/* headings and panels that only receive focus from script do not need a ring */
+[tabindex="-1"]:focus { outline: none; }
+.visually-hidden {
+  position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+.muted { color: var(--ink-2); }
+.small { font-size: .9rem; }
+.prose { white-space: pre-line; overflow-wrap: anywhere; }
+.good { color: var(--good); }
+.bad { color: var(--bad); }
+
+/* ---------- top bar ---------- */
+.skip {
+  position: absolute; left: .5rem; top: -4rem; z-index: 30; padding: .5rem .8rem;
+  background: var(--surface); color: var(--ink); border: 2px solid var(--focus); border-radius: 8px;
+}
+.skip:focus { top: .5rem; }
+.topbar { background: var(--surface); border-bottom: 1px solid var(--line); }
+.topbar-in {
+  max-width: 56rem; margin: 0 auto; padding: .55rem 1rem;
+  display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1rem;
+}
+.brand { display: flex; align-items: baseline; gap: .5rem; min-width: 0; color: var(--ink); text-decoration: none; margin-right: auto; }
+.brand-code { font-weight: 700; white-space: nowrap; }
+.brand-name { color: var(--ink-2); font-size: .9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 22rem; }
+.nav { display: flex; flex-wrap: wrap; gap: .2rem; }
+.nav a {
+  display: inline-block; padding: .45rem .75rem; border-radius: 8px;
+  color: var(--ink); text-decoration: none; border: 1px solid transparent;
+}
+.nav a:hover { background: var(--surface-2); }
+.nav a[aria-current="page"] { background: var(--accent-soft); border-color: var(--accent); font-weight: 600; }
+.topbar-tools { display: flex; align-items: center; gap: .5rem; }
+.timer-chip {
+  display: inline-flex; align-items: center; gap: .35rem; padding: .3rem .65rem; border-radius: 999px;
+  border: 1px solid var(--line-strong); color: var(--ink); text-decoration: none;
+  font-variant-numeric: tabular-nums; font-weight: 600; font-size: .95rem;
+}
+.timer-chip.is-warn { background: var(--warn-bg); color: var(--warn); border-color: var(--warn); }
+
+/* ---------- layout ---------- */
+.wrap { max-width: 56rem; margin: 0 auto; padding: 1rem; }
+main { display: block; padding-bottom: 3rem; }
+.page-head { margin: .5rem 0 1rem; }
+.eyebrow { margin: 0 0 .15rem; font-size: .85rem; font-weight: 600; letter-spacing: .03em; text-transform: uppercase; color: var(--ink-2); }
+.lead { color: var(--ink-2); max-width: 44rem; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 1.1rem 1.2rem; margin: 0 0 1rem; }
+.card > :last-child { margin-bottom: 0; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+.cards .card { margin: 0; display: flex; flex-direction: column; }
+.cards .card .row { margin-top: auto; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.spread { justify-content: space-between; }
+.section-title { margin-top: 1.5rem; }
+
+/* ---------- buttons and form controls ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .35rem;
+  min-height: 2.75rem; padding: .5rem 1rem; border-radius: 8px;
+  border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink);
+  font: inherit; text-decoration: none; cursor: pointer;
+}
+.btn:hover { background: var(--surface-2); }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.btn-primary:hover { background: var(--accent); filter: brightness(1.08); }
+.btn-danger { border-color: var(--bad); color: var(--bad); }
+.btn-small { min-height: 2.25rem; padding: .3rem .7rem; font-size: .92rem; }
+.btn:disabled, .btn[aria-disabled="true"] { opacity: .5; cursor: not-allowed; filter: none; }
+.btn-flag[aria-pressed="true"] { background: var(--warn-bg); border-color: var(--flag); color: var(--warn); font-weight: 600; }
+select {
+  font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line-strong);
+  border-radius: 8px; padding: .45rem .6rem; min-height: 2.6rem; max-width: 100%;
+}
+input[type="radio"], input[type="checkbox"] { accent-color: var(--accent); width: 1.15rem; height: 1.15rem; flex: none; }
+fieldset { border: 0; padding: 0; margin: 0 0 1.1rem; min-width: 0; }
+legend { padding: 0; font-weight: 600; margin-bottom: .45rem; }
+.option { display: inline-flex; align-items: center; gap: .5rem; padding: .35rem .2rem; cursor: pointer; }
+.scope-row { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .8rem; margin-bottom: .35rem; }
+.scope-row .option { min-width: 9.5rem; }
+.scope-row select { flex: 1 1 14rem; min-width: 0; }
+.segmented { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; }
+
+/* ---------- notices ---------- */
+.notice { border: 1px solid var(--line-strong); border-left-width: 5px; border-radius: 8px; padding: .8rem 1rem; margin: 0 0 1rem; background: var(--surface); }
+.notice-warn { border-color: var(--warn); background: var(--warn-bg); }
+.notice-bad { border-color: var(--bad); background: var(--bad-bg); }
+.notice > :last-child { margin-bottom: 0; }
+.notice summary { cursor: pointer; font-weight: 600; }
+.notice ul { margin-top: .5rem; max-height: 16rem; overflow: auto; }
+
+/* ---------- stats, bars, tags ---------- */
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: .9rem 1.1rem; }
+.stat-label { margin: 0; font-size: .9rem; font-weight: 600; color: var(--ink-2); }
+.stat-value { margin: .1rem 0 .2rem; font-size: 1.8rem; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.stat-note { margin: 0; font-size: .88rem; color: var(--ink-2); }
+.bar { display: block; position: relative; height: .7rem; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); }
+.bar-fill { display: block; height: 100%; border-radius: 999px; background: var(--dc, var(--accent)); }
+.bar-pass { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: var(--ink); }
+.meter { height: .4rem; border-radius: 999px; background: var(--surface-2); overflow: hidden; margin: .4rem 0 1rem; }
+.meter > span { display: block; height: 100%; background: var(--accent); }
+.tags { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0 0 .7rem; }
+.tag {
+  display: inline-flex; align-items: center; gap: .4rem; padding: .12rem .65rem; border-radius: 999px;
+  border: 1px solid var(--line-strong); background: var(--surface); font-size: .86rem;
+}
+.tag-dom { border-color: var(--dc); }
+.tag-dom::before, .dot::before { content: ""; width: .65rem; height: .65rem; border-radius: 50%; background: var(--dc); flex: none; display: inline-block; }
+.dot { display: inline-flex; align-items: center; gap: .45rem; }
+.badge { display: inline-block; padding: .08rem .55rem; border-radius: 6px; font-size: .86rem; font-weight: 700; }
+.badge-select { background: var(--accent); color: var(--accent-ink); margin-right: .45rem; }
+.domain-row { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: .3rem 1rem; align-items: center; padding: .55rem 0; border-top: 1px solid var(--line); }
+.domain-row:first-of-type { border-top: 0; }
+.domain-row p { margin: 0; }
+@media (max-width: 34rem) { .domain-row { grid-template-columns: 1fr; } }
+
+/* ---------- question views ---------- */
+.run-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: .5rem 1rem; }
+.run-title { margin: 0; font-size: 1.25rem; }
+.scenario { border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); padding: .6rem .9rem; margin: 0 0 .9rem; }
+.scenario summary { cursor: pointer; font-weight: 600; }
+.scenario p { margin: .5rem 0 .2rem; }
+.prompt { font-size: 1.15rem; font-weight: 600; line-height: 1.45; margin: 0 0 .9rem; }
+.choices { margin: 0; padding: 0; list-style: none; }
+.choice {
+  display: flex; align-items: flex-start; gap: .7rem; padding: .8rem .9rem; margin: 0 0 .6rem;
+  border: 1px solid var(--line-strong); border-radius: 10px; background: var(--surface); cursor: pointer;
+}
+.choice input { margin: .25rem 0 0; }
+.choice:hover { background: var(--surface-2); }
+.choice:focus-within { border-color: var(--focus); }
+.choice-letter { font-weight: 700; min-width: 1.5rem; flex: none; }
+.choice-text { flex: 1; min-width: 0; overflow-wrap: anywhere; white-space: pre-line; }
+.choice.is-picked { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+.choice.review { cursor: default; }
+.choice.review:hover { background: var(--surface); }
+.choice.is-right, .choice.is-right:hover { border-color: var(--good); background: var(--good-bg); box-shadow: inset 0 0 0 1px var(--good); }
+.choice.is-wrong, .choice.is-wrong:hover { border-color: var(--bad); background: var(--bad-bg); box-shadow: inset 0 0 0 1px var(--bad); }
+.choice-mark { display: block; margin-top: .2rem; font-size: .9rem; font-weight: 700; white-space: normal; }
+.hint { color: var(--ink-2); font-size: .92rem; margin: 0; }
+.hint.is-alert { color: var(--bad); font-weight: 600; }
+.feedback { border-radius: 10px; border: 1px solid var(--line-strong); border-left-width: 6px; padding: .9rem 1rem; margin: 1rem 0 0; }
+.feedback.is-good { border-color: var(--good); background: var(--good-bg); }
+.feedback.is-bad { border-color: var(--bad); background: var(--bad-bg); }
+.feedback > :last-child { margin-bottom: 0; }
+.feedback-title { font-size: 1.15rem; margin: 0 0 .5rem; }
+.label { font-weight: 700; margin: .6rem 0 .2rem; font-size: .92rem; }
+.refs ul { margin-bottom: 0; }
+.card > .actionbar {
+  position: sticky; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: .6rem .9rem;
+  margin: 1rem -1.2rem -1.1rem; padding: .7rem 1.2rem; padding-bottom: max(.7rem, env(safe-area-inset-bottom));
+  background: var(--surface); border-top: 1px solid var(--line); border-radius: 0 0 12px 12px;
+}
+.actionbar .hint { flex: 1 1 12rem; }
+
+/* ---------- mock exam ---------- */
+.mock-head {
+  position: sticky; top: 0; z-index: 6; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem 1rem;
+  background: var(--bg); padding: .5rem 0; border-bottom: 1px solid var(--line); margin-bottom: 1rem;
+}
+.timer {
+  display: inline-flex; align-items: baseline; gap: .4rem; padding: .3rem .8rem; border-radius: 8px;
+  border: 1px solid var(--line-strong); background: var(--surface); font-variant-numeric: tabular-nums;
+}
+.timer-label { font-size: .85rem; color: var(--ink-2); }
+.timer-text { font-size: 1.25rem; font-weight: 700; }
+.timer.is-warn { background: var(--warn-bg); border-color: var(--warn); color: var(--warn); }
+.timer.is-warn .timer-label { color: var(--warn); }
+.nav-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(2.75rem, 1fr)); gap: .45rem; margin: .6rem 0; }
+.nav-btn {
+  position: relative; height: 2.75rem; border-radius: 8px; border: 1px dashed var(--line-strong);
+  background: var(--surface); color: var(--ink); font: inherit; font-variant-numeric: tabular-nums; cursor: pointer;
+}
+.nav-btn.is-answered { background: var(--accent); border: 1px solid var(--accent); color: var(--accent-ink); font-weight: 600; }
+.nav-btn.is-flagged::after {
+  content: ""; position: absolute; top: -5px; right: -5px; width: .85rem; height: .85rem; border-radius: 50%;
+  background: var(--flag); border: 2px solid var(--surface);
+}
+.nav-btn.is-current { box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--ink); }
+.legend { display: flex; flex-wrap: wrap; gap: .3rem 1.1rem; font-size: .88rem; color: var(--ink-2); margin: 0 0 .6rem; padding: 0; list-style: none; }
+.legend li { display: inline-flex; align-items: center; gap: .4rem; }
+.swatch { display: inline-block; width: 1.1rem; height: 1.1rem; border-radius: 4px; border: 1px dashed var(--line-strong); background: var(--surface); position: relative; }
+.swatch.is-answered { background: var(--accent); border: 1px solid var(--accent); }
+.swatch.is-flag { border: 0; border-radius: 50%; width: .8rem; height: .8rem; background: var(--flag); }
+.swatch.acc0 { border-style: solid; background: var(--surface-2); }
+.swatch.acc1 { border-style: solid; background: var(--acc1); }
+.swatch.acc2 { border-style: solid; background: var(--acc2); }
+.swatch.acc3 { border-style: solid; background: var(--acc3); }
+.swatch.acc4 { border-style: solid; background: var(--acc4); }
+.verdict { border-left: 6px solid var(--line-strong); }
+.verdict.is-good { border-left-color: var(--good); }
+.verdict.is-bad { border-left-color: var(--bad); }
+.verdict-score { font-size: 2.4rem; font-weight: 700; line-height: 1.1; margin: 0 0 .2rem; font-variant-numeric: tabular-nums; }
+
+/* ---------- review lists ---------- */
+.review-item { border: 1px solid var(--line); border-left: 5px solid var(--line-strong); border-radius: 8px; background: var(--surface); margin: 0 0 .5rem; }
+.review-item.is-good { border-left-color: var(--good); }
+.review-item.is-bad { border-left-color: var(--bad); }
+.review-item > summary { display: flex; align-items: baseline; gap: .6rem; padding: .6rem .8rem; cursor: pointer; list-style: none; }
+.review-item > summary::-webkit-details-marker { display: none; }
+/* a flex summary loses its built-in triangle, so draw one */
+.review-item > summary::before { content: "\25B8"; flex: none; color: var(--ink-2); }
+.review-item[open] > summary::before { content: "\25BE"; }
+.review-num { flex: none; font-variant-numeric: tabular-nums; color: var(--ink-2); min-width: 1.8rem; }
+.review-status { flex: none; font-weight: 700; font-size: .9rem; white-space: nowrap; }
+.review-flag { flex: none; font-size: .8rem; font-weight: 600; color: var(--warn); border: 1px solid var(--flag); border-radius: 6px; padding: 0 .35rem; }
+.review-prompt { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.review-item[open] > summary .review-prompt { white-space: normal; }
+.review-body { padding: .2rem .9rem .9rem; border-top: 1px solid var(--line); }
+.review-body > :first-child { margin-top: .7rem; }
+
+/* ---------- progress ---------- */
+.obj-group { margin: 0 0 1.1rem; }
+.obj-group h3 { margin-bottom: .5rem; }
+.obj-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr)); gap: .6rem; }
+.obj-cell {
+  display: flex; flex-direction: column; gap: .15rem; text-align: left; min-height: 5.6rem; padding: .6rem .7rem;
+  border: 1px solid var(--line-strong); border-left: 6px solid var(--dc); border-radius: 8px;
+  background: var(--surface-2); color: var(--ink); font: inherit; cursor: pointer;
+}
+.obj-cell:hover { filter: brightness(.97); }
+.obj-cell:disabled { cursor: not-allowed; opacity: .6; }
+.obj-cell.acc1 { background: var(--acc1); } .obj-cell.acc2 { background: var(--acc2); }
+.obj-cell.acc3 { background: var(--acc3); } .obj-cell.acc4 { background: var(--acc4); }
+.obj-id { font-weight: 700; }
+.obj-name { font-size: .92rem; overflow-wrap: anywhere; }
+.obj-stats { margin-top: auto; font-size: .86rem; font-variant-numeric: tabular-nums; }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+th, td { text-align: left; padding: .45rem .6rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: .85rem; color: var(--ink-2); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+caption { text-align: left; }
+
+/* ---------- dialog ---------- */
+dialog.dialog {
+  position: fixed; top: 50%; left: 50%; right: auto; bottom: auto; transform: translate(-50%, -50%); margin: 0; z-index: 50;
+  width: min(32rem, calc(100vw - 2rem)); max-height: calc(100vh - 2rem); overflow: auto;
+  padding: 1.2rem 1.3rem; border: 1px solid var(--line-strong); border-radius: 12px;
+  background: var(--surface); color: var(--ink); box-shadow: 0 10px 40px rgba(0, 0, 0, .35);
+}
+dialog.dialog::backdrop { background: rgba(0, 0, 0, .5); }
+.dialog-title { font-size: 1.2rem; margin: 0 0 .6rem; }
+.dialog-body > :last-child { margin-bottom: 0; }
+.dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .6rem; margin-top: 1.1rem; }
+.dialog textarea { width: 100%; min-height: 12rem; font: .85rem/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--ink); background: var(--surface-2); border: 1px solid var(--line-strong); border-radius: 8px; padding: .5rem; }
+
+@media (max-width: 40rem) {
+  body { font-size: 1rem; }
+  .wrap { padding: .75rem; }
+  .card { padding: .95rem 1rem; }
+  .card > .actionbar { margin: 1rem -1rem -.95rem; padding-left: 1rem; padding-right: 1rem; }
+  .brand-name { max-width: 60vw; }
+  .nav { width: 100%; order: 3; }
+  .nav a { padding: .45rem .6rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .btn, .nav a, .choice { transition: background-color .12s ease, border-color .12s ease; }
+}
+</style>
+<script>
+/* Records what went wrong while data.js was being fetched or run, so the
+   app can explain it instead of showing a blank page. */
+window.__drillBoot = { missing: false, errors: [] };
+window.addEventListener('error', function (e) {
+  if (e && e.message && window.__drillBoot.errors.length < 5) {
+    window.__drillBoot.errors.push(String(e.message) + (e.lineno ? ' (line ' + e.lineno + ')' : ''));
+  }
+});
+</script>
+<script src="data.js" onerror="window.__drillBoot.missing = true"></script>
+<script>
+/* Apply a remembered light or dark choice before the first paint. */
+(function () {
+  try {
+    var d = window.DRILL_DATA;
+    var code = d && d.exam && (typeof d.exam.code === 'string' || typeof d.exam.code === 'number') ? String(d.exam.code).trim() : '';
+    var raw = window.localStorage.getItem('drill:' + (code || 'exam') + ':v1');
+    var theme = raw ? JSON.parse(raw).theme : null;
+    if (theme === 'light' || theme === 'dark') document.documentElement.setAttribute('data-theme', theme);
+  } catch (e) { /* storage unavailable or unreadable: stay on the system setting */ }
+})();
+</script>
+</head>
+<body>
+<a class="skip" href="#/home" id="skipLink">Skip to content</a>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="#/home" id="brand">
+      <span class="brand-code" id="brandCode">Practice</span>
+      <span class="brand-name" id="brandName"></span>
+    </a>
+    <nav class="nav" id="nav" aria-label="Views" hidden>
+      <a href="#/home" id="nav-home">Home</a>
+      <a href="#/practice" id="nav-practice">Practice</a>
+      <a href="#/mock" id="nav-mock">Mock exam</a>
+      <a href="#/progress" id="nav-progress">Progress</a>
+    </nav>
+    <div class="topbar-tools">
+      <a class="timer-chip" href="#/mock" id="timerChip" hidden><span class="visually-hidden">Mock exam time left: </span><span id="timerChipText"></span></a>
+      <button type="button" class="btn btn-small" id="themeBtn" hidden>Theme: Auto</button>
+    </div>
+  </div>
+</header>
+<div class="wrap">
+  <div id="notices"></div>
+  <main id="main" tabindex="-1">
+    <noscript><p>This practice app needs JavaScript to run.</p></noscript>
+  </main>
+</div>
+<div id="live" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ==================================================================
+     Constants
+     ================================================================== */
+  var LETTERS = 'ABCDEFGHI';
+  var LENGTHS = [10, 20, 40];            // practice session lengths on offer
+  var RECENT_N = 50;                     // answers counted for "recent accuracy"
+  var MAX_SESSIONS = 300;                // history entries kept
+  var WARN_MS = 5 * 60 * 1000;           // mock timer turns to the warning colour here
+  var IDLE_CAP_MS = 10 * 60 * 1000;      // a longer gap between actions is not counted as study time
+  var PALETTE_SIZE = 10;                 // number of .dcN classes in the CSS
+  var ROUTES = ['home', 'practice', 'mock', 'progress'];
+  var ROUTE_NAMES = { home: 'Home', practice: 'Practice', mock: 'Mock exam', progress: 'Progress' };
+  var KIND_LABEL = { practice: 'Practice', review: 'Review mistakes', mock: 'Mock exam' };
+  var THEME_LABEL = { auto: 'Auto', light: 'Light', dark: 'Dark' };
+
+  var boot = window.__drillBoot || { missing: false, errors: [] };
+  var rootEl = document.documentElement;
+  var mainEl = document.getElementById('main');
+  var noticesEl = document.getElementById('notices');
+  var liveEl = document.getElementById('live');
+  var navEl = document.getElementById('nav');
+  var themeBtn = document.getElementById('themeBtn');
+  var chipEl = document.getElementById('timerChip');
+  var chipText = document.getElementById('timerChipText');
+  var navLinks = {
+    home: document.getElementById('nav-home'),
+    practice: document.getElementById('nav-practice'),
+    mock: document.getElementById('nav-mock'),
+    progress: document.getElementById('nav-progress')
+  };
+
+  /* App state. DATA is the validated data file; store is what is saved;
+     ui is what only matters while the page is open. */
+  var DATA = null;
+  var store = null;
+  var storageKey = '';
+  var storageOK = true;
+  var storageWasCorrupt = false;
+  var dlgState = null;
+  var announceTimer = null;
+  var ui = {
+    route: 'home',
+    keys: null,              // { pick: fn(position), enter: fn } while a question is on screen
+    focusEl: null,           // element a view wants focused after it is drawn
+    timers: [],              // countdown elements inside the current view
+    scope: { type: 'all', domain: '', objective: '', scenario: '' },
+    pq: null,                // practice question on screen: { index, id, order, picked, submitted, ok }
+    practiceTick: 0,         // when study time was last accounted for
+    summary: null,           // finished practice session being shown
+    mq: null,                // mock question on screen: { index, id, order }
+    mockResult: null,        // finished mock being shown
+    scenarioOpen: true,
+    wrongOnly: false,
+    problemsDismissed: false,
+    showAllSessions: false,
+    dataMsg: null,           // { text, bad } shown in the "Your data" section
+    dataMsgEl: null          // the element that shows it, while the Progress view is drawn
+  };
+
+  /* ==================================================================
+     Small helpers
+     ================================================================== */
+  function isObj(v) { return v !== null && typeof v === 'object' && !Array.isArray(v); }
+  function clamp(n, lo, hi) { return Math.min(hi, Math.max(lo, n)); }
+  function sum(arr) { var t = 0; for (var i = 0; i < arr.length; i++) t += arr[i]; return t; }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
+  function pct(c, n) { return n > 0 ? Math.round(100 * c / n) : null; }
+  function toCount(v) { v = Number(v); return isFinite(v) && v > 0 ? Math.floor(v) : 0; }
+  function trimmed(v) { return typeof v === 'string' ? v.trim() : ''; }
+  function validId(v) { return (typeof v === 'string' && v.trim() !== '') || (typeof v === 'number' && isFinite(v)); }
+  function keyOf(v) { return String(v).trim(); }
+
+  /* Fisher-Yates on a copy. */
+  function shuffle(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  /* A fresh display order for a question's choices: a list of original indexes. */
+  function shuffleOrder(q) {
+    var idx = [];
+    for (var i = 0; i < q.choices.length; i++) idx.push(i);
+    return shuffle(idx);
+  }
+  function isCorrect(q, picked) {
+    if (picked.length !== q.correct.length) return false;
+    for (var i = 0; i < picked.length; i++) if (q.correct.indexOf(picked[i]) === -1) return false;
+    return true;
+  }
+
+  function fmtClock(ms) {
+    var s = Math.max(0, Math.ceil(ms / 1000));
+    var hh = Math.floor(s / 3600), mm = Math.floor((s % 3600) / 60), ss = s % 60;
+    return (hh ? hh + ':' + pad2(mm) : String(mm)) + ':' + pad2(ss);
+  }
+  function fmtDuration(secs) {
+    secs = Math.max(0, Math.round(secs));
+    var hh = Math.floor(secs / 3600), mm = Math.floor((secs % 3600) / 60), ss = secs % 60;
+    if (hh) return hh + ' h' + (mm ? ' ' + mm + ' min' : '');
+    if (mm) return mm + ' min' + (ss ? ' ' + ss + ' s' : '');
+    return ss + ' s';
+  }
+  function fmtDate(ms) {
+    if (!ms) return 'Unknown date';
+    var d = new Date(ms);
+    try {
+      return d.toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    } catch (e) { return d.toString(); }
+  }
+  /* A percentage with one decimal place only when it is needed. */
+  function fmtPct1(x) {
+    var r = Math.round(x * 10) / 10;
+    return (r % 1 === 0 ? String(r) : r.toFixed(1)) + '%';
+  }
+
+  /* ---------- DOM helpers: every piece of text goes in as a text node ---------- */
+  function append(el, child) {
+    if (child === null || child === undefined || child === false) return;
+    if (Array.isArray(child)) { for (var i = 0; i < child.length; i++) append(el, child[i]); return; }
+    if (typeof child === 'object' && child.nodeType) el.appendChild(child);
+    else el.appendChild(document.createTextNode(String(child)));
+  }
+  var BOOL_PROPS = { checked: 1, disabled: 1, hidden: 1, open: 1, selected: 1, readOnly: 1 };
+  function h(tag, attrs) {
+    var el = document.createElement(tag);
+    if (attrs) {
+      for (var k in attrs) {
+        if (!Object.prototype.hasOwnProperty.call(attrs, k)) continue;
+        var v = attrs[k];
+        if (v === null || v === undefined || v === false) continue;
+        if (k === 'class') el.className = v;
+        else if (k.slice(0, 2) === 'on' && typeof v === 'function') el.addEventListener(k.slice(2), v);
+        else if (BOOL_PROPS[k] === 1) el[k] = true;
+        else if (k === 'value') el.value = v;
+        else el.setAttribute(k, String(v));
+      }
+    }
+    for (var i = 2; i < arguments.length; i++) append(el, arguments[i]);
+    return el;
+  }
+  function clear(el) { while (el.firstChild) el.removeChild(el.firstChild); }
+  function setClass(el, cls, on) { if (on) el.classList.add(cls); else el.classList.remove(cls); }
+  function focusQuiet(el) {
+    if (!el) return;
+    try { el.focus({ preventScroll: true }); } catch (e) { try { el.focus(); } catch (e2) { /* ignore */ } }
+  }
+  function scrollNearest(el) {
+    try { el.scrollIntoView({ block: 'nearest' }); } catch (e) { /* older browsers: leave the scroll alone */ }
+  }
+  function dash() {
+    return [h('span', { 'aria-hidden': 'true' }, '\u2014'), h('span', { class: 'visually-hidden' }, 'No data yet')];
+  }
+  /* Speak a message through the aria-live region. Clearing first makes a repeated message audible. */
+  function announce(msg) {
+    liveEl.textContent = '';
+    if (announceTimer) clearTimeout(announceTimer);
+    announceTimer = setTimeout(function () { liveEl.textContent = msg; }, 80);
+  }
+
+  /* ==================================================================
+     Data file: validation and normalisation
+     ================================================================== */
+  function validateData(raw) {
+    var problems = [];
+    function note(msg) { if (problems.length < 500) problems.push(msg); }
+    function list(v, name) {
+      if (Array.isArray(v)) return v;
+      if (v !== undefined && v !== null) note(name + ': should be a list; ignored.');
+      return [];
+    }
+    if (!isObj(raw)) return { fatal: 'window.DRILL_DATA is not set to an object.', problems: problems };
+
+    /* --- exam --- */
+    var ex = isObj(raw.exam) ? raw.exam : {};
+    if (!isObj(raw.exam)) note('exam: missing, so default settings are used.');
+    var code = validId(ex.code) ? keyOf(ex.code) : '';
+    if (!code) { note('exam.code: missing; "exam" is used instead.'); code = 'exam'; }
+    var pass = ex.passPercent;
+    if (!(typeof pass === 'number' && isFinite(pass) && pass > 0 && pass <= 100)) {
+      note('exam.passPercent: should be a number from 1 to 100; 70 is used.');
+      pass = 70;
+    }
+    var mk = isObj(ex.mock) ? ex.mock : {};
+    if (!isObj(ex.mock)) note('exam.mock: missing, so a default mock exam is used.');
+    function positive(v, name, dflt, whole) {
+      if (typeof v === 'number' && isFinite(v) && v > 0 && (!whole || v >= 1)) return whole ? Math.floor(v) : v;
+      if (isObj(ex.mock)) note(name + ': should be a positive number; ' + dflt + ' is used.');
+      return dflt;
+    }
+    var mock = {
+      questions: positive(mk.questions, 'exam.mock.questions', 60, true),
+      minutes: positive(mk.minutes, 'exam.mock.minutes', 120, false),
+      plan: mk.plan === 'scenarios' || mk.plan === 'domains' ? mk.plan : 'domains',
+      scenariosPerExam: 1
+    };
+    if (isObj(ex.mock) && mk.plan !== 'scenarios' && mk.plan !== 'domains') note('exam.mock.plan: should be "scenarios" or "domains"; "domains" is used.');
+    if (mock.plan === 'scenarios') mock.scenariosPerExam = positive(mk.scenariosPerExam, 'exam.mock.scenariosPerExam', 4, true);
+
+    /* --- domains --- */
+    var domains = [], domainById = Object.create(null);
+    list(raw.domains, 'domains').forEach(function (d, i) {
+      if (!isObj(d) || !validId(d.id)) { note('domains[' + i + ']: has no usable id; ignored.'); return; }
+      var k = keyOf(d.id);
+      if (domainById[k]) { note('domain "' + k + '": duplicate id; the later copy is ignored.'); return; }
+      var w = d.weight;
+      if (!(typeof w === 'number' && isFinite(w) && w >= 0)) { note('domain "' + k + '": weight should be a number; 0 is used.'); w = 0; }
+      var dom = { id: d.id, key: k, name: trimmed(d.name) || 'Domain ' + k, weight: w, index: domains.length, count: 0 };
+      domains.push(dom); domainById[k] = dom;
+    });
+    if (domains.length) {
+      var wsum = sum(domains.map(function (d) { return d.weight; }));
+      if (Math.abs(wsum - 100) > 0.5) note('domains: the weights add up to ' + (Math.round(wsum * 10) / 10) + ', not 100; they are used in proportion.');
+    }
+
+    /* --- objectives --- */
+    var objectives = [], objectiveById = Object.create(null);
+    list(raw.objectives, 'objectives').forEach(function (o, i) {
+      if (!isObj(o) || !validId(o.id)) { note('objectives[' + i + ']: has no usable id; ignored.'); return; }
+      var k = keyOf(o.id);
+      if (objectiveById[k]) { note('objective "' + k + '": duplicate id; the later copy is ignored.'); return; }
+      var dom = validId(o.domain) ? domainById[keyOf(o.domain)] : undefined;
+      if (!dom) { note('objective "' + k + '": refers to a domain that does not exist; ignored.'); return; }
+      var obj = { id: o.id, key: k, domainKey: dom.key, name: trimmed(o.name) || 'Objective ' + k, count: 0 };
+      objectives.push(obj); objectiveById[k] = obj;
+    });
+
+    /* --- scenarios (optional) --- */
+    var scenarios = [], scenarioById = Object.create(null);
+    list(raw.scenarios, 'scenarios').forEach(function (s, i) {
+      if (!isObj(s) || !validId(s.id)) { note('scenarios[' + i + ']: has no usable id; ignored.'); return; }
+      var k = keyOf(s.id);
+      if (scenarioById[k]) { note('scenario "' + k + '": duplicate id; the later copy is ignored.'); return; }
+      var sc = { id: s.id, key: k, name: trimmed(s.name) || 'Scenario ' + k, brief: trimmed(s.brief), count: 0 };
+      scenarios.push(sc); scenarioById[k] = sc;
+    });
+
+    /* --- references: only http and https addresses become links --- */
+    var refTable = Object.create(null);
+    if (raw.refs !== undefined && raw.refs !== null && !isObj(raw.refs)) note('refs: should be an object; ignored.');
+    if (isObj(raw.refs)) {
+      Object.keys(raw.refs).forEach(function (k) {
+        var r = raw.refs[k];
+        if (!isObj(r)) { note('reference "' + k + '": is not an object; ignored.'); return; }
+        var title = trimmed(r.title), url = trimmed(r.url);
+        var safe = /^https?:\/\/\S+$/i.test(url);
+        if (!title && !safe) { note('reference "' + k + '": has neither a title nor a web address; ignored.'); return; }
+        if (!safe) note('reference "' + k + '": the url is not an http or https address, so it is shown without a link.');
+        if (!title) note('reference "' + k + '": has no title, so the address is shown instead.');
+        refTable[k] = { title: title || url, url: safe ? url : null };
+      });
+    }
+
+    /* --- questions: a question with any hard error is left out --- */
+    var questions = [], qById = Object.create(null);
+    list(raw.questions, 'questions').forEach(function (q, i) {
+      if (!isObj(q)) { note('questions[' + i + ']: is not an object; skipped.'); return; }
+      if (!validId(q.id)) { note('questions[' + i + ']: has no usable id; skipped.'); return; }
+      var id = keyOf(q.id);
+      var where = 'question "' + id + '"';
+      if (qById[id]) { note(where + ': duplicate id; the later copy is skipped.'); return; }
+      var errs = [];
+      var dom = validId(q.domain) ? domainById[keyOf(q.domain)] : undefined;
+      if (!dom) errs.push('unknown domain');
+      var obj = validId(q.objective) ? objectiveById[keyOf(q.objective)] : undefined;
+      if (!obj) errs.push('unknown objective');
+      else if (dom && obj.domainKey !== dom.key) errs.push('objective ' + obj.key + ' belongs to a different domain');
+      var scen = null;
+      if (q.scenario !== null && q.scenario !== undefined) {
+        scen = validId(q.scenario) ? scenarioById[keyOf(q.scenario)] : undefined;
+        if (!scen) errs.push('unknown scenario');
+      }
+      var select = q.select;
+      var selectOK = select === 1 || select === 2;
+      if (!selectOK) errs.push('select must be 1 or 2');
+      var prompt = trimmed(q.prompt);
+      if (!prompt) errs.push('no prompt');
+      var choices = Array.isArray(q.choices) ? q.choices : null;
+      if (!choices || choices.length < 2 || choices.length > LETTERS.length ||
+          !choices.every(function (c) { return typeof c === 'string' && c.trim() !== ''; })) {
+        errs.push('choices must be a list of 2 to ' + LETTERS.length + ' non-empty strings');
+        choices = null;
+      }
+      var correct = Array.isArray(q.correct) ? q.correct : null;
+      if (!correct) errs.push('correct must be a list of indexes');
+      else if (choices) {
+        var seen = [];
+        var indexesOK = correct.every(function (c) {
+          if (typeof c !== 'number' || c !== Math.floor(c) || c < 0 || c >= choices.length || seen.indexOf(c) !== -1) return false;
+          seen.push(c);
+          return true;
+        });
+        if (!indexesOK) errs.push('correct has an index that is out of range or repeated');
+        else if (selectOK && correct.length !== select) errs.push('correct must list exactly ' + select + (select === 1 ? ' index' : ' indexes'));
+        else if (correct.length >= choices.length) errs.push('every choice is marked correct');
+      }
+      if (errs.length) { note(where + ': ' + errs.join('; ') + '; skipped.'); return; }
+
+      /* soft issues: reported, but the question is kept */
+      var expected = select === 1 ? 4 : 5;
+      if (choices.length !== expected) note(where + ': has ' + choices.length + ' choices where ' + expected + ' are expected; kept.');
+      var rationale = trimmed(q.rationale);
+      if (!rationale) note(where + ': has no rationale.');
+      var refs = [];
+      if (q.refs !== undefined && q.refs !== null && !Array.isArray(q.refs)) note(where + ': refs should be a list; ignored.');
+      (Array.isArray(q.refs) ? q.refs : []).forEach(function (rk) {
+        var r = (typeof rk === 'string' || typeof rk === 'number') ? refTable[String(rk)] : undefined;
+        if (!r) { note(where + ': reference "' + String(rk) + '" is not defined in refs; left out.'); return; }
+        if (refs.indexOf(r) === -1) refs.push(r);
+      });
+
+      var item = {
+        id: id, domainKey: dom.key, objectiveKey: obj.key, scenarioKey: scen ? scen.key : null,
+        select: select, prompt: prompt,
+        choices: choices.map(function (c) { return c.trim(); }),
+        correct: correct.slice(), rationale: rationale, refs: refs
+      };
+      questions.push(item); qById[id] = item;
+      dom.count += 1; obj.count += 1;
+      if (scen) scen.count += 1;
+    });
+
+    if (!questions.length) {
+      return { fatal: 'The data file was loaded, but it contains no usable questions.', problems: problems };
+    }
+    return {
+      fatal: null, problems: problems,
+      code: code, name: trimmed(ex.name) || code, note: trimmed(ex.note), pass: pass, mock: mock,
+      domains: domains, domainById: domainById,
+      objectives: objectives, objectiveById: objectiveById,
+      scenarios: scenarios, scenarioById: scenarioById,
+      questions: questions, qById: qById
+    };
+  }
+
+  /* ==================================================================
+     Storage: one localStorage key per exam; in memory if that fails
+     ================================================================== */
+  function freshStore() {
+    return {
+      v: 1,
+      theme: 'auto',
+      q: Object.create(null),      // question id -> { n: attempts, c: correct, last: 1|0, at: time }
+      recent: [],                  // most recent answers, 1 or 0, oldest first
+      sessions: [],                // { at, kind, label, correct, total, secs }
+      setup: { length: 10, order: 'smart' },
+      practice: null,              // session in progress
+      mock: null,                  // mock exam in progress
+      lastMock: null               // most recent finished mock, kept so its review can be reopened
+    };
+  }
+
+  /* Used for both saved state and imported files: keep only well-formed entries. */
+  function sanitiseProgress(src) {
+    var out = { q: Object.create(null), recent: [], sessions: [] };
+    if (!isObj(src)) return out;
+    if (isObj(src.q)) {
+      Object.keys(src.q).forEach(function (id) {
+        var s = src.q[id];
+        if (!isObj(s)) return;
+        var n = toCount(s.n);
+        if (n < 1) return;
+        out.q[id] = { n: n, c: Math.min(toCount(s.c), n), last: s.last ? 1 : 0, at: toCount(s.at) };
+      });
+    }
+    if (Array.isArray(src.recent)) {
+      out.recent = src.recent.slice(-RECENT_N).map(function (x) { return x ? 1 : 0; });
+    }
+    if (Array.isArray(src.sessions)) {
+      src.sessions.forEach(function (s) {
+        if (!isObj(s)) return;
+        var total = toCount(s.total);
+        if (total < 1) return;
+        out.sessions.push({
+          at: toCount(s.at),
+          kind: s.kind === 'mock' || s.kind === 'review' ? s.kind : 'practice',
+          label: typeof s.label === 'string' ? s.label.slice(0, 200) : '',
+          correct: Math.min(toCount(s.correct), total),
+          total: total,
+          secs: toCount(s.secs)
+        });
+      });
+      out.sessions = out.sessions.slice(-MAX_SESSIONS);
+    }
+    return out;
+  }
+  /* Distinct, in-range choice indexes, never more than the question allows. */
+  function cleanPicks(v, q) {
+    var out = [];
+    if (Array.isArray(v)) {
+      v.forEach(function (x) {
+        if (typeof x === 'number' && x === Math.floor(x) && x >= 0 && x < q.choices.length &&
+            out.indexOf(x) === -1 && out.length < q.select) out.push(x);
+      });
+    }
+    return out;
+  }
+  /* Saved question ids must all still exist in the data file, otherwise the saved run is dropped. */
+  function knownIds(v) {
+    if (!Array.isArray(v) || !v.length) return null;
+    for (var i = 0; i < v.length; i++) if (typeof v[i] !== 'string' || !DATA.qById[v[i]]) return null;
+    return v.slice();
+  }
+  function sanitisePractice(p) {
+    if (!isObj(p)) return null;
+    var ids = knownIds(p.ids);
+    if (!ids) return null;
+    var results = [];
+    var src = Array.isArray(p.results) ? p.results : [];
+    for (var j = 0; j < src.length && j < ids.length; j++) {
+      if (!isObj(src[j]) || src[j].id !== ids[j]) break;
+      var q = DATA.qById[ids[j]];
+      var picked = cleanPicks(src[j].picked, q);
+      results.push({ id: ids[j], picked: picked, ok: isCorrect(q, picked) });
+    }
+    return {
+      kind: p.kind === 'review' ? 'review' : 'practice',
+      label: typeof p.label === 'string' && p.label ? p.label.slice(0, 200) : 'All questions',
+      ids: ids, results: results,
+      activeMs: Math.min(toCount(p.activeMs), 24 * 3600 * 1000)
+    };
+  }
+  function mockArrays(m) {
+    if (!isObj(m)) return null;
+    var ids = knownIds(m.ids);
+    if (!ids) return null;
+    var answers = [], flags = [];
+    for (var i = 0; i < ids.length; i++) {
+      answers.push(cleanPicks(Array.isArray(m.answers) ? m.answers[i] : null, DATA.qById[ids[i]]));
+      flags.push(Array.isArray(m.flags) && m.flags[i] ? 1 : 0);
+    }
+    var totalMs = Number(m.totalMs);
+    if (!(isFinite(totalMs) && totalMs > 0)) return null;
+    return { ids: ids, answers: answers, flags: flags, totalMs: totalMs };
+  }
+  function sanitiseMock(m) {
+    var base = mockArrays(m);
+    if (!base) return null;
+    var now = Date.now();
+    var endsAt = typeof m.endsAt === 'number' && isFinite(m.endsAt) ? m.endsAt : null;
+    var pausedLeft = typeof m.pausedLeft === 'number' && isFinite(m.pausedLeft) ? clamp(m.pausedLeft, 0, base.totalMs) : null;
+    if (endsAt === null && pausedLeft === null) return null;
+    if (pausedLeft !== null) endsAt = null;
+    /* If the computer's clock has moved backwards, never allow more time than the exam has. */
+    if (endsAt !== null && endsAt - now > base.totalMs) endsAt = now + base.totalMs;
+    return {
+      ids: base.ids, answers: base.answers, flags: base.flags, totalMs: base.totalMs,
+      cur: clamp(toCount(m.cur), 0, base.ids.length - 1),
+      endsAt: endsAt, pausedLeft: pausedLeft,
+      startedAt: toCount(m.startedAt) || now,
+      planned: toCount(m.planned) || base.ids.length,
+      warned: !!m.warned
+    };
+  }
+  function sanitiseLastMock(m) {
+    var base = mockArrays(m);
+    if (!base) return null;
+    return {
+      at: toCount(m.at),
+      ids: base.ids, answers: base.answers, flags: base.flags, totalMs: base.totalMs,
+      usedMs: clamp(Number(m.usedMs) || 0, 0, base.totalMs),
+      reason: m.reason === 'time' ? 'time' : 'submitted'
+    };
+  }
+  function sanitiseStore(src) {
+    var s = freshStore();
+    if (!isObj(src)) return s;
+    var prog = sanitiseProgress(src);
+    s.q = prog.q; s.recent = prog.recent; s.sessions = prog.sessions;
+    if (src.theme === 'light' || src.theme === 'dark') s.theme = src.theme;
+    if (isObj(src.setup)) {
+      if (LENGTHS.indexOf(src.setup.length) !== -1) s.setup.length = src.setup.length;
+      if (src.setup.order === 'random') s.setup.order = 'random';
+    }
+    s.practice = sanitisePractice(src.practice);
+    s.mock = sanitiseMock(src.mock);
+    s.lastMock = sanitiseLastMock(src.lastMock);
+    return s;
+  }
+  function readStore() {
+    var raw = null;
+    try { raw = window.localStorage.getItem(storageKey); }
+    catch (e) { storageOK = false; return freshStore(); }
+    if (raw === null || raw === undefined) return freshStore();
+    var parsed;
+    try { parsed = JSON.parse(raw); }
+    catch (e2) { storageWasCorrupt = true; return freshStore(); }
+    return sanitiseStore(parsed);
+  }
+  /* Called after every change. A failure (storage disabled or full) switches the
+     app to "in memory" and shows a notice; a later success clears it again. */
+  function save() {
+    var ok = true;
+    try { window.localStorage.setItem(storageKey, JSON.stringify(store)); }
+    catch (e) { ok = false; }
+    if (ok !== storageOK) { storageOK = ok; renderNotices(); }
+  }
+
+  /* ---------- recording answers and sessions ---------- */
+  function recordAnswer(id, ok) {
+    var s = store.q[id];
+    if (!s) { s = { n: 0, c: 0, last: 0, at: 0 }; store.q[id] = s; }
+    s.n += 1;
+    if (ok) s.c += 1;
+    s.last = ok ? 1 : 0;
+    s.at = Date.now();
+    store.recent.push(ok ? 1 : 0);
+    if (store.recent.length > RECENT_N) store.recent = store.recent.slice(-RECENT_N);
+  }
+  function recordSession(kind, label, correct, total, secs) {
+    store.sessions.push({ at: Date.now(), kind: kind, label: label, correct: correct, total: total, secs: secs });
+    if (store.sessions.length > MAX_SESSIONS) store.sessions = store.sessions.slice(-MAX_SESSIONS);
+  }
+
+  /* ---------- figures shown on Home and Progress ---------- */
+  function computeStats() {
+    var dom = Object.create(null), obj = Object.create(null), attempted = 0, mistakes = [];
+    function bump(map, key, s) {
+      var x = map[key];
+      if (!x) { x = { n: 0, c: 0, seen: 0 }; map[key] = x; }
+      x.n += s.n; x.c += s.c; x.seen += 1;
+    }
+    DATA.questions.forEach(function (q) {
+      var s = store.q[q.id];
+      if (!s) return;
+      attempted += 1;
+      bump(dom, q.domainKey, s);
+      bump(obj, q.objectiveKey, s);
+      if (s.last === 0) mistakes.push(q);
+    });
+    /* Readiness: accuracy in each domain (all recorded answers), weighted by the
+       domain's weight. Domains with no answers yet are left out and the weights
+       of the others are scaled up, so the figure is rough until every domain is covered. */
+    var counted = DATA.domains.filter(function (d) { return d.count > 0; });
+    var allZero = counted.every(function (d) { return !(d.weight > 0); });
+    var wsum = 0, acc = 0, used = 0, eligible = 0;
+    counted.forEach(function (d) {
+      var w = allZero ? 1 : d.weight;
+      if (!(w > 0)) return;
+      eligible += 1;
+      var x = dom[d.key];
+      if (!x || !x.n) return;
+      used += 1; wsum += w; acc += w * (x.c / x.n);
+    });
+    return {
+      dom: dom, obj: obj, attempted: attempted, mistakes: mistakes,
+      readiness: wsum > 0 ? 100 * acc / wsum : null,
+      domainsUsed: used, domainsWeighted: eligible
+    };
+  }
+
+  /* ==================================================================
+     Building sessions
+     ================================================================== */
+  function poolFor(scope) {
+    return DATA.questions.filter(function (q) {
+      if (scope.type === 'domain') return q.domainKey === scope.key;
+      if (scope.type === 'objective') return q.objectiveKey === scope.key;
+      if (scope.type === 'scenario') return q.scenarioKey === scope.key;
+      return true;
+    });
+  }
+  function scopeLabel(scope) {
+    if (scope.type === 'domain' && DATA.domainById[scope.key]) return 'Domain: ' + DATA.domainById[scope.key].name;
+    if (scope.type === 'objective' && DATA.objectiveById[scope.key]) return 'Objective ' + scope.key + ': ' + DATA.objectiveById[scope.key].name;
+    if (scope.type === 'scenario' && DATA.scenarioById[scope.key]) return 'Scenario: ' + DATA.scenarioById[scope.key].name;
+    return 'All questions';
+  }
+  /* "smart" order: not yet seen, then last answered wrongly, then the rest; random inside each group. */
+  function buildPracticeIds(scope, length, order) {
+    var pool = poolFor(scope), ordered;
+    if (order === 'random') ordered = shuffle(pool);
+    else {
+      var unseen = [], wrong = [], rest = [];
+      pool.forEach(function (q) {
+        var s = store.q[q.id];
+        if (!s) unseen.push(q); else if (s.last === 0) wrong.push(q); else rest.push(q);
+      });
+      ordered = shuffle(unseen).concat(shuffle(wrong), shuffle(rest));
+    }
+    return ordered.slice(0, length).map(function (q) { return q.id; });
+  }
+
+  /* Share `total` between items in proportion to weight (largest remainder),
+     never giving an item more than its cap. When an item cannot take its share,
+     it is filled and the shortfall is shared out again among the others.
+     items: [{ weight, cap }] -> list of whole numbers in the same order. */
+  function allocate(total, items) {
+    var alloc = items.map(function () { return 0; });
+    var active = [];
+    items.forEach(function (it, i) { if (it.cap > 0) active.push(i); });
+    var capacity = sum(active.map(function (i) { return items[i].cap; }));
+    var left = Math.min(Math.max(0, Math.floor(total)), capacity);
+    while (left > 0 && active.length) {
+      var wsum = sum(active.map(function (i) { return items[i].weight; }));
+      var equal = !(wsum > 0);
+      var shares = active.map(function (i) {
+        var exact = equal ? left / active.length : left * items[i].weight / wsum;
+        var base = Math.floor(exact + 1e-9);
+        return { i: i, n: base, frac: exact - base };
+      });
+      var spare = Math.max(0, left - sum(shares.map(function (x) { return x.n; })));
+      var ranked = shares.slice().sort(function (a, b) {
+        return (b.frac - a.frac) || (items[b.i].weight - items[a.i].weight) || (a.i - b.i);
+      });
+      for (var k = 0; k < spare; k++) ranked[k % ranked.length].n += 1;
+      var over = shares.filter(function (x) { return x.n > items[x.i].cap; });
+      if (!over.length) {
+        shares.forEach(function (x) { alloc[x.i] = x.n; });
+        left = 0;
+      } else {
+        over.forEach(function (x) {
+          alloc[x.i] = items[x.i].cap;
+          left -= items[x.i].cap;
+          active.splice(active.indexOf(x.i), 1);
+        });
+      }
+    }
+    return alloc;
+  }
+
+  /* Question ids for a mock exam, following exam.mock. */
+  function buildMock() {
+    var cfg = DATA.mock, plan = cfg.plan, ids = [];
+    if (plan === 'scenarios') {
+      var pools = Object.create(null);
+      DATA.questions.forEach(function (q) {
+        if (q.scenarioKey === null) return;
+        if (!pools[q.scenarioKey]) pools[q.scenarioKey] = [];
+        pools[q.scenarioKey].push(q.id);
+      });
+      var eligible = DATA.scenarios.filter(function (s) { return !!pools[s.key]; });
+      if (!eligible.length) plan = 'domains';
+      else {
+        /* Scenarios stay together as blocks, in a random order; equal numbers from each. */
+        var chosen = shuffle(eligible).slice(0, cfg.scenariosPerExam);
+        var perScenario = allocate(cfg.questions, chosen.map(function (s) { return { weight: 1, cap: pools[s.key].length }; }));
+        chosen.forEach(function (s, i) { ids = ids.concat(shuffle(pools[s.key]).slice(0, perScenario[i])); });
+      }
+    }
+    if (plan === 'domains') {
+      var byDomain = Object.create(null);
+      DATA.questions.forEach(function (q) {
+        if (!byDomain[q.domainKey]) byDomain[q.domainKey] = [];
+        byDomain[q.domainKey].push(q.id);
+      });
+      var perDomain = allocate(cfg.questions, DATA.domains.map(function (d) {
+        return { weight: d.weight, cap: byDomain[d.key] ? byDomain[d.key].length : 0 };
+      }));
+      DATA.domains.forEach(function (d, i) {
+        if (perDomain[i]) ids = ids.concat(shuffle(byDomain[d.key]).slice(0, perDomain[i]));
+      });
+      ids = shuffle(ids);
+    }
+    return { ids: ids, plan: plan };
+  }
+  /* The largest mock the data file can supply, for the introduction. */
+  function mockCapacity() {
+    var cfg = DATA.mock;
+    if (cfg.plan === 'scenarios') {
+      var sizes = DATA.scenarios.map(function (s) { return s.count; }).filter(function (n) { return n > 0; });
+      sizes.sort(function (a, b) { return b - a; });
+      if (sizes.length) {
+        return {
+          plan: 'scenarios',
+          scenarios: Math.min(cfg.scenariosPerExam, sizes.length),
+          max: Math.min(cfg.questions, sum(sizes.slice(0, cfg.scenariosPerExam)))
+        };
+      }
+    }
+    return { plan: 'domains', scenarios: 0, max: Math.min(cfg.questions, DATA.questions.length) };
+  }
+  /* Time allowed, scaled down when the mock is shorter than planned. */
+  function mockTimeFor(count) {
+    var full = DATA.mock.minutes * 60000;
+    if (count >= DATA.mock.questions) return full;
+    return Math.max(Math.min(60000, full), Math.round(full * count / DATA.mock.questions));
+  }
+  function mockRemaining(m) { return m.pausedLeft !== null ? m.pausedLeft : m.endsAt - Date.now(); }
+
+  /* ==================================================================
+     In-page dialogs (never alert, confirm or prompt)
+     ================================================================== */
+  function closeDialog() {
+    if (!dlgState) return;
+    var s = dlgState;
+    dlgState = null;
+    try { if (typeof s.el.close === 'function' && s.el.open) s.el.close(); } catch (e) { /* ignore */ }
+    if (s.el.parentNode) s.el.parentNode.removeChild(s.el);
+    if (s.returnFocus && document.body.contains(s.returnFocus)) focusQuiet(s.returnFocus);
+  }
+  /* opts: { title, body, actions: [{ label, kind, focus, run }], onCancel } */
+  function openDialog(opts) {
+    closeDialog();
+    var focusBtn = null;
+    var buttons = opts.actions.map(function (a) {
+      var cls = 'btn' + (a.kind === 'primary' ? ' btn-primary' : '') + (a.kind === 'danger' ? ' btn-danger' : '');
+      var b = h('button', { type: 'button', class: cls, onclick: function () { closeDialog(); if (a.run) a.run(); } }, a.label);
+      if (a.focus) focusBtn = b;
+      return b;
+    });
+    var el = h('dialog', { class: 'dialog', 'aria-labelledby': 'dialogTitle' },
+      h('h2', { class: 'dialog-title', id: 'dialogTitle' }, opts.title),
+      h('div', { class: 'dialog-body' }, opts.body),
+      h('div', { class: 'dialog-actions' }, buttons));
+    /* Escape closes the dialog and counts as the cautious answer. */
+    el.addEventListener('cancel', function (e) {
+      e.preventDefault();
+      closeDialog();
+      if (opts.onCancel) opts.onCancel();
+    });
+    /* If the browser closes the dialog by itself, tidy up in the same way. */
+    el.addEventListener('close', function () { if (dlgState && dlgState.el === el) closeDialog(); });
+    dlgState = { el: el, returnFocus: document.activeElement };
+    document.body.appendChild(el);
+    try {
+      if (typeof el.showModal === 'function') el.showModal(); else el.setAttribute('open', '');
+    } catch (e) { el.setAttribute('open', ''); }
+    focusQuiet(focusBtn || buttons[0]);
+  }
+  /* A yes/no question. Focus starts on the cautious button so a stray Enter changes nothing. */
+  function confirmDialog(o) {
+    var paras = (Array.isArray(o.message) ? o.message : [o.message]).filter(Boolean).map(function (t) { return h('p', null, t); });
+    openDialog({
+      title: o.title,
+      body: paras,
+      actions: [
+        { label: o.cancelLabel || 'Cancel', focus: true },
+        { label: o.confirmLabel || 'Confirm', kind: o.danger ? 'danger' : 'primary', run: o.onConfirm }
+      ]
+    });
+  }
+
+  /* ==================================================================
+     Shared view pieces
+     ================================================================== */
+  function domainClass(domainKey) {
+    var d = DATA.domainById[domainKey];
+    return 'dc' + ((d ? d.index : 0) % PALETTE_SIZE);
+  }
+  function questionTags(q) {
+    var d = DATA.domainById[q.domainKey], o = DATA.objectiveById[q.objectiveKey];
+    return h('p', { class: 'tags' },
+      h('span', { class: 'tag tag-dom ' + domainClass(q.domainKey) }, h('span', { class: 'visually-hidden' }, 'Domain: '), d.name),
+      h('span', { class: 'tag' }, h('span', { class: 'visually-hidden' }, 'Objective: '), o.key + ' ' + o.name));
+  }
+  /* The collapsible scenario brief. Whether it is open is remembered while the page is open. */
+  function scenarioBlock(q) {
+    if (q.scenarioKey === null) return null;
+    var sc = DATA.scenarioById[q.scenarioKey];
+    var det = h('details', { class: 'scenario', open: ui.scenarioOpen },
+      h('summary', null, 'Scenario: ' + sc.name),
+      h('p', { class: 'prose' }, sc.brief || 'No brief was provided for this scenario.'));
+    det.addEventListener('toggle', function () { ui.scenarioOpen = !!det.open; });
+    return det;
+  }
+  function barEl(percent, cls, withPass) {
+    var fill = h('span', { class: 'bar-fill' });
+    fill.style.width = clamp(percent || 0, 0, 100) + '%';
+    var bar = h('span', { class: 'bar ' + (cls || ''), 'aria-hidden': 'true' }, fill);
+    if (withPass) {
+      var mark = h('span', { class: 'bar-pass' });
+      mark.style.left = clamp(DATA.pass, 0, 100) + '%';
+      bar.appendChild(mark);
+    }
+    return bar;
+  }
+
+  /* The rules for ticking: one choice replaces another for select 1; for select 2 a
+     third tick is refused. Returns the new list and whether a tick was refused. */
+  function applyPick(q, picked, orig, want) {
+    var next = picked.slice(), at = next.indexOf(orig);
+    if (q.select === 1) return { picked: want ? [orig] : next, blocked: false };
+    if (want && at === -1) {
+      if (next.length >= q.select) return { picked: next, blocked: true };
+      next.push(orig);
+    } else if (!want && at !== -1) {
+      next.splice(at, 1);
+    }
+    return { picked: next, blocked: false };
+  }
+
+  /* Answerable choices. `order` lists original indexes in display order; answers are
+     always tracked by original index. getPicked() returns the current answer and
+     onToggle(originalIndex, wantTicked) applies a change; the controls are then
+     brought back in line with whatever the answer now is. */
+  function choiceInputs(q, order, getPicked, onToggle) {
+    var multi = q.select > 1;
+    var inputs = [], rows = [];
+    var fs = h('fieldset', { class: 'choices' },
+      h('legend', null,
+        multi ? h('span', { class: 'badge badge-select' }, 'Select ' + q.select) : null,
+        multi ? 'Tick exactly ' + q.select + ' answers.' : 'Choose one answer.'));
+    function sync() {
+      var now = getPicked();
+      for (var pos = 0; pos < order.length; pos++) {
+        var on = now.indexOf(order[pos]) !== -1;
+        inputs[pos].checked = on;
+        setClass(rows[pos], 'is-picked', on);
+      }
+    }
+    order.forEach(function (orig, pos) {
+      var input = h('input', { type: multi ? 'checkbox' : 'radio', name: 'choice', value: String(orig) });
+      var row = h('label', { class: 'choice' },
+        input,
+        h('span', { class: 'choice-letter' }, LETTERS.charAt(pos) + '.'),
+        h('span', { class: 'choice-text' }, q.choices[orig]));
+      input.addEventListener('change', function () { onToggle(orig, !!input.checked); sync(); });
+      inputs.push(input); rows.push(row);
+      fs.appendChild(row);
+    });
+    sync();
+    return {
+      el: fs,
+      sync: sync,
+      /* number keys: position 0 is choice A */
+      pickAt: function (pos) {
+        if (pos < 0 || pos >= order.length) return;
+        var orig = order[pos];
+        var isOn = getPicked().indexOf(orig) !== -1;
+        onToggle(orig, multi ? !isOn : true);
+        sync();
+        focusQuiet(inputs[pos]);
+      }
+    };
+  }
+
+  /* Marked choices, used after submitting and in every review. Right and wrong are
+     written out in words as well as coloured. */
+  function choiceReview(q, order, picked) {
+    var ul = h('ul', { class: 'choices' });
+    order.forEach(function (orig, pos) {
+      var right = q.correct.indexOf(orig) !== -1, mine = picked.indexOf(orig) !== -1;
+      var mark = null;
+      if (right && mine) mark = '\u2713 Correct, and you chose it';
+      else if (right) mark = '\u2713 Correct answer';
+      else if (mine) mark = '\u2717 Your answer';
+      ul.appendChild(h('li', { class: 'choice review' + (right ? ' is-right' : (mine ? ' is-wrong' : '')) },
+        h('span', { class: 'choice-letter' }, LETTERS.charAt(pos) + '.'),
+        h('span', { class: 'choice-text' }, q.choices[orig],
+          mark ? h('span', { class: 'choice-mark ' + (right ? 'good' : 'bad') }, mark) : null)));
+    });
+    return ul;
+  }
+  function rationaleBlock(q) {
+    var out = [
+      h('p', { class: 'label' }, 'Explanation'),
+      h('p', { class: 'prose' }, q.rationale || 'No explanation was provided for this question.')
+    ];
+    if (q.refs.length) {
+      out.push(h('div', { class: 'refs' },
+        h('p', { class: 'label' }, 'References'),
+        h('ul', null, q.refs.map(function (r) {
+          if (!r.url) return h('li', null, r.title);
+          return h('li', null, h('a', { href: r.url, target: '_blank', rel: 'noopener noreferrer' },
+            r.title, h('span', { class: 'visually-hidden' }, ' (opens in a new tab)')));
+        }))));
+    }
+    return out;
+  }
+  /* One expandable line of a review list. */
+  function reviewItem(q, picked, number, opts) {
+    var ok = isCorrect(q, picked), blank = picked.length === 0;
+    var status = ok ? 'Correct' : (blank && opts.blankLabel ? 'Not answered' : 'Incorrect');
+    var sc = q.scenarioKey !== null ? DATA.scenarioById[q.scenarioKey] : null;
+    return h('details', { class: 'review-item ' + (ok ? 'is-good' : 'is-bad') },
+      h('summary', null,
+        h('span', { class: 'review-num' }, number + '.'),
+        h('span', { class: 'review-status ' + (ok ? 'good' : 'bad') }, (ok ? '\u2713 ' : '\u2717 ') + status),
+        opts.flagged ? h('span', { class: 'review-flag' }, 'Flagged') : null,
+        h('span', { class: 'review-prompt' }, q.prompt)),
+      h('div', { class: 'review-body' },
+        questionTags(q),
+        sc ? h('details', { class: 'scenario' }, h('summary', null, 'Scenario: ' + sc.name), h('p', { class: 'prose' }, sc.brief || 'No brief was provided for this scenario.')) : null,
+        h('p', { class: 'prompt prose' }, q.prompt),
+        q.select > 1 ? h('p', { class: 'small muted' }, h('span', { class: 'badge badge-select' }, 'Select ' + q.select), 'Two answers were required.') : null,
+        choiceReview(q, shuffleOrder(q), picked),
+        blank && !ok ? h('p', { class: 'small muted' }, 'You did not answer this question.') : null,
+        rationaleBlock(q)));
+  }
+  function expandButtons(getItems) {
+    function setAll(open) { getItems().forEach(function (d) { d.open = open; }); }
+    return [
+      h('button', { type: 'button', class: 'btn btn-small', onclick: function () { setAll(true); } }, 'Expand all'),
+      h('button', { type: 'button', class: 'btn btn-small', onclick: function () { setAll(false); } }, 'Collapse all')
+    ];
+  }
+
+  function statTile(label, value, noteText) {
+    return h('div', { class: 'stat' },
+      h('p', { class: 'stat-label' }, label),
+      h('p', { class: 'stat-value' }, value),
+      noteText ? h('p', { class: 'stat-note' }, noteText) : null);
+  }
+  function statTiles(st) {
+    var total = DATA.questions.length;
+    var recentN = store.recent.length;
+    var recentPct = pct(sum(store.recent), recentN);
+    var ready = st.readiness;
+    var readyNote;
+    if (ready === null) {
+      readyNote = 'Pass line ' + DATA.pass + '%. An estimate only, shown once you have answered some questions.';
+    } else {
+      readyNote = (ready >= DATA.pass ? 'At or above' : 'Below') + ' the pass line of ' + DATA.pass + '%. ' +
+        'This is an estimate only: your accuracy in each domain, weighted by that domain\u2019s share of the exam.';
+      if (st.domainsUsed < st.domainsWeighted) readyNote += ' Based on ' + st.domainsUsed + ' of ' + st.domainsWeighted + ' domains so far.';
+    }
+    return h('div', { class: 'stats' },
+      statTile('Questions attempted', st.attempted + ' of ' + total,
+        st.attempted ? pct(st.attempted, total) + '% of the question bank' : 'Nothing attempted yet'),
+      statTile('Recent accuracy', recentPct === null ? dash() : recentPct + '%',
+        recentN ? 'Over your last ' + plural(recentN, 'answer', 'answers') + ' (the most recent ' + RECENT_N + ' are counted)' : 'Over your most recent ' + RECENT_N + ' answers'),
+      statTile('Readiness estimate', ready === null ? dash() : Math.round(ready) + '%', readyNote));
+  }
+
+  /* ==================================================================
+     Home
+     ================================================================== */
+  function resumeCards() {
+    var out = [];
+    var m = store.mock, p = store.practice;
+    if (m) {
+      out.push(h('div', { class: 'notice notice-warn' },
+        h('p', null, h('strong', null, 'A mock exam is in progress. '),
+          m.pausedLeft !== null ? 'It is paused.' : 'The clock is running.'),
+        h('div', { class: 'row' },
+          h('a', { class: 'btn btn-primary', href: '#/mock' }, 'Return to the mock exam'),
+          h('button', { type: 'button', class: 'btn', onclick: askAbandonMock }, 'Abandon it'))));
+    }
+    if (p) {
+      out.push(h('div', { class: 'notice' },
+        h('p', null, h('strong', null, 'A practice session is in progress. '),
+          p.results.length + ' of ' + p.ids.length + ' answered (' + (p.kind === 'review' ? 'Review mistakes' : p.label) + ').'),
+        h('div', { class: 'row' },
+          h('a', { class: 'btn btn-primary', href: '#/practice' }, 'Continue the session'))));
+    }
+    return out;
+  }
+  function viewHome() {
+    var st = computeStats();
+    var total = DATA.questions.length;
+    var quickN = Math.min(store.setup.length, total);
+    var mistakes = st.mistakes.length;
+    var cap = mockCapacity();
+    var heading = h('h1', { tabindex: '-1' }, DATA.name);
+    ui.focusEl = heading;
+    return [
+      h('div', { class: 'page-head' },
+        h('p', { class: 'eyebrow' }, DATA.code),
+        heading,
+        DATA.note ? h('p', { class: 'lead prose' }, DATA.note) : null),
+      resumeCards(),
+      statTiles(st),
+      h('div', { class: 'cards' },
+        h('section', { class: 'card' },
+          h('h2', null, 'Practice'),
+          h('p', null, 'Short sessions with feedback after every question. Choose a domain, an objective' + (DATA.scenarios.length ? ', a scenario' : '') + ' or everything.'),
+          h('div', { class: 'row' },
+            h('button', { type: 'button', class: 'btn btn-primary', onclick: function () {
+              requestPractice('practice', scopeLabel({ type: 'all' }), buildPracticeIds({ type: 'all' }, store.setup.length, store.setup.order));
+            } }, 'Quick session (' + quickN + ')'),
+            h('a', { class: 'btn', href: '#/practice' }, 'Set up a session'))),
+        h('section', { class: 'card' },
+          h('h2', null, 'Mock exam'),
+          h('p', null, plural(cap.max, 'question', 'questions') + ' against the clock, with no feedback until the end.'),
+          h('div', { class: 'row' },
+            h('a', { class: 'btn' + (store.mock ? ' btn-primary' : ''), href: '#/mock' }, store.mock ? 'Return to the mock exam' : 'Go to the mock exam'))),
+        h('section', { class: 'card' },
+          h('h2', null, 'Review mistakes'),
+          h('p', null, mistakes
+            ? plural(mistakes, 'question', 'questions') + ' whose most recent answer was wrong.'
+            : 'No questions to review: nothing you have answered is currently wrong.'),
+          h('div', { class: 'row' },
+            h('button', { type: 'button', class: 'btn', disabled: mistakes === 0, onclick: startReview }, 'Review mistakes (' + mistakes + ')'))),
+        h('section', { class: 'card' },
+          h('h2', null, 'Progress'),
+          h('p', null, 'Accuracy by domain and objective, past sessions, and export, import and reset.'),
+          h('div', { class: 'row' }, h('a', { class: 'btn', href: '#/progress' }, 'See progress'))))
+    ];
+  }
+
+  /* ==================================================================
+     Practice: setup, questions, summary
+     ================================================================== */
+  /* Count study time: the gaps between actions, each capped so a long break is not counted. */
+  function tickPractice() {
+    var p = store.practice;
+    if (!p) return;
+    var now = Date.now();
+    if (ui.practiceTick) p.activeMs += clamp(now - ui.practiceTick, 0, IDLE_CAP_MS);
+    ui.practiceTick = now;
+  }
+  /* Close the session in progress, record it, and (unless quiet) prepare its summary. No drawing here. */
+  function completePractice(quiet) {
+    var p = store.practice;
+    if (!p) return;
+    tickPractice();
+    store.practice = null;
+    ui.pq = null;
+    ui.practiceTick = 0;
+    if (p.results.length) {
+      var correct = p.results.filter(function (r) { return r.ok; }).length;
+      var secs = Math.round(p.activeMs / 1000);
+      recordSession(p.kind, p.label, correct, p.results.length, secs);
+      if (!quiet) ui.summary = { kind: p.kind, label: p.label, planned: p.ids.length, results: p.results, correct: correct, secs: secs };
+    }
+    save();
+  }
+  /* Start a session, asking first if one is already under way. */
+  function requestPractice(kind, label, ids) {
+    if (!ids.length) { announce('There are no questions for that choice.'); return; }
+    function begin() {
+      if (store.practice) completePractice(true);
+      store.practice = { kind: kind, label: label, ids: ids, results: [], activeMs: 0 };
+      ui.pq = null; ui.summary = null; ui.practiceTick = 0;
+      save();
+      go('practice');
+    }
+    var cur = store.practice;
+    if (cur && cur.results.length > 0 && cur.results.length < cur.ids.length) {
+      confirmDialog({
+        title: 'End the session in progress?',
+        message: ['You have a session under way with ' + cur.results.length + ' of ' + cur.ids.length + ' questions answered.',
+          'Starting a new one ends it. The answers you have given are kept in your progress.'],
+        confirmLabel: 'End it and start the new one',
+        cancelLabel: 'Keep the current session',
+        onConfirm: begin
+      });
+    } else begin();
+  }
+  function startReview() {
+    var ids = shuffle(computeStats().mistakes).map(function (q) { return q.id; });
+    requestPractice('review', 'Review mistakes', ids);
+  }
+  function askEndPractice() {
+    var p = store.practice;
+    if (!p) return;
+    function end() {
+      completePractice(false);
+      render(); focusTop();
+      if (ui.summary) announce('Session ended. ' + ui.summary.correct + ' of ' + ui.summary.results.length + ' correct.');
+    }
+    if (!p.results.length) { end(); return; }
+    confirmDialog({
+      title: 'End this session now?',
+      message: 'You have answered ' + p.results.length + ' of ' + p.ids.length + '. The summary will cover the questions you answered.',
+      confirmLabel: 'End session',
+      cancelLabel: 'Keep going',
+      onConfirm: end
+    });
+  }
+
+  function viewPracticeSetup() {
+    var sc = ui.scope;
+    if (!DATA.domainById[sc.domain]) sc.domain = DATA.domains[0].key;
+    if (!DATA.objectiveById[sc.objective]) sc.objective = DATA.objectives.length ? DATA.objectives[0].key : '';
+    if (!DATA.scenarioById[sc.scenario]) sc.scenario = DATA.scenarios.length ? DATA.scenarios[0].key : '';
+    if (sc.type === 'scenario' && !DATA.scenarios.length) sc.type = 'all';
+    if (['all', 'domain', 'objective', 'scenario'].indexOf(sc.type) === -1) sc.type = 'all';
+
+    var st = computeStats();
+    var mistakes = st.mistakes.length;
+    var heading = h('h1', { tabindex: '-1' }, 'Practice');
+    ui.focusEl = heading;
+    var summaryEl = h('p', { class: 'hint', id: 'setupSummary' });
+    var startBtn = h('button', { type: 'button', class: 'btn btn-primary', onclick: start }, 'Start session');
+    var radios = {};
+
+    function currentScope() {
+      if (sc.type === 'domain') return { type: 'domain', key: sc.domain };
+      if (sc.type === 'objective') return { type: 'objective', key: sc.objective };
+      if (sc.type === 'scenario') return { type: 'scenario', key: sc.scenario };
+      return { type: 'all' };
+    }
+    function refresh() {
+      var pool = poolFor(currentScope());
+      var unseen = 0, wrong = 0;
+      pool.forEach(function (q) { var s = store.q[q.id]; if (!s) unseen += 1; else if (s.last === 0) wrong += 1; });
+      var n = Math.min(pool.length, store.setup.length);
+      var text;
+      if (!pool.length) text = 'There are no questions in this scope.';
+      else {
+        text = plural(pool.length, 'question', 'questions') + ' in this scope (' + unseen + ' not yet seen, ' + wrong + ' last answered wrongly). ';
+        text += n < store.setup.length
+          ? 'Only ' + n + (n === 1 ? ' is' : ' are') + ' available, so the session will have ' + plural(n, 'question', 'questions') + '.'
+          : 'The session will have ' + plural(n, 'question', 'questions') + '.';
+      }
+      summaryEl.textContent = text;
+      startBtn.disabled = pool.length === 0;
+    }
+    function start() {
+      var scope = currentScope();
+      requestPractice('practice', scopeLabel(scope), buildPracticeIds(scope, store.setup.length, store.setup.order));
+    }
+    function scopeRadio(type, labelText) {
+      var input = h('input', { type: 'radio', name: 'scope', value: type, checked: sc.type === type });
+      input.addEventListener('change', function () { if (input.checked) { sc.type = type; refresh(); } });
+      radios[type] = input;
+      return h('label', { class: 'option' }, input, labelText);
+    }
+    function pickerFor(type, field, labelText, optionNodes) {
+      var sel = h('select', { 'aria-label': labelText }, optionNodes);
+      sel.value = sc[field];
+      sel.addEventListener('change', function () {
+        sc[field] = sel.value;
+        sc.type = type;                       // choosing from a list also selects its scope
+        radios[type].checked = true;
+        refresh();
+      });
+      return sel;
+    }
+
+    var scopeRows = [
+      h('div', { class: 'scope-row' }, scopeRadio('all', 'Everything (' + DATA.questions.length + ')')),
+      h('div', { class: 'scope-row' }, scopeRadio('domain', 'One domain'),
+        pickerFor('domain', 'domain', 'Domain', DATA.domains.map(function (d) {
+          return h('option', { value: d.key }, d.name + ' (' + d.count + ')');
+        })))
+    ];
+    if (DATA.objectives.length) {
+      scopeRows.push(h('div', { class: 'scope-row' }, scopeRadio('objective', 'One objective'),
+        pickerFor('objective', 'objective', 'Objective', DATA.domains.map(function (d) {
+          var opts = DATA.objectives.filter(function (o) { return o.domainKey === d.key; }).map(function (o) {
+            return h('option', { value: o.key }, o.key + ' ' + o.name + ' (' + o.count + ')');
+          });
+          return opts.length ? h('optgroup', { label: d.name }, opts) : null;
+        }))));
+    }
+    if (DATA.scenarios.length) {
+      scopeRows.push(h('div', { class: 'scope-row' }, scopeRadio('scenario', 'One scenario'),
+        pickerFor('scenario', 'scenario', 'Scenario', DATA.scenarios.map(function (s) {
+          return h('option', { value: s.key }, s.name + ' (' + s.count + ')');
+        }))));
+    }
+
+    var lengthOptions = LENGTHS.map(function (n) {
+      var input = h('input', { type: 'radio', name: 'length', value: String(n), checked: store.setup.length === n });
+      input.addEventListener('change', function () { if (input.checked) { store.setup.length = n; save(); refresh(); } });
+      return h('label', { class: 'option' }, input, n + ' questions');
+    });
+    var orderOptions = [
+      ['smart', 'Not yet seen first, then last answered wrongly, then the rest (random within each group)'],
+      ['random', 'Completely random']
+    ].map(function (pair) {
+      var input = h('input', { type: 'radio', name: 'order', value: pair[0], checked: store.setup.order === pair[0] });
+      input.addEventListener('change', function () { if (input.checked) { store.setup.order = pair[0]; save(); } });
+      return h('label', { class: 'option' }, input, pair[1]);
+    });
+
+    refresh();
+    return [
+      h('div', { class: 'page-head' }, heading,
+        h('p', { class: 'lead' }, 'Set up a session. You get the explanation and references after each answer.')),
+      h('section', { class: 'card' },
+        h('h2', null, 'New session'),
+        h('fieldset', null, h('legend', null, 'Scope'), scopeRows),
+        h('fieldset', null, h('legend', null, 'Length'), h('div', { class: 'segmented' }, lengthOptions)),
+        h('fieldset', null, h('legend', null, 'Order'), orderOptions),
+        summaryEl,
+        h('div', { class: 'row', style: 'margin-top:.8rem' }, startBtn)),
+      h('section', { class: 'card' },
+        h('h2', null, 'Review mistakes'),
+        h('p', null, mistakes
+          ? 'There ' + (mistakes === 1 ? 'is 1 question' : 'are ' + mistakes + ' questions') + ' whose most recent answer was wrong. A question leaves this list when you next answer it correctly.'
+          : 'There are no questions to review: nothing you have answered is currently wrong.'),
+        h('div', { class: 'row' },
+          h('button', { type: 'button', class: 'btn', disabled: mistakes === 0, onclick: startReview }, 'Review mistakes (' + mistakes + ')')))
+    ];
+  }
+
+  function viewPracticeRun() {
+    var p = store.practice;
+    if (!ui.pq) {
+      var q0 = DATA.qById[p.ids[p.results.length]];
+      ui.pq = { index: p.results.length, id: q0.id, order: shuffleOrder(q0), picked: [], submitted: false, ok: false };
+    }
+    var pq = ui.pq, q = DATA.qById[pq.id];
+    var total = p.ids.length, last = pq.index === total - 1;
+    var correctSoFar = p.results.filter(function (r) { return r.ok; }).length;
+    tickPractice();
+
+    var heading = h('h1', { tabindex: '-1', class: 'run-title' }, 'Question ' + (pq.index + 1) + ' of ' + total);
+    var meterFill = h('span');
+    meterFill.style.width = (100 * p.results.length / total) + '%';
+    var hintEl = h('p', { class: 'hint' });
+    var keysHint = 'Keys 1 to ' + q.choices.length + ' choose, Enter confirms.';
+    var parts = [
+      h('div', { class: 'run-head' },
+        h('div', null,
+          h('p', { class: 'eyebrow' }, p.kind === 'review' ? 'Review mistakes' : 'Practice \u00b7 ' + p.label),
+          heading,
+          h('p', { class: 'muted small', style: 'margin:.2rem 0 0' }, p.results.length + ' answered, ' + correctSoFar + ' correct')),
+        h('button', { type: 'button', class: 'btn btn-small', onclick: askEndPractice }, 'End session')),
+      h('div', { class: 'meter', role: 'progressbar', 'aria-label': 'Session progress', 'aria-valuemin': '0', 'aria-valuemax': String(total), 'aria-valuenow': String(p.results.length) }, meterFill)
+    ];
+    var card = h('section', { class: 'card' }, scenarioBlock(q), questionTags(q), h('p', { class: 'prompt prose' }, q.prompt));
+
+    function next() {
+      tickPractice();
+      ui.pq = null;
+      save();
+      render(); focusTop();
+      if (ui.summary && !store.practice) announce('Session complete. ' + ui.summary.correct + ' of ' + ui.summary.results.length + ' correct.');
+    }
+
+    if (!pq.submitted) {
+      var confirmBtn = h('button', { type: 'button', class: 'btn btn-primary', onclick: submit }, 'Confirm answer');
+      var choices = choiceInputs(q, pq.order, function () { return pq.picked; }, function (orig, want) {
+        var res = applyPick(q, pq.picked, orig, want);
+        pq.picked = res.picked;
+        paintHint(res.blocked);
+      });
+      card.appendChild(choices.el);
+      card.appendChild(h('div', { class: 'actionbar' }, confirmBtn, hintEl));
+      paintHint(false);
+      ui.focusEl = heading;
+      ui.keys = { pick: choices.pickAt, enter: submit };
+    } else {
+      var fb = h('section', { class: 'feedback ' + (pq.ok ? 'is-good' : 'is-bad'), tabindex: '-1', 'aria-label': 'Feedback' },
+        h('h2', { class: 'feedback-title ' + (pq.ok ? 'good' : 'bad') }, pq.ok ? '\u2713 Correct' : '\u2717 Incorrect'),
+        rationaleBlock(q));
+      card.appendChild(h('p', { class: 'small muted' }, q.select > 1 ? h('span', { class: 'badge badge-select' }, 'Select ' + q.select) : null, 'Your answer has been marked.'));
+      card.appendChild(choiceReview(q, pq.order, pq.picked));
+      card.appendChild(fb);
+      hintEl.textContent = 'Press Enter to continue.';
+      card.appendChild(h('div', { class: 'actionbar' },
+        h('button', { type: 'button', class: 'btn btn-primary', onclick: next }, last ? 'Finish and see the summary' : 'Next question'),
+        hintEl));
+      ui.focusEl = fb;
+      ui.keys = { pick: null, enter: next };
+    }
+    parts.push(card);
+    return parts;
+
+    /* The line beside the Confirm button: what is still needed before submitting. */
+    function paintHint(blocked) {
+      var n = pq.picked.length, ready = n === q.select, text;
+      if (blocked) text = 'Only ' + q.select + ' can be ticked. Untick one first to change your answer.';
+      else if (q.select > 1) text = n + ' of ' + q.select + ' ticked. ' + (ready ? 'Press Enter or Confirm.' : 'Tick exactly ' + q.select + '. ') + (ready ? '' : keysHint);
+      else text = ready ? 'Press Enter or Confirm to submit.' : 'Choose an answer. ' + keysHint;
+      hintEl.textContent = text;
+      setClass(hintEl, 'is-alert', !!blocked);
+      confirmBtn.disabled = !ready;
+      if (blocked) announce(text);
+    }
+    function submit() {
+      if (pq.submitted) return;
+      if (pq.picked.length !== q.select) {
+        var need = q.select > 1 ? 'Tick exactly ' + q.select + ' answers before confirming.' : 'Choose an answer before confirming.';
+        hintEl.textContent = need;
+        setClass(hintEl, 'is-alert', true);
+        announce(need);
+        return;
+      }
+      tickPractice();
+      pq.submitted = true;
+      pq.ok = isCorrect(q, pq.picked);
+      p.results.push({ id: q.id, picked: pq.picked.slice(), ok: pq.ok });
+      recordAnswer(q.id, pq.ok);
+      save();
+      render();
+      /* Keep the page where it is; just make sure the result is in view and has focus. */
+      if (ui.focusEl) { scrollNearest(ui.focusEl); focusQuiet(ui.focusEl); }
+      var letters = [];
+      pq.order.forEach(function (orig, pos) { if (q.correct.indexOf(orig) !== -1) letters.push(LETTERS.charAt(pos)); });
+      announce((pq.ok ? 'Correct. ' : 'Incorrect. ') + (letters.length > 1 ? 'The correct answers are ' + letters.join(' and ') : 'The correct answer is ' + letters[0]) + '. The explanation follows.');
+    }
+  }
+
+  function viewSummary() {
+    var s = ui.summary;
+    var n = s.results.length;
+    var mistakes = computeStats().mistakes.length;
+    var heading = h('h1', { tabindex: '-1' }, 'Session summary');
+    ui.focusEl = heading;
+    var items = s.results.map(function (r, i) {
+      return reviewItem(DATA.qById[r.id], r.picked, i + 1, {});
+    });
+    return [
+      h('div', { class: 'page-head' },
+        h('p', { class: 'eyebrow' }, s.kind === 'review' ? 'Review mistakes' : 'Practice \u00b7 ' + s.label),
+        heading,
+        n < s.planned ? h('p', { class: 'lead' }, 'Ended early: ' + n + ' of ' + s.planned + ' planned questions were answered.') : null),
+      h('div', { class: 'stats' },
+        statTile('Score', s.correct + ' of ' + n, pct(s.correct, n) + '% correct'),
+        statTile('Time taken', fmtDuration(s.secs), n ? 'About ' + fmtDuration(s.secs / n) + ' per question' : null)),
+      h('section', { class: 'card' },
+        h('div', { class: 'row spread' }, h('h2', { style: 'margin:0' }, 'Questions'), h('div', { class: 'row' }, expandButtons(function () { return items; }))),
+        h('p', { class: 'muted small' }, 'Open a question to see the answers and the explanation.'),
+        h('div', null, items)),
+      h('div', { class: 'row' },
+        h('button', { type: 'button', class: 'btn btn-primary', onclick: function () { ui.summary = null; render(); focusTop(); } }, 'New session'),
+        h('button', { type: 'button', class: 'btn', disabled: mistakes === 0, onclick: startReview }, 'Review mistakes (' + mistakes + ')'),
+        h('a', { class: 'btn', href: '#/progress' }, 'See progress'))
+    ];
+  }
+
+  /* ==================================================================
+     Mock exam
+     ================================================================== */
+  function startMock() {
+    if (store.mock) return;
+    var built = buildMock();
+    if (!built.ids.length) { announce('No questions are available for a mock exam.'); return; }
+    var now = Date.now();
+    var totalMs = mockTimeFor(built.ids.length);
+    store.mock = {
+      ids: built.ids,
+      answers: built.ids.map(function () { return []; }),   // original choice indexes, per question
+      flags: built.ids.map(function () { return 0; }),
+      cur: 0,
+      totalMs: totalMs,
+      endsAt: now + totalMs,     // the clock is a deadline, so it keeps running across reloads
+      pausedLeft: null,          // while paused: milliseconds left, and endsAt is null
+      startedAt: now,
+      planned: DATA.mock.questions,
+      warned: false
+    };
+    ui.mq = null; ui.mockResult = null;
+    save();
+    render(); focusTop();
+    announce('Mock exam started. ' + plural(built.ids.length, 'question', 'questions') + ', ' + fmtDuration(totalMs / 1000) + '.');
+  }
+  function pauseMock() {
+    var m = store.mock;
+    if (!m || m.pausedLeft !== null) return;
+    m.pausedLeft = clamp(m.endsAt - Date.now(), 0, m.totalMs);
+    m.endsAt = null;
+    save(); render(); focusTop();
+    announce('Mock exam paused.');
+  }
+  function resumeMock() {
+    var m = store.mock;
+    if (!m || m.pausedLeft === null) return;
+    m.endsAt = Date.now() + m.pausedLeft;
+    m.pausedLeft = null;
+    save(); render(); focusTop();
+    announce('Mock exam resumed.');
+  }
+  function mockUnanswered(m) {
+    var n = 0;
+    for (var k = 0; k < m.ids.length; k++) if (m.answers[k].length !== DATA.qById[m.ids[k]].select) n += 1;
+    return n;
+  }
+  function askSubmitMock() {
+    var m = store.mock;
+    if (!m) return;
+    var unanswered = mockUnanswered(m), flagged = sum(m.flags);
+    confirmDialog({
+      title: 'Submit the mock exam?',
+      message: [
+        unanswered
+          ? (unanswered === 1 ? '1 question is' : unanswered + ' questions are') + ' unanswered and will be marked as wrong.'
+          : 'All ' + m.ids.length + ' questions are answered; none are unanswered.',
+        flagged ? (flagged === 1 ? '1 question is' : flagged + ' questions are') + ' still flagged for review.' : null,
+        'You cannot change your answers after submitting.'
+      ],
+      confirmLabel: 'Submit the exam',
+      cancelLabel: 'Keep working',
+      onConfirm: function () { finishMock('submitted'); }
+    });
+  }
+  function askAbandonMock() {
+    if (!store.mock) return;
+    confirmDialog({
+      title: 'Abandon the mock exam?',
+      message: 'Your answers in this mock exam will be discarded and nothing from it will be recorded. This cannot be undone.',
+      confirmLabel: 'Abandon the exam',
+      cancelLabel: 'Keep working',
+      danger: true,
+      onConfirm: function () {
+        store.mock = null; ui.mq = null;
+        save(); render(); focusTop();
+        announce('Mock exam abandoned.');
+      }
+    });
+  }
+  /* Mark the mock, record it, and show the results. reason is 'submitted' or 'time'. */
+  function finishMock(reason) {
+    var m = store.mock;
+    if (!m) return;
+    closeDialog();
+    var usedMs = m.totalMs - clamp(mockRemaining(m), 0, m.totalMs);
+    var correct = 0;
+    m.ids.forEach(function (id, k) {
+      var q = DATA.qById[id], picked = m.answers[k], ok = isCorrect(q, picked);
+      if (ok) correct += 1;
+      /* A question left blank is wrong in the mock score but is not counted as an attempt. */
+      if (picked.length) recordAnswer(id, ok);
+    });
+    recordSession('mock', 'Mock exam', correct, m.ids.length, Math.round(usedMs / 1000));
+    store.lastMock = {
+      at: Date.now(), ids: m.ids, answers: m.answers, flags: m.flags,
+      totalMs: m.totalMs, usedMs: usedMs, reason: reason === 'time' ? 'time' : 'submitted'
+    };
+    store.mock = null;
+    ui.mq = null;
+    ui.mockResult = store.lastMock;
+    save();
+    announce(reason === 'time' ? 'Time is up. The mock exam has been submitted.' : 'Mock exam submitted.');
+    go('mock');
+  }
+
+  function viewMockIntro() {
+    var cfg = DATA.mock, cap = mockCapacity();
+    var heading = h('h1', { tabindex: '-1' }, 'Mock exam');
+    ui.focusEl = heading;
+    var facts = [
+      h('li', null, plural(cap.max, 'question', 'questions') + ' in ' + fmtDuration(mockTimeFor(cap.max) / 1000) + '.'),
+      h('li', null, cap.plan === 'scenarios'
+        ? plural(cap.scenarios, 'scenario is', 'scenarios are') + ' chosen at random, with an equal number of questions from each.'
+        : 'Questions are drawn from every domain in proportion to its weight.'),
+      h('li', null, 'No feedback until the end. You can move between questions, change answers and flag questions to come back to.'),
+      h('li', null, 'The countdown turns to a warning colour for the last five minutes, and the exam is submitted automatically at zero.'),
+      h('li', null, 'The indicative pass line is ' + DATA.pass + '%.'),
+      h('li', null, 'If the page is reloaded or closed, the exam is still here when you come back. The clock keeps running unless you pause it.')
+    ];
+    var out = [
+      h('div', { class: 'page-head' }, heading),
+      h('section', { class: 'card' },
+        h('h2', null, 'Before you start'),
+        h('ul', null, facts),
+        cap.max < cfg.questions
+          ? h('p', { class: 'small muted' }, 'The exam is set to ' + cfg.questions + ' questions in ' + fmtDuration(cfg.minutes * 60) + ', but this data file can supply only ' + cap.max + ', so the time is scaled down to match.')
+          : null,
+        h('div', { class: 'row' }, h('button', { type: 'button', class: 'btn btn-primary', onclick: startMock }, 'Start the mock exam')))
+    ];
+    var lm = store.lastMock;
+    if (lm) {
+      var res = markMock(lm);
+      out.push(h('section', { class: 'card' },
+        h('h2', null, 'Your last mock exam'),
+        h('p', null, fmtDate(lm.at) + ': ' + res.correct + ' of ' + res.total + ' (' + fmtPct1(res.ratio) + ').'),
+        h('div', { class: 'row' },
+          h('button', { type: 'button', class: 'btn', onclick: function () { ui.mockResult = store.lastMock; render(); focusTop(); } }, 'Open the results and review'))));
+    }
+    return out;
+  }
+
+  function viewMockPaused(m) {
+    var heading = h('h1', { tabindex: '-1' }, 'Mock exam paused');
+    ui.focusEl = heading;
+    var timerText = h('span', { class: 'timer-text' });
+    var timerWrap = h('div', { class: 'timer', role: 'timer' }, h('span', { class: 'timer-label' }, 'Time left '), timerText);
+    ui.timers.push({ wrap: timerWrap, text: timerText });
+    return [
+      h('div', { class: 'page-head' }, heading),
+      h('section', { class: 'card' },
+        h('p', null, 'The clock is stopped and the questions are hidden until you resume. ' +
+          (m.ids.length - mockUnanswered(m)) + ' of ' + m.ids.length + ' questions are answered.'),
+        h('p', null, timerWrap),
+        h('div', { class: 'row' },
+          h('button', { type: 'button', class: 'btn btn-primary', onclick: resumeMock }, 'Resume the exam'),
+          h('button', { type: 'button', class: 'btn btn-danger', onclick: askAbandonMock }, 'Abandon the exam')))
+    ];
+  }
+
+  function viewMockRun() {
+    var m = store.mock;
+    if (m.pausedLeft !== null) return viewMockPaused(m);
+    var n = m.ids.length, i = m.cur, q = DATA.qById[m.ids[i]];
+    /* A fresh choice order each time the learner arrives at a question; it stays put
+       while they are on it. */
+    if (!ui.mq || ui.mq.index !== i || ui.mq.id !== q.id) ui.mq = { index: i, id: q.id, order: shuffleOrder(q) };
+    var mq = ui.mq;
+
+    var heading = h('h1', { tabindex: '-1', class: 'run-title' }, 'Question ' + (i + 1) + ' of ' + n);
+    ui.focusEl = heading;
+    var timerText = h('span', { class: 'timer-text' });
+    var timerWrap = h('div', { class: 'timer', role: 'timer' }, h('span', { class: 'timer-label' }, 'Time left '), timerText);
+    ui.timers.push({ wrap: timerWrap, text: timerText });
+
+    var statusEl = h('p', { class: 'hint' });
+    var countsEl = h('p', { class: 'small muted', style: 'margin:0' });
+    var navBtns = [];
+    var flagBtn = h('button', { type: 'button', class: 'btn btn-small btn-flag', 'aria-pressed': m.flags[i] ? 'true' : 'false', onclick: toggleFlag }, '\u2691 Flag for review');
+
+    function answered(k) { return m.answers[k].length === DATA.qById[m.ids[k]].select; }
+    function paintNav(k) {
+      var b = navBtns[k], a = answered(k), f = !!m.flags[k], cur = k === m.cur;
+      b.className = 'nav-btn' + (a ? ' is-answered' : '') + (f ? ' is-flagged' : '') + (cur ? ' is-current' : '');
+      b.setAttribute('aria-label', 'Question ' + (k + 1) + ', ' + (a ? 'answered' : 'unanswered') + (f ? ', flagged' : '') + (cur ? ', current question' : ''));
+    }
+    function paintCounts() {
+      var un = mockUnanswered(m);
+      countsEl.textContent = (n - un) + ' answered, ' + un + ' unanswered, ' + sum(m.flags) + ' flagged';
+    }
+    function paintStatus(blocked) {
+      var c = m.answers[i].length, text;
+      if (blocked) text = 'Only ' + q.select + ' can be ticked. Untick one first to change your answer.';
+      else if (q.select > 1) text = c === q.select ? 'Answer saved. You can change it until you submit.' : c + ' of ' + q.select + ' ticked. Tick exactly ' + q.select + ' for the answer to count.';
+      else text = c ? 'Answer saved. You can change it until you submit.' : 'Not answered yet. Keys 1 to ' + q.choices.length + ' choose, Enter moves on.';
+      statusEl.textContent = text;
+      setClass(statusEl, 'is-alert', !!blocked);
+      if (blocked) announce(text);
+    }
+    function goTo(k) {
+      m.cur = clamp(k, 0, n - 1);
+      ui.mq = null;
+      save();
+      render(); focusTop();
+    }
+    function toggleFlag() {
+      m.flags[i] = m.flags[i] ? 0 : 1;
+      save();
+      flagBtn.setAttribute('aria-pressed', m.flags[i] ? 'true' : 'false');
+      paintNav(i); paintCounts();
+      announce(m.flags[i] ? 'Question flagged.' : 'Flag removed.');
+    }
+
+    var choices = choiceInputs(q, mq.order, function () { return m.answers[i]; }, function (orig, want) {
+      var res = applyPick(q, m.answers[i], orig, want);
+      m.answers[i] = res.picked;
+      save();
+      paintStatus(res.blocked); paintNav(i); paintCounts();
+    });
+    function clearAnswer() {
+      m.answers[i] = [];
+      save();
+      choices.sync(); paintStatus(false); paintNav(i); paintCounts();
+      announce('Answer cleared.');
+    }
+
+    for (var k = 0; k < n; k++) {
+      navBtns.push(h('button', { type: 'button', onclick: (function (kk) { return function () { goTo(kk); }; })(k) }, String(k + 1)));
+      paintNav(k);
+    }
+    paintStatus(false); paintCounts();
+
+    ui.keys = {
+      pick: choices.pickAt,
+      enter: function () { if (i < n - 1) goTo(i + 1); else askSubmitMock(); }
+    };
+
+    return [
+      h('div', { class: 'mock-head' },
+        h('div', null, h('p', { class: 'eyebrow' }, 'Mock exam'), heading),
+        timerWrap),
+      h('section', { class: 'card' },
+        h('div', { class: 'row spread', style: 'margin-bottom:.8rem' },
+          flagBtn,
+          h('button', { type: 'button', class: 'btn btn-small', onclick: pauseMock }, 'Pause')),
+        scenarioBlock(q),
+        h('p', { class: 'prompt prose' }, q.prompt),
+        choices.el,
+        statusEl,
+        h('div', { class: 'actionbar' },
+          h('button', { type: 'button', class: 'btn', disabled: i === 0, onclick: function () { goTo(i - 1); } }, 'Previous'),
+          h('button', { type: 'button', class: 'btn btn-primary', disabled: i === n - 1, onclick: function () { goTo(i + 1); } }, 'Next'),
+          h('button', { type: 'button', class: 'btn', onclick: clearAnswer }, 'Clear answer'))),
+      h('section', { class: 'card', 'aria-labelledby': 'navHeading' },
+        h('h2', { id: 'navHeading' }, 'All questions'),
+        h('ul', { class: 'legend' },
+          h('li', null, h('span', { class: 'swatch is-answered', 'aria-hidden': 'true' }), 'Answered'),
+          h('li', null, h('span', { class: 'swatch', 'aria-hidden': 'true' }), 'Unanswered'),
+          h('li', null, h('span', { class: 'swatch is-flag', 'aria-hidden': 'true' }), 'Flagged')),
+        h('div', { class: 'nav-grid' }, navBtns),
+        countsEl),
+      h('div', { class: 'row spread' },
+        h('button', { type: 'button', class: 'btn btn-primary', onclick: askSubmitMock }, 'Submit the exam'),
+        h('button', { type: 'button', class: 'btn btn-danger', onclick: askAbandonMock }, 'Abandon the exam'))
+    ];
+  }
+
+  /* Marks a finished mock: per-question rows and totals. */
+  function markMock(r) {
+    var rows = r.ids.map(function (id, k) {
+      var q = DATA.qById[id], picked = r.answers[k];
+      return { q: q, picked: picked, ok: isCorrect(q, picked), flagged: !!r.flags[k], number: k + 1 };
+    });
+    var correct = rows.filter(function (x) { return x.ok; }).length;
+    return { rows: rows, correct: correct, total: rows.length, ratio: rows.length ? 100 * correct / rows.length : 0 };
+  }
+  function viewMockResult() {
+    var r = ui.mockResult;
+    var res = markMock(r);
+    var passed = res.ratio >= DATA.pass;
+    var blank = res.rows.filter(function (x) { return x.picked.length === 0; }).length;
+    var mistakes = computeStats().mistakes.length;
+    var heading = h('h1', { tabindex: '-1' }, 'Mock exam results');
+    ui.focusEl = heading;
+
+    /* breakdown by domain, in the order the domains are defined */
+    var byDom = Object.create(null);
+    res.rows.forEach(function (x) {
+      var d = byDom[x.q.domainKey];
+      if (!d) { d = { n: 0, c: 0 }; byDom[x.q.domainKey] = d; }
+      d.n += 1;
+      if (x.ok) d.c += 1;
+    });
+    var domRows = DATA.domains.filter(function (d) { return !!byDom[d.key]; }).map(function (d) {
+      var x = byDom[d.key], p = 100 * x.c / x.n;
+      return h('div', { class: 'domain-row' },
+        h('p', null, h('span', { class: 'dot ' + domainClass(d.key) }, d.name),
+          h('span', { class: 'muted small' }, ' \u00b7 ' + x.c + ' of ' + x.n + ' correct (' + Math.round(p) + '%)')),
+        barEl(p, domainClass(d.key), true));
+    });
+
+    var listEl = h('div');
+    var items = [];
+    function fill() {
+      clear(listEl);
+      items = [];
+      var shown = res.rows.filter(function (x) { return !ui.wrongOnly || !x.ok; });
+      if (!shown.length) { listEl.appendChild(h('p', { class: 'muted' }, 'Nothing to show: every question was answered correctly.')); return; }
+      shown.forEach(function (x) {
+        var it = reviewItem(x.q, x.picked, x.number, { flagged: x.flagged, blankLabel: true });
+        items.push(it);
+        listEl.appendChild(it);
+      });
+    }
+    var filter = h('input', { type: 'checkbox', checked: ui.wrongOnly });
+    filter.addEventListener('change', function () { ui.wrongOnly = !!filter.checked; fill(); });
+    fill();
+
+    return [
+      h('div', { class: 'page-head' }, heading, h('p', { class: 'lead' }, 'Taken ' + fmtDate(r.at) + '.')),
+      r.reason === 'time' ? h('div', { class: 'notice notice-warn' }, h('p', null, 'Time ran out, so the exam was submitted automatically with the answers given so far.')) : null,
+      h('section', { class: 'card verdict ' + (passed ? 'is-good' : 'is-bad') },
+        h('p', { class: 'verdict-score' }, fmtPct1(res.ratio)),
+        h('p', null, h('strong', { class: passed ? 'good' : 'bad' }, passed ? '\u2713 At or above the pass line' : '\u2717 Below the pass line'),
+          ' of ' + DATA.pass + '% (indicative only).'),
+        barEl(res.ratio, '', true)),
+      h('div', { class: 'stats' },
+        statTile('Score', res.correct + ' of ' + res.total, blank ? plural(blank, 'question', 'questions') + ' left unanswered' : 'Every question was answered'),
+        statTile('Time used', fmtDuration(r.usedMs / 1000), 'Of ' + fmtDuration(r.totalMs / 1000) + ' allowed')),
+      h('section', { class: 'card' },
+        h('h2', null, 'By domain'),
+        h('p', { class: 'small muted' }, 'The mark on each bar is the pass line.'),
+        domRows),
+      h('section', { class: 'card' },
+        h('div', { class: 'row spread' }, h('h2', { style: 'margin:0' }, 'Review'), h('div', { class: 'row' }, expandButtons(function () { return items; }))),
+        h('p', null, h('label', { class: 'option' }, filter, 'Show only the questions marked wrong')),
+        listEl),
+      h('div', { class: 'row' },
+        h('button', { type: 'button', class: 'btn btn-primary', onclick: function () { ui.mockResult = null; render(); focusTop(); } }, 'Back to the mock exam page'),
+        h('button', { type: 'button', class: 'btn', disabled: mistakes === 0, onclick: startReview }, 'Review mistakes (' + mistakes + ')'),
+        h('a', { class: 'btn', href: '#/progress' }, 'See progress'))
+    ];
+  }
+
+  /* ==================================================================
+     Progress
+     ================================================================== */
+  /* Shading bands for the objective grid, set relative to the pass line. 0 means no attempts. */
+  function accBand(acc) {
+    if (acc === null) return 0;
+    var p = DATA.pass;
+    if (acc >= (p + 100) / 2) return 4;
+    if (acc >= p) return 3;
+    if (acc >= p - 20) return 2;
+    return 1;
+  }
+  function startObjective(o) {
+    var scope = { type: 'objective', key: o.key };
+    requestPractice('practice', scopeLabel(scope), buildPracticeIds(scope, store.setup.length, store.setup.order));
+  }
+  /* The status line of the "Your data" section. It is updated in place so that
+     the button that was pressed keeps the focus. */
+  function paintDataMsg() {
+    var el = ui.dataMsgEl, msg = ui.dataMsg;
+    if (!el) return;
+    el.textContent = msg ? msg.text : '';
+    el.hidden = !msg;
+    setClass(el, 'is-alert', !!(msg && msg.bad));
+  }
+  function setDataMsg(text, bad) {
+    ui.dataMsg = { text: text, bad: !!bad };
+    paintDataMsg();
+    announce(text);
+  }
+  /* After a change that redraws the Progress view: stay at the data section. */
+  function showDataMsg() {
+    if (!ui.dataMsgEl) return;
+    scrollNearest(ui.dataMsgEl);
+    focusQuiet(ui.dataMsgEl);
+  }
+  function exportProgress() {
+    var payload = {
+      app: 'drill-progress', version: 1, exam: DATA.code, exportedAt: new Date().toISOString(),
+      progress: { q: store.q, recent: store.recent, sessions: store.sessions }
+    };
+    var json = JSON.stringify(payload, null, 2);
+    var d = new Date();
+    var name = 'progress-' + DATA.code.replace(/[^A-Za-z0-9._-]+/g, '_') + '-' + d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) + '.json';
+    try {
+      var blob = new Blob([json], { type: 'application/json' });
+      var url = URL.createObjectURL(blob);
+      var a = h('a', { href: url, download: name, class: 'visually-hidden', tabindex: '-1', 'aria-hidden': 'true' }, 'Download');
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) { /* ignore */ } }, 2000);
+      setDataMsg('Progress exported as ' + name + '.', false);
+    } catch (e) {
+      /* No file download here (some browsers refuse it for local pages): offer the text instead. */
+      var ta = h('textarea', { readOnly: true, 'aria-label': 'Exported progress as JSON' });
+      ta.value = json;
+      openDialog({
+        title: 'Copy your progress',
+        body: [h('p', null, 'This browser would not save a file, so here is the export as text. Copy all of it into a file ending in .json to keep it.'), ta],
+        actions: [{ label: 'Close', kind: 'primary', focus: true }]
+      });
+    }
+  }
+  function importFromText(text) {
+    var data;
+    try { data = JSON.parse(text); }
+    catch (e) { setDataMsg('Import failed: that file is not valid JSON.', true); return; }
+    if (!isObj(data) || !isObj(data.progress)) {
+      setDataMsg('Import failed: that file does not look like a progress export from this app.', true); return;
+    }
+    var prog = sanitiseProgress(data.progress);
+    var ids = Object.keys(prog.q);
+    var matching = ids.filter(function (id) { return !!DATA.qById[id]; }).length;
+    var lines = [];
+    if (data.exam !== DATA.code) {
+      lines.push('Careful: this file was exported for "' + String(data.exam) + '", not for ' + DATA.code + '.');
+    }
+    lines.push('The file holds results for ' + plural(ids.length, 'question', 'questions') + ' (' + matching + ' match this exam) and ' + plural(prog.sessions.length, 'past session', 'past sessions') + '.');
+    lines.push('Importing replaces the progress saved here for ' + DATA.code + '. A session or mock exam in progress is left alone.');
+    confirmDialog({
+      title: 'Import this progress?',
+      message: lines,
+      confirmLabel: 'Replace my progress',
+      cancelLabel: 'Cancel',
+      danger: true,
+      onConfirm: function () {
+        store.q = prog.q; store.recent = prog.recent; store.sessions = prog.sessions;
+        save();
+        render();
+        setDataMsg('Progress imported: results for ' + plural(matching, 'question', 'questions') + ' in this exam.', false);
+        showDataMsg();
+      }
+    });
+  }
+  function askReset() {
+    confirmDialog({
+      title: 'Reset all progress?',
+      message: ['This deletes every recorded answer and the session history for ' + DATA.code + ', along with any session or mock exam in progress.',
+        'It cannot be undone. Export first if you want to keep a copy.'],
+      confirmLabel: 'Reset progress',
+      cancelLabel: 'Cancel',
+      danger: true,
+      onConfirm: function () {
+        var theme = store.theme, setup = store.setup;
+        store = freshStore();
+        store.theme = theme; store.setup = setup;
+        ui.pq = null; ui.mq = null; ui.summary = null; ui.mockResult = null; ui.practiceTick = 0;
+        save();
+        render();
+        setDataMsg('Progress has been reset.', false);
+        showDataMsg();
+      }
+    });
+  }
+
+  function viewProgress() {
+    var st = computeStats();
+    var heading = h('h1', { tabindex: '-1' }, 'Progress');
+    ui.focusEl = heading;
+
+    /* accuracy by domain */
+    var domRows = DATA.domains.filter(function (d) { return d.count > 0; }).map(function (d) {
+      var x = st.dom[d.key], acc = x ? pct(x.c, x.n) : null;
+      return h('div', { class: 'domain-row' },
+        h('p', null, h('span', { class: 'dot ' + domainClass(d.key) }, d.name),
+          h('span', { class: 'muted small' }, ' \u00b7 weight ' + d.weight + '% \u00b7 ' + (x ? x.seen : 0) + ' of ' + d.count + ' questions attempted \u00b7 ',
+            acc === null ? 'no answers yet' : 'accuracy ' + acc + '%')),
+        barEl(acc, domainClass(d.key), true));
+    });
+
+    /* objective grid, grouped by domain */
+    var groups = DATA.domains.map(function (d) {
+      var objs = DATA.objectives.filter(function (o) { return o.domainKey === d.key; });
+      if (!objs.length) return null;
+      return h('div', { class: 'obj-group' },
+        h('h3', null, h('span', { class: 'dot ' + domainClass(d.key) }, d.name)),
+        h('div', { class: 'obj-grid' }, objs.map(function (o) {
+          var x = st.obj[o.key], acc = x ? pct(x.c, x.n) : null;
+          return h('button', {
+            type: 'button', class: 'obj-cell ' + domainClass(d.key) + ' acc' + accBand(acc),
+            disabled: o.count === 0, onclick: function () { startObjective(o); }
+          },
+            h('span', { class: 'obj-id' }, o.key),
+            h('span', { class: 'obj-name' }, o.name),
+            h('span', { class: 'obj-stats' }, x ? plural(x.n, 'attempt', 'attempts') + ' \u00b7 ' + acc + '% correct' : (o.count ? 'No attempts yet' : 'No questions')),
+            o.count ? h('span', { class: 'visually-hidden' }, '. Start a practice session on this objective.') : null);
+        })));
+    });
+    var p = DATA.pass, lo = Math.max(0, p - 20), hi = Math.round((p + 100) / 2);
+    var legend = h('ul', { class: 'legend' },
+      h('li', null, h('span', { class: 'swatch acc0', 'aria-hidden': 'true' }), 'No attempts'),
+      h('li', null, h('span', { class: 'swatch acc1', 'aria-hidden': 'true' }), 'Below ' + lo + '%'),
+      h('li', null, h('span', { class: 'swatch acc2', 'aria-hidden': 'true' }), lo + '% up to the pass line (' + p + '%)'),
+      h('li', null, h('span', { class: 'swatch acc3', 'aria-hidden': 'true' }), 'At or above the pass line'),
+      h('li', null, h('span', { class: 'swatch acc4', 'aria-hidden': 'true' }), hi + '% or more'));
+
+    /* past sessions, newest first */
+    var sessions = store.sessions.slice().reverse();
+    var visible = ui.showAllSessions ? sessions : sessions.slice(0, 15);
+    var sessionBlock;
+    if (!sessions.length) sessionBlock = h('p', { class: 'muted' }, 'No sessions yet. Finished practice sessions and mock exams are listed here.');
+    else {
+      sessionBlock = [
+        h('div', { class: 'table-wrap' },
+          h('table', null,
+            h('caption', { class: 'visually-hidden' }, 'Past sessions, newest first'),
+            h('thead', null, h('tr', null,
+              h('th', { scope: 'col' }, 'Date'), h('th', { scope: 'col' }, 'Kind'),
+              h('th', { scope: 'col', class: 'num' }, 'Score'), h('th', { scope: 'col', class: 'num' }, 'Time'))),
+            h('tbody', null, visible.map(function (s) {
+              var kind = KIND_LABEL[s.kind] || 'Practice';
+              var detail = s.kind === 'practice' && s.label ? s.label : '';
+              return h('tr', null,
+                h('td', null, fmtDate(s.at)),
+                h('td', null, kind, detail ? h('span', { class: 'muted small' }, ' \u00b7 ' + detail) : null),
+                h('td', { class: 'num' }, s.correct + ' / ' + s.total + ' (' + pct(s.correct, s.total) + '%)'),
+                h('td', { class: 'num' }, fmtDuration(s.secs)));
+            })))),
+        sessions.length > visible.length
+          ? h('p', { style: 'margin-top:.7rem' }, h('button', { type: 'button', class: 'btn btn-small', onclick: function () { ui.showAllSessions = true; render(); } }, 'Show all ' + sessions.length + ' sessions'))
+          : null
+      ];
+    }
+
+    /* export, import, reset */
+    var fileInput = h('input', { type: 'file', accept: '.json,application/json', class: 'visually-hidden', tabindex: '-1', 'aria-hidden': 'true' });
+    fileInput.addEventListener('change', function () {
+      var file = fileInput.files && fileInput.files[0];
+      if (!file) return;
+      if (file.size > 5 * 1024 * 1024) { fileInput.value = ''; setDataMsg('Import failed: that file is too large to be a progress export.', true); return; }
+      var reader = new FileReader();
+      reader.onload = function () { importFromText(String(reader.result)); };
+      reader.onerror = function () { setDataMsg('Import failed: the file could not be read.', true); };
+      reader.readAsText(file);
+      fileInput.value = '';        // so that choosing the same file again still fires a change
+    });
+    var msgEl = h('p', { class: 'hint', tabindex: '-1', style: 'margin-top:.7rem' });
+    ui.dataMsgEl = msgEl;
+    paintDataMsg();
+
+    return [
+      h('div', { class: 'page-head' }, heading),
+      statTiles(st),
+      h('section', { class: 'card' },
+        h('h2', null, 'By domain'),
+        h('p', { class: 'small muted' }, 'Accuracy over all your recorded answers in each domain. The mark on each bar is the pass line (' + DATA.pass + '%).'),
+        domRows),
+      h('section', { class: 'card' },
+        h('h2', null, 'Objectives'),
+        h('p', { class: 'small muted' }, 'Each cell is shaded by accuracy. Choose a cell to start a practice session on that objective.'),
+        legend,
+        groups),
+      h('section', { class: 'card' },
+        h('h2', null, 'Past sessions'),
+        sessionBlock),
+      h('section', { class: 'card' },
+        h('h2', null, 'Your data'),
+        h('p', { class: 'small muted' }, storageOK
+          ? 'Progress is kept in this browser only, under the key "' + storageKey + '". Export it to keep a copy or move it to another browser.'
+          : 'Progress is not being saved in this browser at the moment. Export it to keep a copy.'),
+        h('div', { class: 'row' },
+          h('button', { type: 'button', class: 'btn', onclick: exportProgress }, 'Export progress'),
+          h('button', { type: 'button', class: 'btn', onclick: function () { fileInput.click(); } }, 'Import progress'),
+          h('button', { type: 'button', class: 'btn btn-danger', onclick: askReset }, 'Reset progress'),
+          fileInput),
+        msgEl)
+    ];
+  }
+
+  /* ==================================================================
+     Notices, chrome, routing and drawing
+     ================================================================== */
+  function renderNotices() {
+    clear(noticesEl);
+    if (!DATA) return;
+    if (!storageOK) {
+      noticesEl.appendChild(h('div', { class: 'notice notice-warn', role: 'status' },
+        h('p', null, h('strong', null, 'Progress is not being saved. '),
+          'This browser\u2019s storage is unavailable or full, so the app is carrying on in memory. What you do now is lost when the page is closed or reloaded; use Export on the Progress view to keep a copy.')));
+    }
+    if (storageWasCorrupt) {
+      noticesEl.appendChild(h('div', { class: 'notice notice-warn' },
+        h('p', null, 'The progress saved for this exam could not be read, so the app has started afresh.'),
+        h('p', null, h('button', { type: 'button', class: 'btn btn-small', onclick: function () { storageWasCorrupt = false; renderNotices(); } }, 'Dismiss'))));
+    }
+    if (DATA.problems.length && !ui.problemsDismissed) {
+      var shown = DATA.problems.slice(0, 100);
+      noticesEl.appendChild(h('div', { class: 'notice notice-bad' },
+        h('details', null,
+          h('summary', null, plural(DATA.problems.length, 'problem was', 'problems were') + ' found in the data file. The app is running with the ' + plural(DATA.questions.length, 'valid question', 'valid questions') + '.'),
+          h('ul', null, shown.map(function (t) { return h('li', null, t); }),
+            DATA.problems.length > shown.length ? h('li', null, 'and ' + (DATA.problems.length - shown.length) + ' more.') : null)),
+        h('p', { style: 'margin-top:.6rem' },
+          h('button', { type: 'button', class: 'btn btn-small', onclick: function () { ui.problemsDismissed = true; renderNotices(); } }, 'Dismiss'))));
+    }
+  }
+
+  function applyTheme() {
+    var t = store.theme;
+    if (t === 'light' || t === 'dark') rootEl.setAttribute('data-theme', t);
+    else rootEl.removeAttribute('data-theme');
+    themeBtn.textContent = 'Theme: ' + THEME_LABEL[t === 'light' || t === 'dark' ? t : 'auto'];
+  }
+  function cycleTheme() {
+    /* From "auto", the first press switches to the opposite of what the system shows. */
+    var systemDark = false;
+    try { systemDark = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches); } catch (e) { /* ignore */ }
+    var seq = systemDark ? ['auto', 'light', 'dark'] : ['auto', 'dark', 'light'];
+    var at = seq.indexOf(store.theme);
+    store.theme = seq[(at + 1) % seq.length];
+    save();
+    applyTheme();
+    announce('Theme: ' + THEME_LABEL[store.theme] + (store.theme === 'auto' ? ', following the system setting.' : '.'));
+  }
+
+  /* Update every countdown on the page: the chip in the top bar and any in the view. */
+  function paintTimers() {
+    var m = store.mock;
+    chipEl.hidden = !m;
+    if (!m) return;
+    var left = Math.max(0, mockRemaining(m)), paused = m.pausedLeft !== null;
+    var text = fmtClock(left) + (paused ? ' (paused)' : '');
+    var warn = left <= WARN_MS;
+    if (chipText.textContent !== text) chipText.textContent = text;
+    setClass(chipEl, 'is-warn', warn);
+    for (var i = 0; i < ui.timers.length; i++) {
+      var t = ui.timers[i];
+      if (t.text.textContent !== text) t.text.textContent = text;
+      setClass(t.wrap, 'is-warn', warn);
+    }
+  }
+  /* Runs twice a second while the page is open. */
+  function tick() {
+    var m = store && store.mock;
+    if (!m) return;
+    if (m.pausedLeft === null) {
+      var left = mockRemaining(m);
+      if (left <= 0) { finishMock('time'); return; }
+      if (left <= WARN_MS && !m.warned) {
+        m.warned = true;
+        save();
+        if (m.totalMs > WARN_MS) announce('Five minutes left in the mock exam.');
+      }
+    }
+    paintTimers();
+  }
+
+  function routeFromHash() {
+    var m = /^#\/([a-z]+)/.exec(window.location.hash || '');
+    return m && ROUTES.indexOf(m[1]) !== -1 ? m[1] : 'home';
+  }
+  function setRoute(r) {
+    if (r !== ui.route) {
+      /* leaving a view closes the finished session or mock that was being shown */
+      if (ui.route === 'practice') ui.summary = null;
+      if (ui.route === 'mock') ui.mockResult = null;
+      if (ui.route === 'progress') ui.dataMsg = null;
+    }
+    ui.route = r;
+  }
+  /* Move to a view. Changing the hash triggers the drawing; if it is already right, draw now. */
+  function go(route) {
+    setRoute(route);
+    var want = '#/' + route;
+    if (window.location.hash !== want) window.location.hash = want;
+    else { render(); focusTop(); }
+  }
+  function focusTop() {
+    try { window.scrollTo(0, 0); } catch (e) { /* ignore */ }
+    focusQuiet(ui.focusEl || mainEl);
+  }
+  function render() {
+    ui.keys = null;
+    ui.focusEl = null;
+    ui.timers = [];
+    ui.dataMsgEl = null;
+    if (ui.route !== 'practice') ui.practiceTick = 0;
+
+    /* Keep the on-screen practice question in step with the saved session. */
+    var p = store.practice;
+    if (p && ui.pq) {
+      var expectIndex = ui.pq.submitted ? p.results.length - 1 : p.results.length;
+      if (ui.pq.index !== expectIndex || p.ids[ui.pq.index] !== ui.pq.id) ui.pq = null;
+    }
+    if (!p) ui.pq = null;
+    /* A session with every question answered (and not showing feedback) is finished. */
+    if (ui.route === 'practice' && p && !ui.pq && p.results.length >= p.ids.length) completePractice(false);
+
+    var view;
+    if (ui.route === 'practice') view = store.practice ? viewPracticeRun() : (ui.summary ? viewSummary() : viewPracticeSetup());
+    else if (ui.route === 'mock') view = store.mock ? viewMockRun() : (ui.mockResult ? viewMockResult() : viewMockIntro());
+    else if (ui.route === 'progress') view = viewProgress();
+    else view = viewHome();
+
+    clear(mainEl);
+    append(mainEl, view);
+
+    for (var i = 0; i < ROUTES.length; i++) {
+      var a = navLinks[ROUTES[i]];
+      if (ROUTES[i] === ui.route) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    }
+    document.title = ROUTE_NAMES[ui.route] + ' \u00b7 ' + DATA.code + ' practice';
+    paintTimers();
+  }
+
+  /* Number keys pick a choice; Enter confirms or moves on. Only active while a
+     question is on screen and no dialog is open. */
+  function onKeyDown(e) {
+    if (!ui.keys || dlgState) return;
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+    var t = e.target, tag = t && t.tagName ? String(t.tagName).toUpperCase() : '';
+    var type = t && t.type ? String(t.type).toLowerCase() : '';
+    var isChoiceInput = tag === 'INPUT' && (type === 'radio' || type === 'checkbox');
+    if (tag === 'SELECT' || tag === 'TEXTAREA' || (tag === 'INPUT' && !isChoiceInput)) return;
+    if (e.key === 'Enter') {
+      /* Holding Enter down must not race through questions. */
+      if (e.repeat) { e.preventDefault(); return; }
+      /* Buttons, links and summaries keep their own Enter behaviour. */
+      if (tag === 'BUTTON' || tag === 'A' || tag === 'SUMMARY') return;
+      e.preventDefault();
+      ui.keys.enter();
+      return;
+    }
+    if (typeof e.key === 'string' && e.key.length === 1 && e.key >= '1' && e.key <= '9') {
+      if (!ui.keys.pick) return;
+      e.preventDefault();
+      ui.keys.pick(Number(e.key) - 1);
+    }
+  }
+
+  /* ==================================================================
+     Start-up
+     ================================================================== */
+  function showFatal(message, problems) {
+    document.title = 'Practice: data not loaded';
+    navEl.hidden = true;
+    themeBtn.hidden = true;
+    chipEl.hidden = true;
+    clear(noticesEl);
+    clear(mainEl);
+    var status = h('p', { class: 'hint', role: 'status' });
+    var heading = h('h1', { tabindex: '-1' }, 'The question data could not be loaded');
+    var sampleBtn = h('button', { type: 'button', class: 'btn', onclick: function () {
+      /* Convenience for trying the app out: load the sample file that ships beside this page. */
+      status.textContent = 'Loading sample-data.js...';
+      var s = document.createElement('script');
+      s.src = 'sample-data.js';
+      s.onload = function () {
+        if (isObj(window.DRILL_DATA)) start();
+        else status.textContent = 'sample-data.js was loaded but did not set window.DRILL_DATA.';
+      };
+      s.onerror = function () { status.textContent = 'sample-data.js was not found beside index.html.'; };
+      document.head.appendChild(s);
+    } }, 'Try the sample data instead');
+    append(mainEl, [
+      h('div', { class: 'page-head' }, heading),
+      h('div', { class: 'notice notice-bad' },
+        h('p', null, h('strong', null, message)),
+        h('p', null, 'This page expects a file named data.js in the same folder as index.html. That file must set window.DRILL_DATA to the exam, its domains, objectives, scenarios, questions and references.'),
+        problems && problems.length ? h('details', null,
+          h('summary', null, plural(problems.length, 'problem', 'problems') + ' found in the data'),
+          h('ul', null, problems.slice(0, 100).map(function (t) { return h('li', null, t); }))) : null),
+      h('div', { class: 'row' }, sampleBtn, h('button', { type: 'button', class: 'btn', onclick: function () { window.location.reload(); } }, 'Reload the page')),
+      status
+    ]);
+    focusQuiet(heading);
+  }
+
+  var listenersReady = false;
+  function start() {
+    var raw = window.DRILL_DATA;
+    if (raw === undefined || raw === null) {
+      var why;
+      if (boot.missing) why = 'data.js could not be found or loaded.';
+      else if (boot.errors.length) why = 'data.js was loaded, but it stopped with an error: ' + boot.errors[0];
+      else why = 'data.js did not set window.DRILL_DATA.';
+      showFatal(why, null);
+      return;
+    }
+    var loaded = validateData(raw);
+    if (loaded.fatal) { showFatal(loaded.fatal, loaded.problems); return; }
+
+    DATA = loaded;
+    storageKey = 'drill:' + DATA.code + ':v1';
+    storageOK = true;
+    store = readStore();
+
+    document.getElementById('brandCode').textContent = DATA.code;
+    document.getElementById('brandName').textContent = DATA.name === DATA.code ? '' : DATA.name;
+    navEl.hidden = false;
+    themeBtn.hidden = false;
+    applyTheme();
+
+    if (!listenersReady) {
+      listenersReady = true;
+      themeBtn.addEventListener('click', cycleTheme);
+      window.addEventListener('hashchange', function () { setRoute(routeFromHash()); render(); focusTop(); });
+      document.addEventListener('keydown', onKeyDown);
+      document.addEventListener('visibilitychange', function () { if (!document.hidden) tick(); });
+      /* A view's link in the top bar, pressed while already on that view, goes back to
+         the view's starting page (away from a finished summary or set of results). */
+      ROUTES.forEach(function (r) {
+        navLinks[r].addEventListener('click', function () {
+          if (ui.route !== r || window.location.hash !== '#/' + r) return;
+          if (r === 'practice') ui.summary = null;
+          if (r === 'mock') ui.mockResult = null;
+          render(); focusTop();
+        });
+      });
+      /* Another tab saved progress for the same exam: take it up, so that the two
+         tabs do not overwrite each other with stale copies. */
+      window.addEventListener('storage', function (e) {
+        if (!e || e.key !== storageKey || e.newValue === null || e.newValue === undefined) return;
+        closeDialog();
+        store = readStore();
+        ui.pq = null; ui.mq = null;
+        applyTheme();
+        render();
+      });
+      window.setInterval(tick, 500);
+    }
+
+    save();                 // also finds out whether storage can be written to
+    renderNotices();
+    setRoute(routeFromHash());
+    render();
+    tick();                 // a mock whose time ran out while the page was closed is submitted now
+  }
+
+  document.getElementById('skipLink').addEventListener('click', function (e) {
+    e.preventDefault();
+    focusQuiet(ui.focusEl || mainEl);
+  });
+
+  try { start(); }
+  catch (err) {
+    /* Last resort: never leave a blank page. */
+    try {
+      clear(mainEl);
+      append(mainEl, h('div', { class: 'notice notice-bad' },
+        h('p', null, h('strong', null, 'The app could not start.')),
+        h('p', null, String(err && err.message ? err.message : err))));
+    } catch (e2) { /* nothing more can be done */ }
+  }
+})();
+</script>
+</body>
+</html>

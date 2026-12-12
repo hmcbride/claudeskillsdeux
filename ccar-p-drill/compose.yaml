@@ -1,0 +1,8 @@
+# docker compose up -d      then open http://localhost:8081
+services:
+  drill:
+    build: .
+    image: ccar-p-drill
+    ports:
+      - "8081:8080"
+    restart: unless-stopped
