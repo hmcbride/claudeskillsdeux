@@ -1,0 +1,472 @@
+[
+ {
+  "id": "a-001",
+  "scenario": 1,
+  "domain": 2,
+  "task": "2.1",
+  "type": "single",
+  "stem": "A support chatbot greets a customer by name on the first turn but has forgotten the name by the second. The backend sends only the newest user message on each request. What should you do?",
+  "options": [
+   "Raise `max_tokens` so the model has room to recall the earlier conversation.",
+   "Reuse one API key for the whole chat so the API can link the earlier turns.",
+   "Send the full message history on every request, as the API keeps no state.",
+   "Move the customer's name into the system prompt once the first reply arrives."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "By default the Messages API is stateless, so the model only sees what is in the current request and the application must resend the history. Sharing an API key does not link requests together. Copying facts into the system prompt patches one symptom, and `max_tokens` only limits output.",
+  "ref": {
+   "title": "Using the Messages API",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/working-with-messages"
+  },
+  "ref2": {
+   "title": "Message threads",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/message-threads"
+  },
+  "check": "corrected",
+  "note": "The old wrong option and explanation said a previous response id cannot restore context, but the beta message threads feature does exactly that, so the distractor was replaced and the statelessness claim worded as the default."
+ },
+ {
+  "id": "a-003",
+  "scenario": 1,
+  "domain": 2,
+  "task": "2.1",
+  "type": "single",
+  "stem": "A developer puts the persona instructions in the first entry of `messages` with role `system`, and the request is rejected with a 400. What is the right fix?",
+  "options": [
+   "Change the role of that first entry to `assistant` so it is accepted.",
+   "Move the instructions to the top-level `system` request parameter.",
+   "Wrap the instructions in XML tags and keep them where they are now.",
+   "Send the instructions in a separate request before the conversation."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Instructions that apply from the start belong in the top-level `system` parameter. Current models accept a `system` message part-way through a conversation, but it cannot be the first entry in `messages`. Posing the instructions as an assistant turn misattributes them, a separate request has no effect because the API is stateless, and tags do not change the placement rules.",
+  "ref": {
+   "title": "Mid-conversation system messages and tool changes",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/mid-conversation-system-messages"
+  },
+  "check": "corrected",
+  "note": "The explanation said the first entry must be a user turn and implied a system role is never valid in messages; the docs allow mid-conversation system messages but not as the first entry."
+ },
+ {
+  "id": "a-005",
+  "scenario": 4,
+  "domain": 2,
+  "task": "2.1",
+  "type": "single",
+  "stem": "After prompt caching was switched on, a cost dashboard that sums `usage.input_tokens` shows input volume falling by far more than the traffic suggests. What is the most likely cause?",
+  "options": [
+   "The usage object is only populated on the first request of every conversation.",
+   "`input_tokens` excludes cached tokens, which are reported in other fields.",
+   "Cached requests are free, so the API reports no usage for them in the response.",
+   "Caching compresses the prompt, so the same text now counts as far fewer tokens."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "With caching on, `input_tokens` covers only the uncached part; cache writes and reads appear in `cache_creation_input_tokens` and `cache_read_input_tokens`, and all three must be summed. Cached reads are discounted, not free, usage is returned on every response, and caching does not change how text is tokenised.",
+  "ref": {
+   "title": "Prompt caching",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "a-011",
+  "scenario": 2,
+  "domain": 2,
+  "task": "2.1",
+  "type": "single",
+  "stem": "A web client should show Claude's answer as it is written. The backend already receives the server-sent event stream. Which events carry the text to append?",
+  "options": [
+   "`content_block_stop` events, which carry the finished text.",
+   "`content_block_delta` events carrying a `text_delta`.",
+   "`message_delta` events, which carry each new piece of text.",
+   "`message_start` events, which hold the text produced so far."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Text arrives incrementally in `content_block_delta` events with a `text_delta`. `message_start` opens the message with no generated text, `message_delta` carries message-level fields such as the stop reason and usage, and `content_block_stop` only marks the end of a block.",
+  "ref": {
+   "title": "Streaming messages",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/streaming"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "a-012",
+  "scenario": 2,
+  "domain": 2,
+  "task": "2.1",
+  "type": "single",
+  "stem": "While streaming a tool call, the backend calls a JSON parser on every `input_json_delta` and it throws on almost all of them. What should you do?",
+  "options": [
+   "Ask for smaller tool inputs so that each delta holds one whole JSON object.",
+   "Concatenate the `partial_json` strings and parse once the block has stopped.",
+   "Retry the stream, because fragments that fail to parse signal a corruption.",
+   "Switch the tool to `tool_choice` of `any` so the input arrives in one event."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Tool input is streamed as fragments of one JSON document, so each delta is not valid JSON alone; accumulate them and parse at `content_block_stop`. Input size and `tool_choice` do not change how deltas are split, and the fragments are normal rather than corrupt.",
+  "ref": {
+   "title": "Streaming messages",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/streaming"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "a-013",
+  "scenario": 2,
+  "domain": 2,
+  "task": "2.1",
+  "type": "single",
+  "stem": "A streaming backend must decide, once a stream finishes, whether to run tools or return the answer to the user. Where does it find the stop reason?",
+  "options": [
+   "In the `message_start` event that arrives at the start of the stream.",
+   "In an HTTP trailer header that is sent after the stream has closed.",
+   "In the final `content_block_stop` event for the last content block.",
+   "In the `message_delta` event that arrives near the end of the stream."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "In a stream the stop reason is delivered in a `message_delta` event shortly before `message_stop`. `message_start` is sent before generation, so its stop reason is empty. Block stop events carry no stop reason, and it is not sent as an HTTP header.",
+  "ref": {
+   "title": "Streaming messages",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/streaming"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "a-015",
+  "scenario": 2,
+  "domain": 2,
+  "task": "2.4",
+  "type": "single",
+  "stem": "A user's connection to your backend is fine, but the backend's stream from the API drops halfway through a reply. The UI has shown half the answer. What should the backend do?",
+  "options": [
+   "Reconnect with the last event id so the same stream picks up from there.",
+   "Mark the partial text as final, since the stop reason has been received.",
+   "Fetch the rest of the message by its id through a separate retrieval call.",
+   "Send a new request with the partial text and an instruction to continue."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "The documented recovery is to keep the text already received and make a new request; on current models the partial reply goes in a user message with an instruction to continue from where it stopped. Reconnecting by event id and fetching a message by its id are not part of that recovery. The partial reply is not complete, because no stop reason arrived before the drop.",
+  "ref": {
+   "title": "Streaming messages",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/streaming"
+  },
+  "check": "corrected",
+  "note": "The answer said the only option is to resend and replace the reply, but the streaming page documents recovery by sending the partial text back with an instruction to continue."
+ },
+ {
+  "id": "a-022",
+  "scenario": 4,
+  "domain": 2,
+  "task": "2.1",
+  "type": "single",
+  "stem": "After thinking was enabled on a route, visible answers became noticeably shorter and often end with `stop_reason` of `max_tokens`, although `max_tokens` was not changed. What is the most likely cause?",
+  "options": [
+   "Thinking blocks are streamed last, so the answer is cut to make room.",
+   "Thinking is billed as input, so the input limit is now being reached.",
+   "Thinking lowers the model's maximum output size by a fixed proportion.",
+   "Thinking tokens count against `max_tokens`, leaving less for answers."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Thinking is generated output and counts toward `max_tokens`, so a cap sized for the answer alone is now shared with reasoning. Thinking is not input, there is no fixed reduction in output size, and thinking comes before the answer rather than after it.",
+  "ref": {
+   "title": "Thinking",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/thinking"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "a-024",
+  "scenario": 6,
+  "domain": 2,
+  "task": "2.1",
+  "type": "single",
+  "stem": "An intake pipeline runs a text extractor over supplier PDFs and sends the text to Claude. Answers about charts and scanned pages are wrong or missing. What should you change?",
+  "options": [
+   "Run the same extracted text through a larger and more capable model.",
+   "Send each PDF as a document block so the page images are seen too.",
+   "Raise `max_tokens` so the model can describe every chart in the file.",
+   "Add a system prompt telling the model to infer what the charts show."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "PDF input as a document block gives the model both the text and the visual content of each page, which is what charts and scans need. A bigger output cap, a stronger model or an instruction cannot recover information that the text extractor already discarded.",
+  "ref": {
+   "title": "PDF support",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/pdf-support"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "a-027",
+  "scenario": 4,
+  "domain": 2,
+  "task": "2.1",
+  "type": "single",
+  "stem": "A QA tool sends twenty full-resolution screenshots per request to answer simple layout questions, and input token costs are far higher than planned. What should you do first?",
+  "options": [
+   "Downscale the screenshots to the smallest size that still answers the question.",
+   "Send the screenshots as public URLs rather than base64 to cut their token cost.",
+   "Lower `max_tokens`, since image tokens are charged against the output allowance.",
+   "Move the screenshots into the system prompt, where images are counted for less."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "Image token cost grows with pixel dimensions, so resizing to what the task needs is the direct saving. How the image is delivered does not change its token count, images are input rather than output, and placement in the request does not make them cheaper.",
+  "ref": {
+   "title": "Vision",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/vision"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "a-028",
+  "scenario": 6,
+  "domain": 6,
+  "task": "6.4",
+  "type": "single",
+  "stem": "A compliance assistant answers from uploaded policies, and reviewers must be able to check every claim against the exact source passage. What should you use?",
+  "options": [
+   "Have a second request ask the model whether its answer was accurate.",
+   "Ask the model in the system prompt to add page numbers to its answer.",
+   "Enable thinking so that the model checks every claim before it answers.",
+   "Enable citations on the document blocks and show the cited passages."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Citations tie parts of the answer to exact spans of the supplied documents, which gives reviewers something verifiable. Page numbers requested in prose can be invented, and neither self-review nor extra reasoning produces source evidence that a reviewer can check.",
+  "ref": {
+   "title": "Citations",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/citations"
+  },
+  "check": "corrected",
+  "note": "A wrong option relied on lowering temperature, a parameter the current API version has removed, so it was replaced with a different plausible distractor."
+ },
+ {
+  "id": "a-031",
+  "scenario": 4,
+  "domain": 2,
+  "task": "2.1",
+  "type": "single",
+  "stem": "A long system prompt begins with the current date and time, followed by several thousand tokens of fixed policy text with a cache breakpoint at the end. `cache_read_input_tokens` is always zero. What should you do?",
+  "options": [
+   "Send the same request twice in a row, so that the second one reads the cache.",
+   "Add a second breakpoint straight after the timestamp, at the top of the prompt.",
+   "Move the timestamp after the breakpoint so the cached prefix stays identical.",
+   "Switch the breakpoint to the longer cache lifetime so that entries last longer."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Caching matches an exact prefix, so a value that changes on every request at the top invalidates everything after it; volatile content belongs after the last breakpoint. More breakpoints or a longer lifetime do not help when the prefix itself differs, and a repeat request has a new timestamp too.",
+  "ref": {
+   "title": "Prompt caching",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "a-035",
+  "scenario": 4,
+  "domain": 2,
+  "task": "2.1",
+  "type": "single",
+  "stem": "An internal tool sends requests sharing a large cached prefix in bursts roughly twenty minutes apart. Each burst begins with a full cache write. What should you change?",
+  "options": [
+   "Use the one-hour cache lifetime on that prefix instead of the default.",
+   "Send the prefix through the Message Batches API to keep the cache warm.",
+   "Add three more breakpoints inside the prefix to spread the cache out.",
+   "Move the prefix from the system prompt into the first user message."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "The default cache lifetime is a few minutes and is refreshed on each read, so gaps of twenty minutes let it expire; the longer lifetime option covers that gap. Extra breakpoints do not extend lifetime, batches are not a keep-warm mechanism, and relocating the prefix changes nothing about expiry.",
+  "ref": {
+   "title": "Prompt caching",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "a-042",
+  "scenario": 4,
+  "domain": 2,
+  "task": "2.2",
+  "type": "single",
+  "stem": "Code that works against the Anthropic API is pointed at Amazon Bedrock with the same model string, and every call fails with a model-not-found style error. What should you check first?",
+  "options": [
+   "That the system prompt is shorter, because Bedrock restricts its size.",
+   "That streaming is off, because Bedrock serves only complete responses.",
+   "That the model id uses Bedrock's own identifier format for that model.",
+   "That `max_tokens` is lower, because Bedrock has a smaller output limit."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Bedrock uses its own model identifiers, which carry a provider prefix, so an Anthropic API model id is not valid there as written. The error is about the identifier, not output size or prompt length, and Bedrock supports streaming.",
+  "ref": {
+   "title": "Claude in Amazon Bedrock (bedrock-mantle)",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock"
+  },
+  "check": "corrected",
+  "note": "The explanation said every platform has its own model identifiers, but current models on Google Cloud use the Claude API ids; it now makes the claim for Bedrock only."
+ },
+ {
+  "id": "a-043",
+  "scenario": 2,
+  "domain": 2,
+  "task": "2.2",
+  "type": "single",
+  "stem": "A service relies on a server-side tool that Anthropic runs on the Anthropic API. After the service moves to Amazon Bedrock, requests declaring that tool are rejected. What is the best next step?",
+  "options": [
+   "Check feature availability for the platform and use a supported alternative.",
+   "Rename the tool in the request, because Bedrock uses different naming for it.",
+   "Upgrade to the most capable model, because that unlocks server tools there.",
+   "Retry with exponential backoff, because server tools are slow to start there."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "Feature availability differs between the Anthropic API and cloud platforms, and some Anthropic-hosted tools are not offered everywhere, so the team must check and then implement the capability as its own tool or call a platform that has it. Retries, renaming and model upgrades do not add a missing feature.",
+  "ref": {
+   "title": "Claude in Amazon Bedrock (bedrock-mantle)",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "a-044",
+  "scenario": 4,
+  "domain": 2,
+  "task": "2.2",
+  "type": "single",
+  "stem": "A team switches to Claude on Google Vertex AI and sets `ANTHROPIC_API_KEY`, but requests fail authentication. What is the most likely cause?",
+  "options": [
+   "Vertex accepts the key only after it has been registered in the Claude Console.",
+   "Vertex needs the Anthropic key sent in a different header from the usual one.",
+   "Vertex needs the key to be created in the same region as the Google project.",
+   "Vertex uses Google Cloud credentials with a project and region, not that key."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "On Vertex AI, authentication and billing go through Google Cloud: the SDK's Vertex client takes a project id and region and uses Google credentials. An Anthropic API key plays no part, whichever header or region is involved.",
+  "ref": {
+   "title": "Claude Models on Google Cloud (Google managed)",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/google-managed"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "a-045",
+  "scenario": 2,
+  "domain": 2,
+  "task": "2.2",
+  "type": "single",
+  "stem": "A developer points the standard Anthropic SDK client at a Bedrock endpoint by overriding the base URL, and every request is rejected as unauthenticated. What should they do?",
+  "options": [
+   "Use the SDK's dedicated Bedrock client, which uses AWS credentials.",
+   "Keep the override and place the AWS secret key in the API key setting.",
+   "Keep the override and send requests in non-streaming mode instead.",
+   "Keep the override and remove the version header from every request."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "The official SDKs ship platform-specific clients that handle each platform's authentication and endpoints, and Bedrock authenticates with AWS credentials or a Bedrock bearer token, not an Anthropic API key header. Putting an AWS secret in the key field does not produce a signed request, and headers or streaming mode are not the problem.",
+  "ref": {
+   "title": "Claude in Amazon Bedrock (bedrock-mantle)",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock"
+  },
+  "check": "corrected",
+  "note": "The explanation said Bedrock always needs AWS request signing, but the docs also allow Bedrock bearer tokens, so the wording was widened to AWS-side credentials."
+ },
+ {
+  "id": "a-047",
+  "scenario": 4,
+  "domain": 2,
+  "task": "2.2",
+  "type": "single",
+  "stem": "A company requires that all AI spend goes through its existing AWS account and that access is controlled with its IAM roles. The application uses plain messages, streaming and its own tools. Which option fits best?",
+  "options": [
+   "Use Claude through Amazon Bedrock with the SDK's Bedrock client class.",
+   "Use the Anthropic API and store its API key in AWS Secrets Manager.",
+   "Use the Anthropic API through a proxy server hosted in the AWS account.",
+   "Use Claude through Google Vertex AI and bill it back to AWS internally."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "Bedrock provides Claude inside AWS, with AWS billing and IAM-based access, and core features such as messages, streaming and tool use are available there. Storing a key or proxying traffic in AWS still means a separate Anthropic account and bill, and Vertex AI belongs to a different cloud.",
+  "ref": {
+   "title": "Claude in Amazon Bedrock (bedrock-mantle)",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "a-049",
+  "scenario": 4,
+  "domain": 2,
+  "task": "2.2",
+  "type": "single",
+  "stem": "A product must run on the Anthropic API for some customers and on Vertex AI for others. How should the integration be structured?",
+  "options": [
+   "Share the request code and make client construction and model id configurable.",
+   "Maintain two separate codebases, as the two request formats are incompatible.",
+   "Translate every request into a generic chat format that both platforms accept.",
+   "Send all traffic to one platform and copy the responses across to the other."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "The SDK's platform clients expose the same Messages interface, so the differences to isolate are how the client is built and authenticated and which model id is used, plus any feature gaps. Separate codebases or a lowest-common-denominator format add work and lose features, and mirroring responses does not meet the customers' platform requirement.",
+  "ref": {
+   "title": "Claude Models on Google Cloud (Google managed)",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/google-managed"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "a-050",
+  "scenario": 4,
+  "domain": 2,
+  "task": "2.2",
+  "type": "single",
+  "stem": "An application running on Amazon Bedrock starts receiving throttling errors at peak. An engineer asks for higher rate limits in the Claude Console, but nothing changes. Why?",
+  "options": [
+   "Console limit changes apply only after the application has been redeployed.",
+   "Bedrock ignores rate limits, so the errors must come from a network fault.",
+   "Limits are shared across platforms but they refresh only once every month.",
+   "Quotas on Bedrock are managed by AWS, separately from Anthropic API limits."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "When Claude is used through a cloud platform, capacity and quotas belong to that provider's account, so increases must be requested there. Anthropic API limits are separate, do not need a redeploy to apply, and Bedrock does enforce its own throttling.",
+  "ref": {
+   "title": "Claude in Amazon Bedrock (bedrock-mantle)",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock"
+  },
+  "check": "confirmed"
+ }
+]

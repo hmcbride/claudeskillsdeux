@@ -1,0 +1,42 @@
+[
+ {
+  "id": "e-023",
+  "task": "6.1",
+  "reason": "Judgement item about re-reading a stale file; peripheral to selecting a context-management technique for bloat or drift."
+ },
+ {
+  "id": "e-024",
+  "task": "6.1",
+  "reason": "Tests the tool_use/tool_result pairing rule behind a 400 error, an API mechanics point rather than choosing a technique that restores behaviour; pruning is still covered by e-020, f-014 and h-007."
+ },
+ {
+  "id": "e-006",
+  "task": "6.2",
+  "reason": "Near-duplicate of f-016 (move standing rules into the system prompt), and f-016 ties the point to a regression eval as the guide describes."
+ },
+ {
+  "id": "h-012",
+  "task": "6.3",
+  "reason": "Schema-compilation latency is peripheral to protecting downstream code from malformed or unexpected output."
+ },
+ {
+  "id": "f-020",
+  "task": "6.4",
+  "reason": "Near-duplicate of e-008 (extract quotes first, then answer only from them)."
+ },
+ {
+  "id": "e-029",
+  "task": "8.1",
+  "reason": "Near-duplicate of e-027 (a vague description is the fix), set on an MCP server rather than tool design."
+ },
+ {
+  "id": "e-042",
+  "task": "8.2",
+  "reason": "Tool-error reporting with isError duplicates the error-handling point in 8.1 (e-033, e-037) and is not among the items the 8.2 description names."
+ },
+ {
+  "id": "h-018",
+  "task": "8.2",
+  "reason": "DNS-rebinding hardening is a narrow specification detail; transport choice and authentication remain covered by e-039, e-044 and h-019."
+ }
+]

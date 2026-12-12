@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>CCDV-F Drill</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#101418,#eceff3);--mute:light-dark(#596370,#9aa4b1);--line:light-dark(#e2e5ea,#262c35);--soft:light-dark(#f3f5f7,#161b22);--card:light-dark(#ffffff,#141920);
+--d1:#e6261f;--d2:#0a5cff;--d3:#e0a000;--d4:#00a05a;--d5:light-dark(#101418,#c9ced6);--d6:#8a3ffc;--d7:#009d9a;--d8:#d12771;
+--ok:light-dark(#00804a,#3ccf8e);--okbg:light-dark(#e4f6ec,#12301f);--no:light-dark(#c4201a,#ff6b63);--nobg:light-dark(#fde8e6,#3a1614);--pick:light-dark(#e8efff,#16264a)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+.band{padding-block:clamp(22px,3.5vw,48px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-size:clamp(34px,5vw,48px);font-weight:800;line-height:1.05;letter-spacing:-.02em;margin:0}
+h2{font-size:24px;font-weight:800;letter-spacing:-.01em;line-height:1.15;margin:0 0 6px}
+p{margin:0}
+.mute{color:var(--mute)}
+.top{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:end}
+.top p{margin-top:10px;max-width:56ch}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.fig1{border-top:4px solid var(--ink);padding-top:8px}
+.fig1 b{display:block;font-size:clamp(28px,3.6vw,38px);font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fig1 span{font-size:13px;color:var(--mute)}
+.status{font-size:13px;color:var(--mute);margin-top:10px}
+.status i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--d3);margin-right:6px;vertical-align:1px}
+.maphead{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mute)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.lg{width:16px;height:16px;border-radius:50%;border:3px solid var(--mute);background:var(--bg)}
+.map{display:flex;flex-direction:column;gap:6px}
+.route{display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px;align-items:start;padding-block:8px}
+.rname{font-weight:700;font-size:15px;line-height:1.25;padding-top:4px}
+.rname small{display:block;font-weight:500;color:var(--mute);font-size:13px}
+.track{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px}
+.track::before{content:"";position:absolute;left:14px;right:14px;top:13px;height:8px;border-radius:4px;background:var(--c)}
+.st{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:0 2px 4px;text-align:center}
+.dot{width:34px;height:34px;border-radius:50%;border:5px solid var(--c);background:conic-gradient(var(--c) calc(var(--p)*1%),var(--bg) 0);box-shadow:0 0 0 3px var(--bg);transition:transform .15s}
+.st:hover .dot,.st:focus-visible .dot{transform:scale(1.12)}
+.st.weak .dot{outline:2px dashed var(--ink);outline-offset:4px}
+.st .tl{font-size:13px;line-height:1.25;color:var(--ink)}
+.st .tl em{display:block;font-style:normal;font-weight:700;font-variant-numeric:tabular-nums}
+.st.unseen .tl em{color:var(--mute);font-weight:500}
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
+.mode{border:1px solid var(--line);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:10px;background:var(--card)}
+.mode h3{margin:0;font-size:18px;font-weight:800}
+.mode p{color:var(--mute);font-size:15px;flex:1}
+.mode.lead{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.mode.lead p{color:color-mix(in srgb,var(--bg) 75%,var(--ink))}
+.btn{border:2px solid var(--ink);background:var(--bg);border-radius:8px;padding:9px 16px;font-weight:700;font-size:15px;min-height:44px}
+.btn.solid{background:var(--ink);color:var(--bg)}
+.mode.lead .btn{background:var(--bg);color:var(--ink);border-color:var(--bg)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+code{font-size:.9em;background:var(--soft);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+select{font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px;width:100%}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px}
+.miss{padding-block:10px;border-bottom:1px solid var(--line);font-size:15px}
+.miss b{font-variant-numeric:tabular-nums}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:1px 8px;border-radius:20px;background:var(--soft);color:var(--mute);margin-right:6px}
+.tag i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:5px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-block:10px;padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.barin{max-width:880px;margin:0 auto;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.barin strong{font-size:15px;flex:1 1 200px}
+.prog{flex:1 1 120px;height:6px;border-radius:3px;background:var(--soft);overflow:hidden}
+.prog i{display:block;height:100%;background:var(--ink)}
+.timer{font-weight:800;font-variant-numeric:tabular-nums;padding:4px 10px;border-radius:6px;background:var(--soft)}
+.timer.low{background:var(--nobg);color:var(--no)}
+.exam{max-width:880px;margin:0 auto}
+.brief{background:var(--soft);border-radius:10px;padding:12px 16px;margin-bottom:16px;font-size:15px}
+.brief summary{cursor:pointer;font-weight:700}
+.brief p{margin-top:6px}
+.qmeta{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.stem{font-size:19px;line-height:1.5;font-weight:500;max-width:70ch}
+.opts{display:flex;flex-direction:column;gap:10px;margin-top:18px}
+.opt{display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px;align-items:start;text-align:left;border:2px solid var(--line);border-radius:10px;background:var(--card);padding:12px 14px;font-size:16px;line-height:1.45}
+.opt .k{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:800;font-size:13px}
+.opt.multi .k{border-radius:6px}
+.opt:hover:not(:disabled){border-color:var(--mute)}
+.opt.on{border-color:var(--d2);background:var(--pick)}
+.opt.on .k{background:var(--d2);border-color:var(--d2);color:#fff}
+.opt.right{border-color:var(--ok);background:var(--okbg)}
+.opt.right .k{background:var(--ok);border-color:var(--ok);color:var(--bg)}
+.opt.wrong{border-color:var(--no);background:var(--nobg)}
+.opt.wrong .k{background:var(--no);border-color:var(--no);color:var(--bg)}
+.opt:disabled{cursor:default}
+.explain{margin-top:16px;padding:14px 16px;border-radius:10px;background:var(--soft);font-size:16px}
+.verdict{font-weight:800;margin-bottom:4px}
+.verdict.ok{color:var(--ok)}.verdict.no{color:var(--no)}
+.qnav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:6px;margin-top:22px}
+.grid button{height:36px;border:1px solid var(--line);border-radius:6px;background:var(--card);font-size:13px;font-variant-numeric:tabular-nums;position:relative}
+.grid button.ans{background:var(--pick);border-color:var(--d2)}
+.grid button.cur{outline:2px solid var(--ink);outline-offset:1px}
+.grid button.fl::after{content:"";position:absolute;top:3px;right:3px;width:7px;height:7px;border-radius:50%;background:var(--d3)}
+.confirm{border:2px solid var(--d3);border-radius:10px;padding:14px 16px;margin-top:16px}
+.score{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:center}
+.big{font-size:clamp(56px,9vw,84px);font-weight:800;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.dbar{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr) 70px;gap:12px;align-items:center;padding-block:8px;border-bottom:1px solid var(--line);font-size:15px}
+.dbar .t{position:relative;height:12px;border-radius:6px;background:var(--soft)}
+.dbar .t i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:var(--c)}
+.dbar .t s{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);opacity:.5}
+.dbar b{text-align:right;font-variant-numeric:tabular-nums}
+.err{color:var(--no);font-size:15px}
+.ref{margin-top:10px;font-size:14px}
+.ref a{color:var(--d2);font-weight:600}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}.modes{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){
+.route{grid-template-columns:minmax(0,1fr);gap:8px}
+.track{grid-auto-flow:row;grid-auto-columns:auto;gap:2px;padding-left:4px}
+.track::before{left:17px;right:auto;top:14px;bottom:14px;width:8px;height:auto}
+.st{flex-direction:row;text-align:left;gap:14px;padding:4px 0}
+.st .tl em{display:inline;margin-right:8px}
+.modes{grid-template-columns:minmax(0,1fr)}
+.dbar{grid-template-columns:minmax(0,1fr) 60px}.dbar .t{grid-column:1/-1;grid-row:2}
+.score{grid-template-columns:minmax(0,1fr)}
+.stem{font-size:17px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<div id="app"><div class="band"><div class="wrap"><h1>CCDV-F Drill</h1><p class="mute" style="margin-top:10px">Loading your questions…</p></div></div></div>
+<script>
+{
+const BANK = /*__BANK__*/[];
+const SCEN = {
+ 1:{n:"Production Claude Chat Application",b:"A customer-facing chat product built on the Messages API, with conversation history, system prompts and usage limits."},
+ 2:{n:"Streaming and Tool-Use Integration",b:"A backend service streams Claude's responses to a web client and lets Claude call the company's internal functions."},
+ 3:{n:"Custom MCP Tool Server",b:"A team builds and operates an MCP server that exposes internal data and actions to Claude clients."},
+ 4:{n:"Model Selection and Cost Routing",b:"A platform team routes requests between models and controls spend with caching, batching and token budgets."},
+ 5:{n:"Agent Evaluation and Testing Harness",b:"A team builds evals, regression tests and tracing for an agent before and after release."},
+ 6:{n:"Prompt Injection Defense Layer",b:"An application processes untrusted documents, web pages and user input, and must resist manipulation and data leakage."},
+ 7:{n:"Claude Code in a Development Team",b:"A team uses Claude Code day to day and in CI, with shared configuration."}};
+const DOM = {1:{n:"Agents and Workflows",w:17},2:{n:"Applications and Integration",w:20},3:{n:"Claude Code",w:8},4:{n:"Eval, Testing, and Debugging",w:10},5:{n:"Model Selection and Optimization",w:12},6:{n:"Prompt and Context Engineering",w:15},7:{n:"Security and Safety",w:8},8:{n:"Tools and MCP",w:10}};
+const TASKS = {"1.1":"Architecture & runtime selection","1.2":"Agent SDK construction & hooks","1.3":"Agent pattern diagnosis",
+"2.1":"Messages API mechanics","2.2":"Application boundary & surfaces","2.3":"Configuration & SDLC integration","2.4":"Integration resilience",
+"3.1":"Claude Code operation","3.2":"Customization & extension",
+"4.1":"Evaluation design","4.2":"Failure-mode diagnosis",
+"5.1":"Generation mechanics & model options","5.2":"Model tier selection & releases","5.3":"Cost diagnosis & optimization",
+"6.1":"Context for long-running sessions","6.2":"Prompt revision","6.3":"Structured output & defensive parsing","6.4":"Grounding & source citation",
+"7.1":"Prompt injection & jailbreak defense","7.2":"Guardrails & least privilege","7.3":"API key & credential handling",
+"8.1":"Tool design & response shaping","8.2":"MCP server development","8.3":"Capability mechanism selection"};
+const MOCK = {1:12,2:14,3:6,4:7,5:8,6:10,7:6,8:7};
+const TARGET = 72, LS = "ccdvf-drill-v1", L = "ABCDE";
+
+let SESS={}, S={view:"home"};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rich=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>');
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pct=(c,n)=>n?Math.round(100*c/n):0;
+const byId=id=>BANK.find(q=>q.id===id);
+const same=(a,b)=>a&&b&&a.length===b.length&&[...a].sort().join()===[...b].sort().join();
+const fmt=s=>{s=Math.max(0,Math.round(s));const m=Math.floor(s/60);return m+":"+String(s%60).padStart(2,"0")};
+const when=t=>{try{return new Date(t).toLocaleString(undefined,{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}catch(e){return ""}};
+
+const CHECK={confirmed:"Checked against the docs",corrected:"Corrected against the docs",judgement:"Design judgement, closest guidance",unconfirmed:"Not confirmed in the docs"};
+const refHtml=q=>{const rs=[q.ref,q.ref2].filter(r=>r&&/^https:\/\//.test(r.url));const lab=CHECK[q.check]||"";return rs.length||lab?`<p class="ref">${lab?`<span class="tag">${lab}</span>`:""}${rs.map(r=>`<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title)}</a>`).join(" · ")}</p>`:""};
+let saveOk=true;
+function lsLoad(){try{const o=JSON.parse(localStorage.getItem(LS)||"{}");SESS=o.s||{}}catch(e){saveOk=false}}
+function lsSave(){try{localStorage.setItem(LS,JSON.stringify({s:SESS}));saveOk=true}catch(e){saveOk=false}}
+function persist(sess){SESS[sess.id]=sess;lsSave()}
+
+function attempts(){
+  const out=[];
+  Object.values(SESS).sort((a,b)=>a.startedAt-b.startedAt).forEach(s=>{
+    Object.entries(s.answers||{}).forEach(([qid,a])=>{if(a&&a.done){const q=byId(qid);if(q)out.push({qid,q,ok:!!a.correct,at:a.at||s.startedAt})}})});
+  return out.sort((a,b)=>a.at-b.at);
+}
+function stats(){
+  const at=attempts(), task={}, dom={}, last={}, wrongN={};
+  at.forEach(a=>{
+    const t=task[a.q.task]||(task[a.q.task]={n:0,c:0,recent:[]});t.n++;if(a.ok)t.c++;t.recent.push(a.ok);
+    const d=dom[a.q.domain]||(dom[a.q.domain]={n:0,c:0});d.n++;if(a.ok)d.c++;
+    last[a.qid]=a.ok;if(!a.ok)wrongN[a.qid]=(wrongN[a.qid]||0)+1;
+  });
+  Object.values(task).forEach(t=>{const r=t.recent.slice(-6);t.rate=pct(r.filter(Boolean).length,r.length)});
+  const recent=at.slice(-50);
+  let wsum=0,wtot=0;Object.entries(DOM).forEach(([k,v])=>{if(dom[k]){wsum+=v.w*dom[k].c/dom[k].n;wtot+=v.w}});
+  const missedNow=Object.keys(last).filter(id=>last[id]===false);
+  return {at,task,dom,last,wrongN,missedNow,recentPct:pct(recent.filter(a=>a.ok).length,recent.length),weighted:wtot?Math.round(100*wsum/wtot):null,seen:Object.keys(last).length};
+}
+function weakTasks(st,k=5){
+  return Object.entries(st.task).filter(([,t])=>t.n>=2).sort((a,b)=>a[1].rate-b[1].rate).filter(([,t])=>t.rate<85).slice(0,k).map(([id])=>id);
+}
+
+function pick(pool,n,st){
+  const unseen=shuffle(pool.filter(q=>!(q.id in st.last))), wrong=shuffle(pool.filter(q=>st.last[q.id]===false)), rest=shuffle(pool.filter(q=>st.last[q.id]===true));
+  return unseen.concat(wrong,rest).slice(0,n);
+}
+function start(mode,title,qs,opt={}){
+  if(!qs.length){alertBox("No questions match that yet.");return}
+  const id="s"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  const order={};qs.forEach(q=>order[q.id]=shuffle(q.options.map((_,i)=>i)));
+  const sess={id,mode,title,startedAt:Date.now(),finishedAt:null,qids:qs.map(q=>q.id),order,answers:{},timed:!!opt.timed,limit:opt.limit||0,flags:{}};
+  persist(sess);
+  S={view:"exam",sess,i:0,sel:[],instant:!opt.timed,confirm:false};
+  if(sess.timed)startClock();
+  render();window.scrollTo(0,0);
+}
+function resume(id){
+  const sess=SESS[id];if(!sess)return;
+  const i=sess.qids.findIndex(q=>!(sess.answers[q]&&sess.answers[q].done));
+  S={view:"exam",sess,i:i<0?0:i,sel:[],instant:!sess.timed,confirm:false};
+  if(sess.timed)startClock();render();
+}
+let tick=null;
+function startClock(){clearInterval(tick);tick=setInterval(()=>{if(S.view!=="exam"){clearInterval(tick);return}const left=S.sess.limit-(Date.now()-S.sess.startedAt)/1000;const el=$("#timer");if(el){el.textContent=fmt(left);el.classList.toggle("low",left<300)}if(left<=0){clearInterval(tick);finish()}},1000)}
+function scored(s){return s.timed?s.qids:s.qids.filter(id=>s.answers[id]&&s.answers[id].done)}
+function finish(){
+  clearInterval(tick);const s=S.sess;
+  s.qids.forEach(id=>{let a=s.answers[id];if(s.timed&&!a)a=s.answers[id]={picked:[],done:false};if(a&&!a.done){a.done=true;a.correct=same(a.picked,byId(id).answer)}});
+  s.finishedAt=Date.now();
+  const ids=scored(s), n=ids.length, c=ids.filter(id=>s.answers[id].correct).length;
+  s.score={n,c};persist(s);S={view:"results",sess:s,filter:"wrong"};render();window.scrollTo(0,0);
+}
+function quit(){if(S.sess&&!S.sess.finishedAt&&Object.keys(S.sess.answers).length===0){delete SESS[S.sess.id];lsSave()}clearInterval(tick);S={view:"home"};render();window.scrollTo(0,0)}
+
+function alertBox(m){const el=$("#flash");if(el){el.textContent=m;el.hidden=false}}
+
+function home(){
+  const st=stats(), weak=weakTasks(st), n=BANK.length;
+  const open=Object.values(SESS).filter(s=>!s.finishedAt&&Object.keys(s.answers||{}).length).sort((a,b)=>b.startedAt-a.startedAt)[0];
+  const fig=(v,l)=>`<div class="fig1"><b>${v}</b><span>${l}</span></div>`;
+  const routes=Object.entries(DOM).map(([d,v])=>{
+    const ts=Object.keys(TASKS).filter(t=>t[0]===d);
+    return `<div class="route" style="--c:var(--d${d})"><div class="rname">${esc(v.n)}<small>Domain ${d} · ${v.w}% of exam</small></div><div class="track">${ts.map(t=>{
+      const s=st.task[t], cnt=BANK.filter(q=>q.task===t).length, p=s?s.rate:0;
+      const cls=!s?"unseen":(s.n>=2&&s.rate<TARGET?"weak":"");
+      return `<button class="st ${cls}" data-task="${t}" style="--p:${p}" title="${esc(TASKS[t])}: drill ${cnt} questions"><span class="dot"></span><span class="tl"><em>${t} · ${s?p+"%":"new"}</em>${esc(TASKS[t])}</span></button>`}).join("")}</div></div>`}).join("");
+  const sessRows=Object.values(SESS).filter(s=>Object.keys(s.answers||{}).length).sort((a,b)=>b.startedAt-a.startedAt).slice(0,12).map(s=>{
+    const done=Object.values(s.answers).filter(a=>a.done), c=done.filter(a=>a.correct).length;
+    return `<tr><td class="n">${esc(when(s.startedAt))}</td><td>${esc(s.title)}${s.finishedAt?"":` <span class="tag">unfinished</span>`}</td><td class="n">${c}/${done.length}</td><td class="n"><b>${pct(c,done.length)}%</b></td></tr>`}).join("");
+  const missed=Object.entries(st.wrongN).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([id,k])=>{const q=byId(id);return q?`<div class="miss"><span class="tag" style="--c:var(--d${q.domain})"><i></i>${q.task}</span><b>${k}×</b> ${esc(q.stem.slice(0,140))}${q.stem.length>140?"…":""}</div>`:""}).join("");
+  return `
+<div class="band"><div class="wrap top">
+ <div><h1>CCDV-F Drill</h1><p class="mute">${n} exam-style questions. Unofficial practice for the Claude Certified Developer – Foundations exam, written by Claude and checked by Claude against the official documentation; each answer links to the page it was checked against. Domains, weights and skills follow Anthropic's official exam guide, version 1.1 (effective 7 December 2026). The 72% line is a rough stand-in for the scaled pass mark of 720. Each station below is a skill from that guide; it fills as your recent answers in that topic come in right.</p><div class="status"><i></i>${saveOk?"Progress is saved in this browser only, on this machine.":"This browser is blocking storage, so progress will be lost when you close the page."}</div></div>
+ <div class="figs">${fig(st.at.length,"answers logged")}${fig(st.at.length?st.recentPct+"%":"–","right, last 50")}${fig(st.weighted==null?"–":st.weighted+"%",`weighted by exam domains · target ${TARGET}%`)}</div>
+</div></div>
+<div class="band" style="padding-top:0"><div class="wrap">
+ <div class="maphead"><div><h2>Your exam route map</h2><p class="mute">Click any station to drill that topic.</p></div><div class="legend"><span><span class="lg"></span>not tried</span><span><span class="lg" style="background:conic-gradient(var(--mute) 60%,var(--bg) 0)"></span>filled by recent accuracy</span><span><span class="lg" style="outline:2px dashed var(--ink);outline-offset:3px"></span>below ${TARGET}%</span></div></div>
+ <div class="map">${routes}</div>
+</div></div>
+<div class="band" style="background:var(--soft)"><div class="wrap">
+ <h2>Practise</h2><p class="mute">Answers show straight away with an explanation, except in the mock exam. Options are shuffled every time.</p>
+ <p id="flash" class="err" hidden></p>
+ ${open?`<div class="confirm" style="background:var(--bg)"><div class="row" style="justify-content:space-between"><span>Unfinished: <b>${esc(open.title)}</b> (${Object.values(open.answers).filter(a=>a.done||(a.picked||[]).length).length} of ${open.qids.length} answered)</span><button class="btn" data-act="resume" data-id="${open.id}">Resume</button></div></div>`:""}
+ <div class="modes">
+  <div class="mode lead"><h3>Weak spots</h3><p>${weak.length?`12 questions from your weakest topics: ${weak.join(", ")}. Questions you've missed come first.`:"Answer a few questions first and this will target the topics you get wrong most."}</p><div class="row"><button class="btn" data-act="weak">Start weak-spot drill</button></div></div>
+  <div class="mode"><h3>Quick 10</h3><p>Ten questions across everything, ones you haven't seen first.</p><div class="row"><button class="btn solid" data-act="quick">Start</button></div></div>
+  <div class="mode"><h3>Mock exam</h3><p>70 questions in 120 minutes, split across domains by their exam weight, marked at the end.</p><div class="row"><button class="btn solid" data-act="mock">Start mock</button></div></div>
+  <div class="mode"><h3>Retry misses</h3><p>${st.missedNow.length} question${st.missedNow.length===1?"":"s"} you got wrong last time you saw ${st.missedNow.length===1?"it":"them"}.</p><div class="row"><button class="btn solid" data-act="missed" ${st.missedNow.length?"":"disabled"}>Retry</button></div></div>
+  <div class="mode"><h3>By domain or scenario</h3><p>Drill one area.</p><select id="pickArea" aria-label="Domain or scenario"><option value="">Choose…</option><optgroup label="Domains">${Object.entries(DOM).map(([k,v])=>`<option value="d${k}">${k}. ${esc(v.n)}</option>`).join("")}</optgroup><optgroup label="Scenarios">${Object.entries(SCEN).map(([k,v])=>`<option value="s${k}">${esc(v.n)}</option>`).join("")}</optgroup></select></div>
+  <div class="mode"><h3>Start again</h3><p>Clear every saved answer and session in this browser. This cannot be undone.</p><div class="row"><button class="btn" data-act="wipe" ${Object.keys(SESS).length?"":"disabled"}>${S.wipe?"Click again to confirm":"Clear my progress"}</button></div></div>
+ </div>
+</div></div>
+<div class="band"><div class="wrap two">
+ <div><h2>Recent sessions</h2>${sessRows?`<div class="scroll"><table><thead><tr><th>When</th><th>Session</th><th>Right</th><th>Score</th></tr></thead><tbody>${sessRows}</tbody></table></div>`:`<p class="mute">Nothing yet. Your sessions will appear here.</p>`}</div>
+ <div><h2>Most missed</h2>${missed||`<p class="mute">Questions you get wrong will collect here.</p>`}</div>
+</div></div>`;
+}
+
+function exam(){
+  const s=S.sess, id=s.qids[S.i], q=byId(id), a=s.answers[id]||{}, ord=s.order[id], multi=q.type==="multi";
+  const done=!!a.done, show=S.instant&&done;
+  const sel=done||!S.instant?(a.picked||[]):S.sel;
+  const nAns=s.qids.filter(x=>s.answers[x]&&(s.answers[x].done||(s.answers[x].picked||[]).length)).length;
+  const opts=ord.map((oi,pos)=>{
+    let c="opt"+(multi?" multi":"");
+    if(show){if(q.answer.includes(oi))c+=" right";else if(sel.includes(oi))c+=" wrong"}else if(sel.includes(oi))c+=" on";
+    return `<button class="${c}" data-opt="${oi}" ${show?"disabled":""}><span class="k">${L[pos]}</span><span>${rich(q.options[oi])}</span></button>`}).join("");
+  const need=multi?q.answer.length:1;
+  const ok=same(a.picked,q.answer);
+  const left=s.timed?s.limit-(Date.now()-s.startedAt)/1000:0;
+  return `
+<div class="bar"><div class="barin"><strong>${esc(s.title)}</strong>${s.timed?`<span class="timer${left<300?" low":""}" id="timer">${fmt(left)}</span>`:""}<span class="mute" style="font-size:13px">${S.i+1} / ${s.qids.length}</span><span class="prog"><i style="width:${pct(nAns,s.qids.length)}%"></i></span><button class="btn" data-act="exit">${s.timed?"Save & exit":"Finish"}</button></div></div>
+<div class="band"><div class="exam">
+ <details class="brief"><summary>Scenario: ${esc(SCEN[q.scenario].n)}</summary><p>${esc(SCEN[q.scenario].b)}</p></details>
+ <div class="qmeta"><span class="tag" style="--c:var(--d${q.domain})"><i></i>${q.task} ${esc(TASKS[q.task])}</span>${multi?`<span class="tag">Select ${need}</span>`:""}</div>
+ <p class="stem">${rich(q.stem)}</p>
+ <div class="opts">${opts}</div>
+ ${show?`<div class="explain"><div class="verdict ${ok?"ok":"no"}">${ok?"Correct":"Not quite"}: the answer is ${q.answer.map(x=>L[ord.indexOf(x)]).sort().join(" and ")}.</div>${rich(q.explanation)}${refHtml(q)}</div>`:""}
+ <div class="qnav">
+  <button class="btn" data-act="prev" ${S.i===0?"disabled":""}>Previous</button>
+  <div class="row">
+   ${s.timed?`<button class="btn" data-act="flag">${s.flags[id]?"Unflag":"Flag for review"}</button>`:""}
+   ${S.instant&&!done?`<button class="btn solid" data-act="check" ${S.sel.length===need?"":"disabled"}>Check answer</button>`:
+     S.i<s.qids.length-1?`<button class="btn solid" data-act="next">Next</button>`:`<button class="btn solid" data-act="${s.timed?"submit":"done"}">${s.timed?"Submit exam":"See results"}</button>`}
+  </div>
+ </div>
+ ${S.confirm?`<div class="confirm">${s.qids.length-nAns} unanswered and ${Object.values(s.flags).filter(Boolean).length} flagged. Submit anyway?<div class="row" style="margin-top:10px"><button class="btn solid" data-act="submit2">Submit</button><button class="btn" data-act="nosubmit">Keep going</button></div></div>`:""}
+ ${s.timed?`<div class="grid">${s.qids.map((x,k)=>{const aa=s.answers[x];return `<button data-go="${k}" class="${aa&&(aa.picked||[]).length?"ans":""}${k===S.i?" cur":""}${s.flags[x]?" fl":""}">${k+1}</button>`}).join("")}</div>`:""}
+</div></div>`;
+}
+
+function results(){
+  const s=S.sess, ids=scored(s), n=ids.length, okIds=ids.filter(id=>s.answers[id]&&s.answers[id].correct), c=okIds.length, p=pct(c,n);
+  const dom={};ids.forEach(id=>{const q=byId(id);const d=dom[q.domain]||(dom[q.domain]={n:0,c:0});d.n++;if(okIds.includes(id))d.c++});
+  const list=ids.filter(id=>S.filter==="all"||!okIds.includes(id)).map(id=>{
+    const q=byId(id), a=s.answers[id]||{}, picked=a.picked||[];
+    return `<div class="miss"><div class="qmeta"><span class="tag" style="--c:var(--d${q.domain})"><i></i>${q.task}</span><span class="tag">${okIds.includes(id)?"Right":"Missed"}</span></div><p style="font-weight:600">${rich(q.stem)}</p>
+    <p style="margin-top:6px"><b>Answer:</b> ${q.answer.map(x=>rich(q.options[x])).join(" <b>+</b> ")}</p>${!okIds.includes(id)?`<p class="mute" style="margin-top:4px"><b>You chose:</b> ${picked.length?picked.map(x=>rich(q.options[x])).join(" + "):"nothing"}</p>`:""}<p style="margin-top:6px">${rich(q.explanation)}</p>${refHtml(q)}</div>`}).join("");
+  return `
+<div class="band"><div class="wrap">
+ <div class="score"><div class="big">${p}%</div><div><h1 style="font-size:clamp(28px,4vw,40px)">${p>=TARGET?"At or above":"Below"} the ${TARGET}% line</h1><p class="mute" style="margin-top:8px">${esc(s.title)} · ${c} of ${n} right. Saved to your progress log.</p></div></div>
+ <div style="margin-top:24px">${Object.entries(dom).map(([d,v])=>`<div class="dbar" style="--c:var(--d${d})"><span>${esc(DOM[d].n)}</span><span class="t"><i style="width:${pct(v.c,v.n)}%"></i><s style="left:${TARGET}%"></s></span><b>${v.c}/${v.n}</b></div>`).join("")}</div>
+ <div class="row" style="margin-top:22px"><button class="btn solid" data-act="home">Back to map</button><button class="btn" data-act="weak">Drill weak spots</button></div>
+</div></div>
+<div class="band" style="background:var(--soft)"><div class="wrap" style="max-width:880px">
+ <div class="maphead"><h2>Review</h2><div class="row"><button class="btn${S.filter==="wrong"?" solid":""}" data-act="fw">Missed (${n-c})</button><button class="btn${S.filter==="all"?" solid":""}" data-act="fa">All</button></div></div>
+ ${list||`<p class="mute">Nothing missed. Nice.</p>`}
+</div></div>`;
+}
+
+function render(){$("#app").innerHTML=S.view==="exam"?exam():S.view==="results"?results():home()}
+
+document.addEventListener("click",e=>{
+  const st=e.target.closest(".st");if(st){const t=st.dataset.task;const s=stats();start("task","Topic drill: "+t+" "+TASKS[t],pick(BANK.filter(q=>q.task===t),12,s));return}
+  const go=e.target.closest("[data-go]");if(go){S.i=+go.dataset.go;S.sel=[];S.confirm=false;render();return}
+  const o=e.target.closest("[data-opt]");if(o&&S.view==="exam"){optClick(+o.dataset.opt);return}
+  const b=e.target.closest("[data-act]");if(!b)return;const act=b.dataset.act, s=stats();
+  if(act!=="wipe")S.wipe=false;
+  if(act==="quick")start("quick","Quick 10",pick(BANK,10,s));
+  else if(act==="weak"){const w=weakTasks(s);const pool=w.length?BANK.filter(q=>w.includes(q.task)||s.last[q.id]===false):BANK;start("weak","Weak-spot drill",pick(pool,12,s))}
+  else if(act==="missed")start("missed","Retry misses",shuffle(s.missedNow.map(byId).filter(Boolean)).slice(0,20));
+  else if(act==="mock"){let qs=[];Object.entries(MOCK).forEach(([d,k])=>{qs=qs.concat(pick(BANK.filter(q=>q.domain===+d),k,s))});qs=shuffle(qs);start("mock","Mock exam",qs,{timed:true,limit:7200})}
+  else if(act==="wipe"){if(S.wipe){SESS={};lsSave();S={view:"home"}}else S.wipe=true;render()}
+  else if(act==="resume")resume(b.dataset.id);
+  else if(act==="check"){const sess=S.sess,id=sess.qids[S.i],q=byId(id);sess.answers[id]={picked:S.sel.slice(),done:true,correct:same(S.sel,q.answer),at:Date.now()};persist(sess);render()}
+  else if(act==="next"){S.i++;S.sel=[];render();window.scrollTo(0,0)}
+  else if(act==="prev"){S.i--;S.sel=[];render();window.scrollTo(0,0)}
+  else if(act==="flag"){const id=S.sess.qids[S.i];S.sess.flags[id]=!S.sess.flags[id];persist(S.sess);render()}
+  else if(act==="submit"){S.confirm=true;render()}
+  else if(act==="nosubmit"){S.confirm=false;render()}
+  else if(act==="submit2"||act==="done")finish();
+  else if(act==="exit"){if(S.sess.timed){clearInterval(tick);S={view:"home"};render()}else if(Object.values(S.sess.answers).some(a=>a.done))finish();else quit()}
+  else if(act==="home"){S={view:"home"};render();window.scrollTo(0,0)}
+  else if(act==="fw"){S.filter="wrong";render()}else if(act==="fa"){S.filter="all";render()}
+});
+document.addEventListener("change",e=>{if(e.target.id!=="pickArea"||!e.target.value)return;const v=e.target.value,k=+v.slice(1),s=stats();
+  if(v[0]==="d")start("domain","Domain drill: "+DOM[k].n,pick(BANK.filter(q=>q.domain===k),15,s));else start("scenario","Scenario: "+SCEN[k].n,pick(BANK.filter(q=>q.scenario===k),15,s))});
+function optClick(oi){
+  const sess=S.sess,id=sess.qids[S.i],q=byId(id),need=q.type==="multi"?q.answer.length:1;
+  const tog=sel=>need===1?[oi]:sel.includes(oi)?sel.filter(x=>x!==oi):sel.length<need?sel.concat(oi):sel;
+  if(S.instant){if(sess.answers[id]&&sess.answers[id].done)return;S.sel=tog(S.sel);render();return}
+  const a=sess.answers[id]||(sess.answers[id]={picked:[],done:false});
+  a.picked=tog(a.picked||[]);a.at=Date.now();persist(sess);render();
+}
+document.addEventListener("keydown",e=>{if(S.view!=="exam"||e.target.tagName==="SELECT"||e.metaKey||e.ctrlKey||e.altKey)return;const i=L.indexOf(e.key.toUpperCase());if(i>=0){const id=S.sess.qids[S.i];const o=S.sess.order[id];if(o[i]!=null)optClick(o[i])}});
+
+lsLoad();render();
+}
+</script>
+</body></html>

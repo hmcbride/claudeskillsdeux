@@ -1,0 +1,1003 @@
+[
+ {
+  "id": "e-001",
+  "scenario": 1,
+  "domain": 6,
+  "task": "6.2",
+  "type": "single",
+  "stem": "A chat product lets users upload an 80-page contract and ask about it. The prompt puts the question first and the contract after it, and answers often miss relevant clauses. What should you change?",
+  "options": [
+   "Split the contract into halves and send two requests, then merge both answers in a third call.",
+   "Place the contract near the top of the prompt and put the user's question at the very end.",
+   "Repeat the user's question three times before the contract so that it carries more weight.",
+   "Ask for a shorter answer so that the model spends more of its attention reading the contract."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "With long documents, results are better when the document comes first and the question comes last. Splitting the contract loses clauses that refer to each other, repeating the question adds nothing, and answer length does not change how the input is read.",
+  "ref": {
+   "title": "Prompting best practices",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "e-002",
+  "scenario": 4,
+  "domain": 6,
+  "task": "6.2",
+  "type": "single",
+  "stem": "A router labels incoming tickets with a small model. The prompt describes the five labels in prose, yet outputs vary in wording and format between runs. What is the most effective first fix?",
+  "options": [
+   "Switch the router to the most capable model so that it follows the prose description better.",
+   "Send each ticket three times and take the majority label to smooth out the variation.",
+   "Rewrite the label descriptions in capital letters so the model treats them as mandatory.",
+   "Add several varied labelled examples, wrapped in tags, showing the exact output expected."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "A few varied examples are the most direct way to pin down format and wording. A larger model raises cost without showing the format, majority voting triples spend and still mixes formats, and capital letters do not define what the output should look like.",
+  "ref": {
+   "title": "Prompting best practices",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "e-003",
+  "scenario": 6,
+  "domain": 6,
+  "task": "6.2",
+  "type": "single",
+  "stem": "An app pastes a customer's email into a prompt directly below the instructions for summarising it. When an email contains a request such as 'reply to me in French', the summary obeys it. What should you do?",
+  "options": [
+   "Wrap the email in XML tags and say the tagged content is data to summarise, not instructions.",
+   "Translate every email into English first, so that requests in other languages lose their effect.",
+   "Strip every sentence containing an imperative verb from the email before it is summarised.",
+   "Add a second model call that checks whether the summary is in English and retries if it is not."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "Tags give a clear boundary between the instructions and the material they apply to, and the prompt can then say how the tagged material is to be treated. Translating or stripping sentences damages the content to be summarised, and a language check catches only this one symptom.",
+  "ref": {
+   "title": "Prompting best practices",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "e-004",
+  "scenario": 2,
+  "domain": 6,
+  "task": "6.2",
+  "type": "single",
+  "stem": "A system prompt written for an older model says 'CRITICAL: you MUST ALWAYS call the search tool'. On a newer model the assistant now searches even when the user only says hello. What should you do?",
+  "options": [
+   "Add a second capitalised rule saying it MUST NEVER search when the user sends a greeting.",
+   "Remove the search tool from requests whose user message is under ten words in length.",
+   "Rewrite it in plain language that says when searching helps and when it is unnecessary.",
+   "Keep the wording and set tool_choice to 'none' on every other turn of the conversation."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Newer models follow the system prompt closely, so emphatic wording written to overcome an older model's reluctance now causes over-use. Calm guidance on when to search fixes the cause. Piling on a counter-rule, filtering by message length or alternating tool_choice all work around the prompt instead of correcting it.",
+  "ref": {
+   "title": "Prompting best practices",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "e-005",
+  "scenario": 1,
+  "domain": 6,
+  "task": "6.2",
+  "type": "single",
+  "stem": "A voice assistant's prompt says 'Never use ellipses or bullet points', but lists and odd punctuation still appear in some replies. Which change is most likely to help?",
+  "options": [
+   "Repeat the same rule at the start and the end of the system prompt, in capital letters.",
+   "Post-process each reply with a regular expression that deletes the punctuation it finds.",
+   "Lower max_tokens so that replies are too short to contain a list or unusual punctuation.",
+   "Explain that a text-to-speech engine reads the reply aloud, so it must be plain prose."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Giving the reason lets the model generalise to cases the rule did not list, such as numbered lists or symbols. Repetition adds emphasis without understanding, deleting punctuation leaves list-shaped text that still sounds wrong, and a low token cap truncates replies.",
+  "ref": {
+   "title": "Prompting best practices",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "e-007",
+  "scenario": 2,
+  "domain": 6,
+  "task": "6.2",
+  "type": "single",
+  "stem": "A web client renders plain text only. The prompt says 'Do not use markdown', yet replies still arrive with headings and asterisks. Which prompt change is most likely to work?",
+  "options": [
+   "Add more prohibitions that list each markdown symbol the model is forbidden from using.",
+   "Add a stop sequence for the asterisk so that generation halts when markdown would begin.",
+   "State the wanted format positively, such as 'write in plain flowing paragraphs'.",
+   "Tell the model it will be penalised each time a markdown character appears in a reply."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Saying what to produce works better than saying what to avoid, because it gives the model a target. Longer lists of prohibitions have the same weakness as the original rule, a stop sequence cuts replies short, and threats do not describe the format.",
+  "ref": {
+   "title": "Prompting best practices",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "e-008",
+  "scenario": 6,
+  "domain": 6,
+  "task": "6.4",
+  "type": "multi",
+  "stem": "An assistant answers questions about long policy documents and sometimes states things the documents do not say. Which two prompt changes most directly reduce this? (Select TWO.)",
+  "options": [
+   "Tell it that it is a world-class policy expert who never makes a mistake in any answer.",
+   "Ask it to extract the relevant quotes first and to base its answer only on those quotes.",
+   "Ask it to write longer answers so that each statement comes with more supporting context.",
+   "Say explicitly that it may answer that the documents do not contain what was asked for.",
+   "Place the question before the documents so that it knows what to look for while reading."
+  ],
+  "answer": [
+   1,
+   3
+  ],
+  "explanation": "Grounding the answer in extracted quotes ties each claim to the source, and permission to say the answer is absent removes the pressure to invent one. Flattering role text does not add evidence, longer answers give more room for unsupported claims, and a question placed before long documents tends to lower quality.",
+  "ref": {
+   "title": "Reduce hallucinations",
+   "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "e-009",
+  "scenario": 5,
+  "domain": 6,
+  "task": "6.2",
+  "type": "single",
+  "stem": "A prompt for writing product descriptions includes one example. Reviewers notice that every output copies that example's length, opening phrase and structure. What should you do?",
+  "options": [
+   "Remove the task instructions and keep the example, so the model has less text to imitate.",
+   "Keep the single example and add a sentence telling the model that it must be more creative.",
+   "Move the single example from the user message to the system prompt, where it weighs less.",
+   "Provide several examples that differ in length, structure and tone from one another."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "A single example is read as the template, so the model reproduces its surface features. Several deliberately different examples show which features are free to vary. Removing instructions strengthens the imitation, 'be more creative' is vague, and moving the example does not change how closely it is followed.",
+  "ref": {
+   "title": "Prompting best practices",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "e-010",
+  "scenario": 2,
+  "domain": 6,
+  "task": "6.3",
+  "type": "single",
+  "stem": "A service extracts order details and asks Claude in the prompt to 'reply with JSON only'. About one response in two hundred has a preamble or a missing brace and breaks the parser. What is the most reliable fix?",
+  "options": [
+   "Use structured outputs with a JSON schema, so the response is constrained to match it.",
+   "Add three examples of correct JSON to the prompt and repeat the 'JSON only' instruction.",
+   "Strip everything before the first brace, then append a closing brace when one is missing.",
+   "Retry each failed response with the same prompt until one of the attempts parses cleanly."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "Structured outputs constrain generation to the schema, which removes the failure instead of making it rarer. Examples and repeated instructions only lower the rate, patching braces can produce valid-looking but wrong data, and blind retries add cost and latency.",
+  "ref": {
+   "title": "Structured outputs",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "e-011",
+  "scenario": 2,
+  "domain": 6,
+  "task": "6.3",
+  "type": "single",
+  "stem": "Claude calls an internal `create_refund` tool. Occasionally the input omits a required field or sends the amount as a string, and the backend rejects it. What should you do?",
+  "options": [
+   "Set tool_choice to the `create_refund` tool so that Claude takes more care with its input.",
+   "Coerce every field to the expected type in the backend and fill missing ones with defaults.",
+   "Set `strict: true` on the tool definition so that inputs always match its input schema.",
+   "Describe the required fields again in the system prompt, in capital letters for emphasis."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Strict tool use guarantees that the tool input conforms to the input schema, including required fields and types. Forcing the tool controls whether it is called, not the shape of its input. Defaulting a missing refund field is dangerous, and emphasis in the prompt gives no guarantee.",
+  "ref": {
+   "title": "Strict tool use",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "e-012",
+  "scenario": 4,
+  "domain": 6,
+  "task": "6.3",
+  "type": "single",
+  "stem": "A batch job asks for a JSON array of line items. For large invoices the JSON fails to parse because it ends partway through an object. What is the most likely cause?",
+  "options": [
+   "The model chose to stop early, so add an instruction telling it to finish the whole array.",
+   "The response hit `max_tokens`, so check `stop_reason` and raise the limit or split the work.",
+   "The batch endpoint truncates long results, so move large invoices to the streaming endpoint.",
+   "The schema is too strict for the model, so loosen it to accept partially completed objects."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Output that stops mid-object on the largest inputs is the signature of the output token limit, and `stop_reason` will say `max_tokens`. An instruction cannot override the cap, batches do not truncate results, and accepting partial objects would hide lost data.",
+  "ref": {
+   "title": "Stop reasons and fallback",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "e-013",
+  "scenario": 2,
+  "domain": 6,
+  "task": "6.3",
+  "type": "single",
+  "stem": "Extracted bookings pass the JSON schema, but code validation sometimes finds an end date before the start date. The service resends the identical request and often gets the same mistake. What is the better retry strategy?",
+  "options": [
+   "Keep resending the identical request, but raise the retry limit from three to ten attempts.",
+   "Swap the two dates in code whenever they arrive in the wrong order and accept the booking.",
+   "Resend the identical request to a second model and accept whichever answer validates first.",
+   "Send a follow-up turn that contains the validation error and asks for a corrected object."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Feeding the specific validation error back gives the model the information it needs to correct the output. An identical request tends to repeat the same reading of the source, swapping dates guesses at the truth, and a second model adds cost without telling either model what was wrong.",
+  "ref": {
+   "title": "Structured outputs",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "e-014",
+  "scenario": 6,
+  "domain": 6,
+  "task": "6.3",
+  "type": "single",
+  "stem": "A schema for supplier documents marks `tax_id` as a required string. For documents with no tax number, the output contains a plausible-looking invented one. What should you change?",
+  "options": [
+   "Allow `tax_id` to be null and instruct the model to use null when the value is absent.",
+   "Keep it required and add a pattern to the schema so that only well-formed numbers pass.",
+   "Keep it required and raise the effort level so the model searches the document harder.",
+   "Keep it required and say in capital letters that the model must never invent a value."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "A required non-null field forces the model to produce something even when the source has nothing, so the schema itself causes the fabrication. Allowing null gives it an honest way out. A pattern makes invented values look more valid, and neither effort nor emphasis removes the contradiction.",
+  "ref": {
+   "title": "Structured outputs",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "e-015",
+  "scenario": 4,
+  "domain": 6,
+  "task": "6.3",
+  "type": "single",
+  "stem": "After a route moves to a current model, requests that end with an assistant message containing `{` to force JSON output now fail with a 400 error. What should you do?",
+  "options": [
+   "Keep the prefill but move the opening brace into a stop sequence for the same request.",
+   "Retry the request with backoff, since a 400 error on a new model is usually transient.",
+   "Drop the prefill and use structured outputs, or format instructions in the prompt.",
+   "Keep the prefill and add a trailing user message asking the model to continue the JSON."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Current models reject a prefilled final assistant turn, and the supported replacement is structured outputs or explicit format instructions. A 400 is a request error and will not succeed on retry. A stop sequence does not start the output, and adding a user turn after the prefill changes the conversation instead of constraining the format.",
+  "ref": {
+   "title": "Prompting best practices",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "e-016",
+  "scenario": 4,
+  "domain": 6,
+  "task": "6.3",
+  "type": "single",
+  "stem": "A routing step returns a JSON object with a free-text `category` string. Downstream code sees 'Billing', 'billing issue' and 'payments' for the same queue. What should you do?",
+  "options": [
+   "Lower-case and fuzzy-match the string in code against the list of known queue names.",
+   "Ask the model to add a confidence score so that uncertain categories can be discarded.",
+   "Use the most capable model for routing so that it names each category more consistently.",
+   "Define `category` as an enum in the schema, listing the exact queue names allowed."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "An enum restricts the field to the listed queue names, so free-text variants such as 'billing issue' or 'payments' can no longer appear. Capitalisation of enum values is not guaranteed, so compare them without regard to case. Fuzzy matching guesses after the fact, a confidence score does not normalise names, and a larger model still has no list of allowed values.",
+  "ref": {
+   "title": "Structured outputs",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"
+  },
+  "check": "corrected",
+  "note": "The explanation said an enum makes variation impossible, but the docs say capitalisation of enum values is not guaranteed, so the explanation now says to compare case-insensitively."
+ },
+ {
+  "id": "e-017",
+  "scenario": 2,
+  "domain": 6,
+  "task": "6.3",
+  "type": "multi",
+  "stem": "A handler receives a response that should contain a JSON object and passes it to downstream billing code. Which two checks belong in the handler before the data is used? (Select TWO.)",
+  "options": [
+   "Compare the raw response text with the previous response to detect unexpected changes.",
+   "Check `stop_reason` first, since `max_tokens` or `refusal` means unusable output.",
+   "Confirm that `usage.output_tokens` is below a fixed threshold before parsing the output.",
+   "Validate the parsed object against the expected schema and business rules in your code.",
+   "Check that the first content block is a text block and discard any other block types."
+  ],
+  "answer": [
+   1,
+   3
+  ],
+  "explanation": "The stop reason tells you whether the response finished normally, and validation in code catches values that are well-formed but wrong. Comparing with a previous response and thresholding output tokens say nothing about correctness, and assuming the first block is text breaks when other block types come first.",
+  "ref": {
+   "title": "Structured outputs",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "e-018",
+  "scenario": 2,
+  "domain": 6,
+  "task": "6.3",
+  "type": "single",
+  "stem": "A service inspects tool calls by matching an exact substring in the serialised tool `input`. After a model upgrade the check misses some calls because slashes and Unicode characters are escaped differently. What should you do?",
+  "options": [
+   "Extend the substring check with a pattern for each escaping variant seen so far.",
+   "Parse the input with a JSON parser and compare the decoded field values instead.",
+   "Ask the model in the system prompt to always escape strings in the previous style.",
+   "Pin the service to the older model permanently so that the escaping never changes."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Different escapings of the same JSON decode to the same value, so comparing parsed values is the only robust check. Collecting escape patterns is a losing race, the model's serialisation is not something a prompt reliably controls, and pinning for ever only delays the break.",
+  "ref": {
+   "title": "Claude Sonnet 5.5 migration guide",
+   "url": "https://platform.claude.com/docs/en/models/sonnet-5-5/migration-guide"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "e-019",
+  "scenario": 1,
+  "domain": 6,
+  "task": "6.1",
+  "type": "single",
+  "stem": "A support chat resends the full history on every turn. Long conversations are becoming slow and costly, and some now approach the context limit. What should you do?",
+  "options": [
+   "Send only the latest user message, since the API remembers the conversation by itself.",
+   "Raise `max_tokens` on each request so that the growing history has more room to fit in.",
+   "Summarise older turns into a short recap and keep only the recent turns word for word.",
+   "Drop every assistant turn from the history and keep all of the user turns unchanged."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "A recap of older turns plus the recent turns verbatim keeps what matters while bounding input size. The Messages API is stateless, so sending only the last message loses the conversation. `max_tokens` limits output, not input, and removing assistant turns leaves a one-sided history that no longer makes sense.",
+  "ref": {
+   "title": "Compaction overview",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/compaction"
+  },
+  "ref2": {
+   "title": "Using the Messages API",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/working-with-messages"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "e-020",
+  "scenario": 5,
+  "domain": 6,
+  "task": "6.1",
+  "type": "single",
+  "stem": "An agent's traces show that after forty tool calls most of its context is old search results it no longer needs, and it starts to overlook parts of the task. What should you do?",
+  "options": [
+   "Tell the agent in the system prompt to ignore any tool result older than ten turns.",
+   "Clear or trim old tool results from the context while keeping the most recent ones.",
+   "Ask each tool to return its results twice, so that the important parts are reinforced.",
+   "Give the agent a larger `max_tokens` value so that it can reason over all the results."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Removing stale tool results frees the context for the task and the results that still matter. Telling the model to ignore content leaves that content in the window, duplicating results makes the problem worse, and `max_tokens` governs output length only.",
+  "ref": {
+   "title": "Context editing",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/context-editing"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "e-021",
+  "scenario": 7,
+  "domain": 6,
+  "task": "6.1",
+  "type": "single",
+  "stem": "In Claude Code, a developer wants a survey of how forty files use a deprecated API before a refactor. Reading them all in the main session leaves little context for the refactor itself. What should you do?",
+  "options": [
+   "Paste all forty files into CLAUDE.md so that they are loaded once at the session start.",
+   "Ask Claude to read the forty files faster by requesting them all in one parallel batch.",
+   "Run the survey in the main session and raise the effort level so it reads more closely.",
+   "Delegate the survey to a subagent, which works in its own context and reports back."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "A subagent does the reading in a separate context window and hands back only the conclusion, so the main session stays clear for the refactor. Putting the files in CLAUDE.md loads them into every session, and reading in parallel or at higher effort still fills the main context.",
+  "ref": {
+   "title": "Create custom subagents",
+   "url": "https://code.claude.com/docs/en/sub-agents"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "e-022",
+  "scenario": 1,
+  "domain": 6,
+  "task": "6.1",
+  "type": "single",
+  "stem": "A chat backend enables server-side compaction but stores only the text of each reply in its history. Input tokens keep growing as if no compaction had happened. What is the most likely cause?",
+  "options": [
+   "The compaction block in the response content is discarded, so it is never sent back.",
+   "Compaction only applies to streaming requests, and this backend uses non-streaming calls.",
+   "The system prompt is too long, which prevents the server from compacting the history.",
+   "Compaction takes effect only after the conversation is resumed in a brand-new session."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "With server-side compaction the response carries a compaction block that must be appended to the history with the rest of the content, because the API uses it to stand in for the earlier turns. Keeping only the text silently drops it. Compaction does not depend on streaming, on system prompt length or on starting a new session.",
+  "ref": {
+   "title": "Compaction at a token threshold",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/compaction-threshold"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "e-025",
+  "scenario": 7,
+  "domain": 6,
+  "task": "6.1",
+  "type": "single",
+  "stem": "Early in a long Claude Code session a developer says 'use pnpm, not npm, in this repository'. After the conversation is compacted, Claude goes back to npm. What should the team do?",
+  "options": [
+   "Repeat the rule in every prompt for the rest of the session so that it stays recent.",
+   "Record the rule in CLAUDE.md, which is loaded as standing context and not summarised.",
+   "Disable compaction so the session keeps every message until the context window fills.",
+   "Resume the session from the start so that the original instruction is replayed again."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Instructions given in conversation can be lost when history is summarised, whereas CLAUDE.md is project memory that is loaded for every session. Repeating the rule by hand is fragile, running without compaction ends in a full context, and replaying the session reproduces the same loss later.",
+  "ref": {
+   "title": "How Claude remembers your project",
+   "url": "https://code.claude.com/docs/en/memory"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "e-026",
+  "scenario": 7,
+  "domain": 6,
+  "task": "6.1",
+  "type": "multi",
+  "stem": "A developer uses one Claude Code session all day for unrelated tasks, and later answers start to refer to the wrong files and to old decisions. Which two habits address this? (Select TWO.)",
+  "options": [
+   "Start a fresh session, or clear the context, when moving on to an unrelated task.",
+   "Switch to the most capable model so that it copes better with the accumulated history.",
+   "Restate the full list of the day's earlier tasks at the top of each new prompt.",
+   "Have Claude write progress notes to a file so that a new session can pick the work up.",
+   "Raise the effort level so that Claude re-reads the entire session before each answer."
+  ],
+  "answer": [
+   0,
+   3
+  ],
+  "explanation": "Unrelated history is noise that competes with the current task, so a clean context per task removes the cause, and notes on disk carry forward what a later session needs. A larger model or more effort still works over the same cluttered context, and restating old tasks adds to the clutter.",
+  "ref": {
+   "title": "Best practices for Claude Code",
+   "url": "https://code.claude.com/docs/en/best-practices"
+  },
+  "ref2": {
+   "title": "Prompting best practices",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "e-027",
+  "scenario": 2,
+  "domain": 8,
+  "task": "8.1",
+  "type": "single",
+  "stem": "Claude has `search_orders` and `search_customers` tools, each described only as 'Searches records'. It often calls the wrong one for questions about deliveries. What should you fix first?",
+  "options": [
+   "Set tool_choice to `search_orders`, since delivery questions are the most common kind.",
+   "Add a routing model call before each request that picks which one tool to include.",
+   "Rewrite both descriptions to say what each tool returns and when it should be used.",
+   "List the two tools in the opposite order so the orders tool is seen first by the model."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Claude chooses between tools mainly from their descriptions, and identical descriptions give it nothing to choose on. Forcing one tool breaks customer questions, an extra routing call adds cost to work around a wording problem, and tool order is not a dependable signal.",
+  "ref": {
+   "title": "Define tools",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "e-028",
+  "scenario": 2,
+  "domain": 8,
+  "task": "8.1",
+  "type": "single",
+  "stem": "A `book_meeting` tool has a `date` string parameter with no description. Claude sends values such as 'next Friday', which the backend cannot parse. What should you do?",
+  "options": [
+   "Describe the expected format in the parameter's schema, for example an ISO 8601 date.",
+   "Add a parsing library to the backend that guesses the meaning of relative phrases.",
+   "Tell users in the interface to type dates in the format the backend is able to parse.",
+   "Set tool_choice to `book_meeting` so that Claude concentrates on filling in the date."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "A parameter description that states the format tells Claude how to convert what the user said into what the backend needs. Guessing relative phrases in the backend is error-prone, pushing the format onto users defeats the point of the assistant, and forcing the tool does not say what a valid date looks like.",
+  "ref": {
+   "title": "Define tools",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "e-030",
+  "scenario": 3,
+  "domain": 8,
+  "task": "8.1",
+  "type": "single",
+  "stem": "A server exposes one `admin` tool with a free-text `action` string and an untyped `payload` object. Claude often sends unsupported actions or malformed payloads. What should you do?",
+  "options": [
+   "Keep the single tool and list every supported action in a long system prompt section.",
+   "Make `action` an enum and give the payload a typed schema with clear descriptions.",
+   "Keep the single tool and have the server guess the closest supported action by name.",
+   "Keep the single tool and retry each failed call up to five times with the same input."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "An enum of supported actions and a typed, described input schema tell the model exactly which operations exist and what each one needs, and one consolidated tool with an action parameter is the documented pattern for related operations. Documenting actions in the system prompt keeps the schema uninformative, guessing the nearest action is dangerous for administrative operations, and retrying the same input repeats the same failure.",
+  "ref": {
+   "title": "Define tools",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"
+  },
+  "check": "corrected",
+  "note": "The original answer (split one tool into many) contradicts the documented advice to consolidate related operations into one tool with an action parameter; the answer is now a typed schema with an enum on the single tool."
+ },
+ {
+  "id": "e-031",
+  "scenario": 3,
+  "domain": 8,
+  "task": "8.1",
+  "type": "single",
+  "stem": "A `list_tickets` tool returns every matching ticket in full, sometimes thousands of rows, and the agent's context fills after two calls. How should the tool be redesigned?",
+  "options": [
+   "Keep the output as it is, and raise `max_tokens` so that larger results can fit in.",
+   "Keep the output as it is, and tell the agent to call the tool only once per session.",
+   "Add filter and pagination parameters, and return only the fields the agent needs.",
+   "Return the rows as one compressed base64 string so that they take up fewer tokens."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Tools should return focused results, and parameters for filtering and paging let the agent ask for what it needs. `max_tokens` limits output, not what a tool result adds to the input. One call per session leaves the agent without data, and base64 text costs more tokens and cannot be read directly.",
+  "ref": {
+   "title": "Define tools",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "e-032",
+  "scenario": 2,
+  "domain": 8,
+  "task": "8.1",
+  "type": "multi",
+  "stem": "An assistant is given sixty tools on every request, several of them near-duplicates. Tool definitions dominate the input tokens and Claude increasingly picks the wrong tool. Which two changes help most? (Select TWO.)",
+  "options": [
+   "Cut every description down to a few words so that the definitions use fewer tokens.",
+   "Use tool search with deferred loading, so rarely used tools load only when needed.",
+   "Force the most frequently used tool with tool_choice so that selection errors stop.",
+   "Raise `max_tokens` so that the model has more room to consider all sixty definitions.",
+   "Consolidate the near-duplicate tools and give each remaining tool a distinct purpose."
+  ],
+  "answer": [
+   1,
+   4
+  ],
+  "explanation": "Deferred loading keeps most definitions out of the context until they are relevant, and removing overlap takes away the ambiguity behind wrong picks. Terse descriptions make selection worse, forcing one tool breaks every other request, and `max_tokens` has no bearing on input size or tool selection.",
+  "ref": {
+   "title": "Tool search tool",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool"
+  },
+  "ref2": {
+   "title": "Define tools",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "e-033",
+  "scenario": 2,
+  "domain": 8,
+  "task": "8.1",
+  "type": "single",
+  "stem": "Claude calls an inventory tool and the backend times out. The service sends back a `tool_result` with empty content, and Claude tells the user the item is out of stock. What should the service return?",
+  "options": [
+   "A `tool_result` containing a zero quantity, so that the reply is at least well-formed.",
+   "No `tool_result` at all, with a new user message asking Claude to try something else.",
+   "A `tool_result` with `is_error: true` and a message saying the lookup timed out.",
+   "A plain text user message that says 'error', sent in place of the `tool_result` block."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Marking the result as an error with a clear message lets Claude tell a failed lookup from an empty one and respond accordingly. A zero quantity states something false, and omitting the `tool_result` or replacing it with text makes the request invalid because the tool call is left unanswered.",
+  "ref": {
+   "title": "Handle tool calls",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "e-034",
+  "scenario": 2,
+  "domain": 2,
+  "task": "2.1",
+  "type": "multi",
+  "stem": "An assistant message contains three `tool_use` blocks. Which two things must the service do when it replies? (Select TWO.)",
+  "options": [
+   "Send each `tool_result` in its own user message, one at a time, in the original order.",
+   "Return all three `tool_result` blocks together in a single user message that follows.",
+   "Return only the results that succeeded and leave out the ones that raised an error.",
+   "Give every `tool_result` block the `tool_use_id` of the call that it is answering.",
+   "Put a text block that summarises the results ahead of the `tool_result` blocks."
+  ],
+  "answer": [
+   1,
+   3
+  ],
+  "explanation": "Every tool call in an assistant turn must be answered in the next user message, and each result is matched to its call by `tool_use_id`. Splitting results across messages or leaving one out breaks that pairing, a failed call should come back with `is_error`, and tool results must come before any text in that message.",
+  "ref": {
+   "title": "Handle tool calls",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+  },
+  "ref2": {
+   "title": "Parallel tool use",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "e-035",
+  "scenario": 1,
+  "domain": 2,
+  "task": "2.1",
+  "type": "single",
+  "stem": "A chat app defines several tools. For the final confirmation turn it wants a plain text reply and no tool call, without removing the tool definitions from the request. Which setting fits?",
+  "options": [
+   "tool_choice 'auto', with an instruction asking Claude not to call tools this turn.",
+   "tool_choice 'any', with an instruction asking Claude to answer in plain text only.",
+   "tool_choice naming one harmless tool, then discarding the call the service receives.",
+   "tool_choice 'none', so the tools stay defined but Claude cannot call them this turn."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "'none' prevents tool calls while leaving the definitions in place. 'auto' with an instruction is still only a request. 'any' and a named tool both demand a tool call, which contradicts the goal, and the newest models reject those two settings with a 400 error.",
+  "ref": {
+   "title": "Define tools",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"
+  },
+  "check": "corrected",
+  "note": "The explanation described 'any' and a named tool as simply demanding a call; the docs say the newest models reject both with a 400 error, so the explanation now says so."
+ },
+ {
+  "id": "e-037",
+  "scenario": 3,
+  "domain": 8,
+  "task": "8.1",
+  "type": "single",
+  "stem": "An MCP tool rejects malformed order ids by returning only the text 'Error'. Traces show Claude retrying the same bad id several times before giving up. What should you change?",
+  "options": [
+   "Return an empty successful result so that Claude stops retrying and moves on.",
+   "Raise the agent's turn limit so that it has more attempts to find a valid id.",
+   "Return an error that states the fault and what a valid order id looks like.",
+   "Tell Claude in the system prompt that it must never retry a failed tool call."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "An error that names the problem and the expected format gives Claude what it needs to correct the call or ask the user. A fake success hides the failure, more turns means more identical retries, and a ban on retries also blocks the cases where a corrected retry would work.",
+  "ref": {
+   "title": "Tools",
+   "url": "https://modelcontextprotocol.io/specification/2026-07-28/server/tools"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "e-038",
+  "scenario": 2,
+  "domain": 2,
+  "task": "2.1",
+  "type": "single",
+  "stem": "A service lets Claude call `reserve_stock` and `charge_card`. Claude sometimes requests both in one response, but the service must see the reservation result before any charge is attempted. What should you do?",
+  "options": [
+   "Set tool_choice to 'none' so that Claude describes both steps in text for the service.",
+   "Set `disable_parallel_tool_use` so that Claude makes at most one tool call per response.",
+   "Run both calls anyway, and refund the card if the stock reservation turns out to fail.",
+   "Combine the two tool descriptions into one paragraph so that Claude reads them in order."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Disabling parallel tool use limits each response to a single call, so Claude sees the reservation result before deciding to charge. 'none' removes tool use altogether, charging and refunding creates the problem the ordering was meant to prevent, and merged descriptions do not control how many calls are made.",
+  "ref": {
+   "title": "Parallel tool use",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "e-039",
+  "scenario": 3,
+  "domain": 8,
+  "task": "8.2",
+  "type": "single",
+  "stem": "A team's MCP server runs as a local subprocess on each developer's laptop. They now want one central deployment that many remote clients can connect to. Which transport should the server use?",
+  "options": [
+   "stdio, since each remote client can launch the central server as its own subprocess.",
+   "stdio over a shared network drive, so that all clients read the same server process.",
+   "Streamable HTTP, since remote clients connect to a hosted server over the network.",
+   "Whichever transport it has now, since transports do not affect how clients connect."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "stdio means the client starts the server as a local child process and talks over its standard streams, which suits a single machine. A shared, remotely hosted server needs the HTTP transport. A client cannot spawn a remote server as its subprocess, and the transport is exactly what determines how clients connect.",
+  "ref": {
+   "title": "Transports overview",
+   "url": "https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/index"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "e-040",
+  "scenario": 3,
+  "domain": 8,
+  "task": "8.2",
+  "type": "single",
+  "stem": "A team wants to ship reusable, parameterised templates such as 'summarise incident X' that a user picks explicitly from the client's menu. Which MCP primitive fits?",
+  "options": [
+   "Tools, which are functions that the model decides to call during a conversation.",
+   "Resources, which are pieces of data that the client can read and attach as context.",
+   "Sampling, which lets the server ask the client's model to generate a completion.",
+   "Prompts, which are templates the user chooses and the client fills with arguments."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "MCP prompts are user-controlled templates with arguments, which is what a menu of canned requests needs. Tools are invoked by the model, resources supply data and not instructions, and sampling runs in the other direction, from server to client.",
+  "ref": {
+   "title": "Prompts",
+   "url": "https://modelcontextprotocol.io/specification/2026-07-28/server/prompts"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "e-041",
+  "scenario": 3,
+  "domain": 8,
+  "task": "8.2",
+  "type": "single",
+  "stem": "A stdio MCP server passes its unit tests, but when a client launches it the connection fails with JSON parse errors. The server writes debug lines with `print()`. What is the most likely cause?",
+  "options": [
+   "The client is sending requests too fast, so add a delay before each server response.",
+   "Debug output on stdout is corrupting the protocol stream, so log to stderr instead.",
+   "stdio servers cannot emit JSON, so the server should move to the HTTP transport.",
+   "The debug lines exceed a message size limit, so shorten each line that is printed."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "On the stdio transport, stdout carries the protocol messages, so anything else written there is read by the client as a malformed message. Logs belong on stderr. Request rate and line length are not the issue, and stdio servers exchange JSON messages as a matter of course.",
+  "ref": {
+   "title": "stdio transport",
+   "url": "https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/stdio"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "e-043",
+  "scenario": 7,
+  "domain": 8,
+  "task": "8.2",
+  "type": "single",
+  "stem": "A team wants every developer who clones the repository to get the same MCP server in Claude Code, without anyone committing a personal API token. What should they do?",
+  "options": [
+   "Have each developer add the server at user scope with the token typed in the command.",
+   "Commit a `.mcp.json` containing one shared token so that setup needs no further steps.",
+   "Describe the server in CLAUDE.md and let Claude configure it at the start of sessions.",
+   "Commit a project-scoped `.mcp.json` that reads the token from an environment variable."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Project scope stores the server definition in a `.mcp.json` file that is checked in, and environment variable expansion keeps each person's secret out of the repository. User-scope setup by hand drifts between developers, a committed shared token is a leaked secret, and CLAUDE.md is guidance for Claude, not server configuration.",
+  "ref": {
+   "title": "Connect Claude Code to tools via MCP",
+   "url": "https://code.claude.com/docs/en/mcp"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "e-044",
+  "scenario": 3,
+  "domain": 8,
+  "task": "8.2",
+  "type": "multi",
+  "stem": "A remote MCP server exposing customer records is going to production for several hundred staff. Which two measures belong in its design? (Select TWO.)",
+  "options": [
+   "Rely on tool descriptions that tell the model not to fetch other people's records.",
+   "Require each user to authorise through OAuth, so that calls carry that user's identity.",
+   "Embed one shared administrator key in the server and give the URL to all the staff.",
+   "Ask clients to send the user's name as a tool argument and filter the records by it.",
+   "Enforce on the server that each token reaches only the data and tools its scopes allow."
+  ],
+  "answer": [
+   1,
+   4
+  ],
+  "explanation": "Per-user authorisation establishes who is calling, and server-side enforcement of scopes limits what that caller can reach. Tool descriptions are advice to the model, not access control. A shared administrator key gives everyone everything, and a name passed as an argument can be set to anything by the model or by injected text.",
+  "ref": {
+   "title": "Authorization",
+   "url": "https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization/index"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "e-045",
+  "scenario": 2,
+  "domain": 8,
+  "task": "8.3",
+  "type": "single",
+  "stem": "An assistant must answer questions about events from the past week. The team is deciding how to give Claude access to current public web information. What is the simplest suitable mechanism?",
+  "options": [
+   "Build a custom scraping tool with its own crawler, parser and result ranking logic.",
+   "Write a Skill that contains a dated summary of recent news and refresh it by hand.",
+   "Enable the server-side web search tool, which runs on the provider's infrastructure.",
+   "Stand up an MCP server that wraps a search engine and host it for this one assistant."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "The built-in web search tool is declared in the request and executed on the provider's side, so there is nothing to build or host. A custom scraper or a dedicated MCP server recreates that at much greater effort, and a hand-maintained Skill is stale as soon as it is written.",
+  "ref": {
+   "title": "Web search tool",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool"
+  },
+  "ref2": {
+   "title": "Tool use with Claude",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "e-046",
+  "scenario": 3,
+  "domain": 8,
+  "task": "8.3",
+  "type": "single",
+  "stem": "A company's ticketing integration is needed in Claude Code, in a desktop chat client and in an in-house agent. Today it is reimplemented as custom tools in each. What should the team build?",
+  "options": [
+   "One Skill describing the ticketing API, copied into each of the three applications.",
+   "One MCP server for the ticketing system, which each MCP-capable client connects to.",
+   "One long system prompt section with the ticketing API's endpoints and example calls.",
+   "One custom tool definition file that each application imports and runs its own way."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "MCP exists so that an integration is written once and reused by any compatible client. A Skill or a prompt section describes the API but does not provide the authenticated connection, and a shared definition file still leaves each application to implement and maintain the execution.",
+  "ref": {
+   "title": "What is the Model Context Protocol (MCP)?",
+   "url": "https://modelcontextprotocol.io/docs/2026-07-28/getting-started/intro"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "e-047",
+  "scenario": 7,
+  "domain": 8,
+  "task": "8.3",
+  "type": "single",
+  "stem": "A team has a multi-step procedure for preparing release notes, with a template and a helper script. It is needed only occasionally, and they do not want it in context for every session. What fits best?",
+  "options": [
+   "A section in CLAUDE.md, which places the whole procedure in context for every session.",
+   "An MCP server, which exposes the template as a resource and the script as a tool.",
+   "A custom tool in the API request, with the procedure written into its description.",
+   "A Skill, whose instructions and files are loaded only when the task calls for them."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "A Skill packages instructions, templates and scripts, and only its short description sits in context until it is needed. CLAUDE.md is always loaded, which is what the team wants to avoid. An MCP server is for connecting to external systems, and a tool description is the wrong place for a procedure.",
+  "ref": {
+   "title": "Agent Skills",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "e-048",
+  "scenario": 2,
+  "domain": 8,
+  "task": "8.3",
+  "type": "single",
+  "stem": "A single backend service wants Claude to call one function that reads in-process pricing state. No other application will ever use it. Which mechanism is the right size?",
+  "options": [
+   "A custom tool defined in the request and executed by the service's own code.",
+   "A separate MCP server deployed over HTTP that the same service then connects to.",
+   "A Skill containing the pricing function's source code for Claude to read and run.",
+   "The server-side code execution tool, with the pricing state uploaded on each call."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "A custom tool runs in the service's own process, so it can read the in-memory state directly with no extra deployment. An MCP server earns its keep when several clients share an integration. A Skill or the code execution sandbox would run away from the live state the function depends on.",
+  "ref": {
+   "title": "Tool use with Claude",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview"
+  },
+  "check": "judgement"
+ }
+]

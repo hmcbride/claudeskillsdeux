@@ -1,0 +1,27 @@
+[
+ {
+  "id": "g-020",
+  "task": "3.1",
+  "reason": "Near-duplicate of b-034 (both are CI steps continuing a session with --resume) and its point, re-passing flags on resume, is peripheral; headless mode stays covered by b-033, b-034, b-035 and b-037."
+ },
+ {
+  "id": "g-021",
+  "task": "3.1",
+  "reason": "Peripheral to the skill description: a CI hardening detail (--bare) that belongs more to security than to operating Claude Code; headless mode stays covered by four other questions."
+ },
+ {
+  "id": "b-030",
+  "task": "3.2",
+  "reason": "Near-duplicate of c-022 (subagent to keep bulky reads out of the main context) and of the second correct option in b-032, which still covers choosing a subagent in this skill."
+ },
+ {
+  "id": "b-031",
+  "task": "3.2",
+  "reason": "Near-duplicate of c-024 (restrict a reviewing subagent to read-only tools via its tools list); the same point tested twice."
+ },
+ {
+  "id": "g-022",
+  "task": "3.2",
+  "reason": "Peripheral: a narrow detail of the context: fork skill option, not mechanism choice or packaging; Skills stay covered by b-027, b-028, b-029 and b-032."
+ }
+]

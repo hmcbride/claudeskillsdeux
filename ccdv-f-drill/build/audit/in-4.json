@@ -1,0 +1,1222 @@
+[
+ {
+  "id": "e-001",
+  "task": "6.2",
+  "type": "single",
+  "stem": "A chat product lets users upload an 80-page contract and ask about it. The prompt puts the question first and the contract after it, and answers often miss relevant clauses. What should you change?",
+  "options": [
+   "Split the contract into halves and send two requests, then merge both answers in a third call.",
+   "Place the contract near the top of the prompt and put the user's question at the very end.",
+   "Repeat the user's question three times before the contract so that it carries more weight.",
+   "Ask for a shorter answer so that the model spends more of its attention reading the contract."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "With long documents, results are better when the document comes first and the question comes last. Splitting the contract loses clauses that refer to each other, repeating the question adds nothing, and answer length does not change how the input is read."
+ },
+ {
+  "id": "e-002",
+  "task": "6.2",
+  "type": "single",
+  "stem": "A router labels incoming tickets with a small model. The prompt describes the five labels in prose, yet outputs vary in wording and format between runs. What is the most effective first fix?",
+  "options": [
+   "Switch the router to the most capable model so that it follows the prose description better.",
+   "Send each ticket three times and take the majority label to smooth out the variation.",
+   "Rewrite the label descriptions in capital letters so the model treats them as mandatory.",
+   "Add several varied labelled examples, wrapped in tags, showing the exact output expected."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "A few varied examples are the most direct way to pin down format and wording. A larger model raises cost without showing the format, majority voting triples spend and still mixes formats, and capital letters do not define what the output should look like."
+ },
+ {
+  "id": "e-003",
+  "task": "6.2",
+  "type": "single",
+  "stem": "An app pastes a customer's email into a prompt directly below the instructions for summarising it. When an email contains a request such as 'reply to me in French', the summary obeys it. What should you do?",
+  "options": [
+   "Wrap the email in XML tags and say the tagged content is data to summarise, not instructions.",
+   "Translate every email into English first, so that requests in other languages lose their effect.",
+   "Strip every sentence containing an imperative verb from the email before it is summarised.",
+   "Add a second model call that checks whether the summary is in English and retries if it is not."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "Tags give a clear boundary between the instructions and the material they apply to, and the prompt can then say how the tagged material is to be treated. Translating or stripping sentences damages the content to be summarised, and a language check catches only this one symptom."
+ },
+ {
+  "id": "e-004",
+  "task": "6.2",
+  "type": "single",
+  "stem": "A system prompt written for an older model says 'CRITICAL: you MUST ALWAYS call the search tool'. On a newer model the assistant now searches even when the user only says hello. What should you do?",
+  "options": [
+   "Add a second capitalised rule saying it MUST NEVER search when the user sends a greeting.",
+   "Remove the search tool from requests whose user message is under ten words in length.",
+   "Rewrite it in plain language that says when searching helps and when it is unnecessary.",
+   "Keep the wording and set tool_choice to 'none' on every other turn of the conversation."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Newer models follow the system prompt closely, so emphatic wording written to overcome an older model's reluctance now causes over-use. Calm guidance on when to search fixes the cause. Piling on a counter-rule, filtering by message length or alternating tool_choice all work around the prompt instead of correcting it."
+ },
+ {
+  "id": "e-005",
+  "task": "6.2",
+  "type": "single",
+  "stem": "A voice assistant's prompt says 'Never use ellipses or bullet points', but lists and odd punctuation still appear in some replies. Which change is most likely to help?",
+  "options": [
+   "Repeat the same rule at the start and the end of the system prompt, in capital letters.",
+   "Post-process each reply with a regular expression that deletes the punctuation it finds.",
+   "Lower max_tokens so that replies are too short to contain a list or unusual punctuation.",
+   "Explain that a text-to-speech engine reads the reply aloud, so it must be plain prose."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Giving the reason lets the model generalise to cases the rule did not list, such as numbered lists or symbols. Repetition adds emphasis without understanding, deleting punctuation leaves list-shaped text that still sounds wrong, and a low token cap truncates replies."
+ },
+ {
+  "id": "e-006",
+  "task": "6.2",
+  "type": "single",
+  "stem": "A team prepends the product persona and policy rules to the first user message. Once older turns are trimmed to save tokens, the assistant's tone and rules drift. What should you do?",
+  "options": [
+   "Stop trimming history, so that the first user message always remains in the conversation.",
+   "Move the persona and rules into the `system` parameter, which is sent with every request.",
+   "Ask the model to restate the persona in each reply so that later turns still contain it.",
+   "Add the persona as an assistant message at the end of the history before each request."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Standing role and rules belong in the system prompt, which is independent of how the message history is trimmed. Never trimming brings back the cost problem, restating the persona in replies wastes output and annoys users, and a trailing assistant message is not a place for operator instructions."
+ },
+ {
+  "id": "e-007",
+  "task": "6.2",
+  "type": "single",
+  "stem": "A web client renders plain text only. The prompt says 'Do not use markdown', yet replies still arrive with headings and asterisks. Which prompt change is most likely to work?",
+  "options": [
+   "Add more prohibitions that list each markdown symbol the model is forbidden from using.",
+   "Add a stop sequence for the asterisk so that generation halts when markdown would begin.",
+   "State the wanted format positively, such as 'write in plain flowing paragraphs'.",
+   "Tell the model it will be penalised each time a markdown character appears in a reply."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Saying what to produce works better than saying what to avoid, because it gives the model a target. Longer lists of prohibitions have the same weakness as the original rule, a stop sequence cuts replies short, and threats do not describe the format."
+ },
+ {
+  "id": "e-008",
+  "task": "6.2",
+  "type": "multi",
+  "stem": "An assistant answers questions about long policy documents and sometimes states things the documents do not say. Which two prompt changes most directly reduce this? (Select TWO.)",
+  "options": [
+   "Tell it that it is a world-class policy expert who never makes a mistake in any answer.",
+   "Ask it to extract the relevant quotes first and to base its answer only on those quotes.",
+   "Ask it to write longer answers so that each statement comes with more supporting context.",
+   "Say explicitly that it may answer that the documents do not contain what was asked for.",
+   "Place the question before the documents so that it knows what to look for while reading."
+  ],
+  "answer": [
+   1,
+   3
+  ],
+  "explanation": "Grounding the answer in extracted quotes ties each claim to the source, and permission to say the answer is absent removes the pressure to invent one. Flattering role text does not add evidence, longer answers give more room for unsupported claims, and a question placed before long documents tends to lower quality."
+ },
+ {
+  "id": "e-009",
+  "task": "6.2",
+  "type": "single",
+  "stem": "A prompt for writing product descriptions includes one example. Reviewers notice that every output copies that example's length, opening phrase and structure. What should you do?",
+  "options": [
+   "Remove the task instructions and keep the example, so the model has less text to imitate.",
+   "Keep the single example and add a sentence telling the model that it must be more creative.",
+   "Move the single example from the user message to the system prompt, where it weighs less.",
+   "Provide several examples that differ in length, structure and tone from one another."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "A single example is read as the template, so the model reproduces its surface features. Several deliberately different examples show which features are free to vary. Removing instructions strengthens the imitation, 'be more creative' is vague, and moving the example does not change how closely it is followed."
+ },
+ {
+  "id": "e-010",
+  "task": "6.3",
+  "type": "single",
+  "stem": "A service extracts order details and asks Claude in the prompt to 'reply with JSON only'. About one response in two hundred has a preamble or a missing brace and breaks the parser. What is the most reliable fix?",
+  "options": [
+   "Use structured outputs with a JSON schema, so the response is constrained to match it.",
+   "Add three examples of correct JSON to the prompt and repeat the 'JSON only' instruction.",
+   "Strip everything before the first brace, then append a closing brace when one is missing.",
+   "Retry each failed response with the same prompt until one of the attempts parses cleanly."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "Structured outputs constrain generation to the schema, which removes the failure instead of making it rarer. Examples and repeated instructions only lower the rate, patching braces can produce valid-looking but wrong data, and blind retries add cost and latency."
+ },
+ {
+  "id": "e-011",
+  "task": "6.3",
+  "type": "single",
+  "stem": "Claude calls an internal `create_refund` tool. Occasionally the input omits a required field or sends the amount as a string, and the backend rejects it. What should you do?",
+  "options": [
+   "Set tool_choice to the `create_refund` tool so that Claude takes more care with its input.",
+   "Coerce every field to the expected type in the backend and fill missing ones with defaults.",
+   "Set `strict: true` on the tool definition so that inputs always match its input schema.",
+   "Describe the required fields again in the system prompt, in capital letters for emphasis."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Strict tool use guarantees that the tool input conforms to the input schema, including required fields and types. Forcing the tool controls whether it is called, not the shape of its input. Defaulting a missing refund field is dangerous, and emphasis in the prompt gives no guarantee."
+ },
+ {
+  "id": "e-012",
+  "task": "6.3",
+  "type": "single",
+  "stem": "A batch job asks for a JSON array of line items. For large invoices the JSON fails to parse because it ends partway through an object. What is the most likely cause?",
+  "options": [
+   "The model chose to stop early, so add an instruction telling it to finish the whole array.",
+   "The response hit `max_tokens`, so check `stop_reason` and raise the limit or split the work.",
+   "The batch endpoint truncates long results, so move large invoices to the streaming endpoint.",
+   "The schema is too strict for the model, so loosen it to accept partially completed objects."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Output that stops mid-object on the largest inputs is the signature of the output token limit, and `stop_reason` will say `max_tokens`. An instruction cannot override the cap, batches do not truncate results, and accepting partial objects would hide lost data."
+ },
+ {
+  "id": "e-013",
+  "task": "6.3",
+  "type": "single",
+  "stem": "Extracted bookings pass the JSON schema, but code validation sometimes finds an end date before the start date. The service resends the identical request and often gets the same mistake. What is the better retry strategy?",
+  "options": [
+   "Keep resending the identical request, but raise the retry limit from three to ten attempts.",
+   "Swap the two dates in code whenever they arrive in the wrong order and accept the booking.",
+   "Resend the identical request to a second model and accept whichever answer validates first.",
+   "Send a follow-up turn that contains the validation error and asks for a corrected object."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Feeding the specific validation error back gives the model the information it needs to correct the output. An identical request tends to repeat the same reading of the source, swapping dates guesses at the truth, and a second model adds cost without telling either model what was wrong."
+ },
+ {
+  "id": "e-014",
+  "task": "6.3",
+  "type": "single",
+  "stem": "A schema for supplier documents marks `tax_id` as a required string. For documents with no tax number, the output contains a plausible-looking invented one. What should you change?",
+  "options": [
+   "Allow `tax_id` to be null and instruct the model to use null when the value is absent.",
+   "Keep it required and add a pattern to the schema so that only well-formed numbers pass.",
+   "Keep it required and raise the effort level so the model searches the document harder.",
+   "Keep it required and say in capital letters that the model must never invent a value."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "A required non-null field forces the model to produce something even when the source has nothing, so the schema itself causes the fabrication. Allowing null gives it an honest way out. A pattern makes invented values look more valid, and neither effort nor emphasis removes the contradiction."
+ },
+ {
+  "id": "e-015",
+  "task": "6.3",
+  "type": "single",
+  "stem": "After a route moves to a current model, requests that end with an assistant message containing `{` to force JSON output now fail with a 400 error. What should you do?",
+  "options": [
+   "Keep the prefill but move the opening brace into a stop sequence for the same request.",
+   "Retry the request with backoff, since a 400 error on a new model is usually transient.",
+   "Drop the prefill and use structured outputs, or format instructions in the prompt.",
+   "Keep the prefill and add a trailing user message asking the model to continue the JSON."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Current models reject a prefilled final assistant turn, and the supported replacement is structured outputs or explicit format instructions. A 400 is a request error and will not succeed on retry. A stop sequence does not start the output, and adding a user turn after the prefill changes the conversation instead of constraining the format."
+ },
+ {
+  "id": "e-016",
+  "task": "6.3",
+  "type": "single",
+  "stem": "A routing step returns a JSON object with a free-text `category` string. Downstream code sees 'Billing', 'billing issue' and 'payments' for the same queue. What should you do?",
+  "options": [
+   "Lower-case and fuzzy-match the string in code against the list of known queue names.",
+   "Ask the model to add a confidence score so that uncertain categories can be discarded.",
+   "Use the most capable model for routing so that it names each category more consistently.",
+   "Define `category` as an enum in the schema, listing the exact queue names allowed."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "An enum restricts the field to the listed queue names, so free-text variants such as 'billing issue' or 'payments' can no longer appear. Capitalisation of enum values is not guaranteed, so compare them without regard to case. Fuzzy matching guesses after the fact, a confidence score does not normalise names, and a larger model still has no list of allowed values."
+ },
+ {
+  "id": "e-017",
+  "task": "6.3",
+  "type": "multi",
+  "stem": "A handler receives a response that should contain a JSON object and passes it to downstream billing code. Which two checks belong in the handler before the data is used? (Select TWO.)",
+  "options": [
+   "Compare the raw response text with the previous response to detect unexpected changes.",
+   "Check `stop_reason` first, since `max_tokens` or `refusal` means unusable output.",
+   "Confirm that `usage.output_tokens` is below a fixed threshold before parsing the output.",
+   "Validate the parsed object against the expected schema and business rules in your code.",
+   "Check that the first content block is a text block and discard any other block types."
+  ],
+  "answer": [
+   1,
+   3
+  ],
+  "explanation": "The stop reason tells you whether the response finished normally, and validation in code catches values that are well-formed but wrong. Comparing with a previous response and thresholding output tokens say nothing about correctness, and assuming the first block is text breaks when other block types come first."
+ },
+ {
+  "id": "e-018",
+  "task": "6.3",
+  "type": "single",
+  "stem": "A service inspects tool calls by matching an exact substring in the serialised tool `input`. After a model upgrade the check misses some calls because slashes and Unicode characters are escaped differently. What should you do?",
+  "options": [
+   "Extend the substring check with a pattern for each escaping variant seen so far.",
+   "Parse the input with a JSON parser and compare the decoded field values instead.",
+   "Ask the model in the system prompt to always escape strings in the previous style.",
+   "Pin the service to the older model permanently so that the escaping never changes."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Different escapings of the same JSON decode to the same value, so comparing parsed values is the only robust check. Collecting escape patterns is a losing race, the model's serialisation is not something a prompt reliably controls, and pinning for ever only delays the break."
+ },
+ {
+  "id": "e-019",
+  "task": "6.1",
+  "type": "single",
+  "stem": "A support chat resends the full history on every turn. Long conversations are becoming slow and costly, and some now approach the context limit. What should you do?",
+  "options": [
+   "Send only the latest user message, since the API remembers the conversation by itself.",
+   "Raise `max_tokens` on each request so that the growing history has more room to fit in.",
+   "Summarise older turns into a short recap and keep only the recent turns word for word.",
+   "Drop every assistant turn from the history and keep all of the user turns unchanged."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "A recap of older turns plus the recent turns verbatim keeps what matters while bounding input size. The Messages API is stateless, so sending only the last message loses the conversation. `max_tokens` limits output, not input, and removing assistant turns leaves a one-sided history that no longer makes sense."
+ },
+ {
+  "id": "e-020",
+  "task": "6.1",
+  "type": "single",
+  "stem": "An agent's traces show that after forty tool calls most of its context is old search results it no longer needs, and it starts to overlook parts of the task. What should you do?",
+  "options": [
+   "Tell the agent in the system prompt to ignore any tool result older than ten turns.",
+   "Clear or trim old tool results from the context while keeping the most recent ones.",
+   "Ask each tool to return its results twice, so that the important parts are reinforced.",
+   "Give the agent a larger `max_tokens` value so that it can reason over all the results."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Removing stale tool results frees the context for the task and the results that still matter. Telling the model to ignore content leaves that content in the window, duplicating results makes the problem worse, and `max_tokens` governs output length only."
+ },
+ {
+  "id": "e-021",
+  "task": "6.1",
+  "type": "single",
+  "stem": "In Claude Code, a developer wants a survey of how forty files use a deprecated API before a refactor. Reading them all in the main session leaves little context for the refactor itself. What should you do?",
+  "options": [
+   "Paste all forty files into CLAUDE.md so that they are loaded once at the session start.",
+   "Ask Claude to read the forty files faster by requesting them all in one parallel batch.",
+   "Run the survey in the main session and raise the effort level so it reads more closely.",
+   "Delegate the survey to a subagent, which works in its own context and reports back."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "A subagent does the reading in a separate context window and hands back only the conclusion, so the main session stays clear for the refactor. Putting the files in CLAUDE.md loads them into every session, and reading in parallel or at higher effort still fills the main context."
+ },
+ {
+  "id": "e-022",
+  "task": "6.1",
+  "type": "single",
+  "stem": "A chat backend enables server-side compaction but stores only the text of each reply in its history. Input tokens keep growing as if no compaction had happened. What is the most likely cause?",
+  "options": [
+   "The compaction block in the response content is discarded, so it is never sent back.",
+   "Compaction only applies to streaming requests, and this backend uses non-streaming calls.",
+   "The system prompt is too long, which prevents the server from compacting the history.",
+   "Compaction takes effect only after the conversation is resumed in a brand-new session."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "With server-side compaction the response carries a compaction block that must be appended to the history with the rest of the content, because the API uses it to stand in for the earlier turns. Keeping only the text silently drops it. Compaction does not depend on streaming, on system prompt length or on starting a new session."
+ },
+ {
+  "id": "e-023",
+  "task": "6.1",
+  "type": "single",
+  "stem": "An agent read a config file at the start of a long session. A teammate has since changed the file, and the agent is about to edit it based on the contents it read earlier. What should the agent do?",
+  "options": [
+   "Apply the edit as planned, because the contents in its context are the reference copy.",
+   "Summarise the whole session first, so that the old file contents take up less context.",
+   "Read the file again before editing, because the copy in its context may be stale.",
+   "Ask the teammate to revert the change, so that the file matches what the agent read."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "What sits in the context is a snapshot from when the file was read, and the file on disk is the truth. Re-reading before acting avoids overwriting the teammate's change. Summarising does not refresh the contents, and reverting someone else's work to suit a stale snapshot is the wrong way round."
+ },
+ {
+  "id": "e-024",
+  "task": "6.1",
+  "type": "single",
+  "stem": "To save tokens, a service drops the oldest messages from an agent's history. Requests now sometimes fail with a 400 error complaining about a `tool_result` block. What is the most likely cause?",
+  "options": [
+   "Trimming made the history too short, and the API requires a minimum number of turns.",
+   "Tool results expire on the server after a few minutes and can no longer be referenced.",
+   "The trimmed history exceeds the context window because tool results are counted twice.",
+   "Trimming removed a `tool_use` turn but kept its `tool_result`, breaking the pair."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Every `tool_result` must answer a `tool_use` in the preceding assistant message, so a window that cuts between the two produces an invalid request. Trim on boundaries that keep the pair together. There is no minimum turn count, tool results are not stored on the server, and they are not counted twice."
+ },
+ {
+  "id": "e-025",
+  "task": "6.1",
+  "type": "single",
+  "stem": "Early in a long Claude Code session a developer says 'use pnpm, not npm, in this repository'. After the conversation is compacted, Claude goes back to npm. What should the team do?",
+  "options": [
+   "Repeat the rule in every prompt for the rest of the session so that it stays recent.",
+   "Record the rule in CLAUDE.md, which is loaded as standing context and not summarised.",
+   "Disable compaction so the session keeps every message until the context window fills.",
+   "Resume the session from the start so that the original instruction is replayed again."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Instructions given in conversation can be lost when history is summarised, whereas CLAUDE.md is project memory that is loaded for every session. Repeating the rule by hand is fragile, running without compaction ends in a full context, and replaying the session reproduces the same loss later."
+ },
+ {
+  "id": "e-026",
+  "task": "6.1",
+  "type": "multi",
+  "stem": "A developer uses one Claude Code session all day for unrelated tasks, and later answers start to refer to the wrong files and to old decisions. Which two habits address this? (Select TWO.)",
+  "options": [
+   "Start a fresh session, or clear the context, when moving on to an unrelated task.",
+   "Switch to the most capable model so that it copes better with the accumulated history.",
+   "Restate the full list of the day's earlier tasks at the top of each new prompt.",
+   "Have Claude write progress notes to a file so that a new session can pick the work up.",
+   "Raise the effort level so that Claude re-reads the entire session before each answer."
+  ],
+  "answer": [
+   0,
+   3
+  ],
+  "explanation": "Unrelated history is noise that competes with the current task, so a clean context per task removes the cause, and notes on disk carry forward what a later session needs. A larger model or more effort still works over the same cluttered context, and restating old tasks adds to the clutter."
+ },
+ {
+  "id": "e-027",
+  "task": "8.1",
+  "type": "single",
+  "stem": "Claude has `search_orders` and `search_customers` tools, each described only as 'Searches records'. It often calls the wrong one for questions about deliveries. What should you fix first?",
+  "options": [
+   "Set tool_choice to `search_orders`, since delivery questions are the most common kind.",
+   "Add a routing model call before each request that picks which one tool to include.",
+   "Rewrite both descriptions to say what each tool returns and when it should be used.",
+   "List the two tools in the opposite order so the orders tool is seen first by the model."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Claude chooses between tools mainly from their descriptions, and identical descriptions give it nothing to choose on. Forcing one tool breaks customer questions, an extra routing call adds cost to work around a wording problem, and tool order is not a dependable signal."
+ },
+ {
+  "id": "e-028",
+  "task": "8.1",
+  "type": "single",
+  "stem": "A `book_meeting` tool has a `date` string parameter with no description. Claude sends values such as 'next Friday', which the backend cannot parse. What should you do?",
+  "options": [
+   "Describe the expected format in the parameter's schema, for example an ISO 8601 date.",
+   "Add a parsing library to the backend that guesses the meaning of relative phrases.",
+   "Tell users in the interface to type dates in the format the backend is able to parse.",
+   "Set tool_choice to `book_meeting` so that Claude concentrates on filling in the date."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "A parameter description that states the format tells Claude how to convert what the user said into what the backend needs. Guessing relative phrases in the backend is error-prone, pushing the format onto users defeats the point of the assistant, and forcing the tool does not say what a valid date looks like."
+ },
+ {
+  "id": "e-029",
+  "task": "8.1",
+  "type": "single",
+  "stem": "An MCP server exposes a `get_data` tool described as 'Gets data'. Users ask about inventory levels, which the tool can return, but Claude answers from general knowledge without calling it. What is the best fix?",
+  "options": [
+   "Force a call on every turn with tool_choice so that the tool can never be skipped.",
+   "Add a system prompt line saying 'always use tools', without changing the tool itself.",
+   "Return a larger payload from the tool so that Claude finds it more useful to call.",
+   "Expand the description to say what data it holds, when to call it and its output."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Claude cannot tell from 'Gets data' that the tool covers inventory, so the description is the fix. Forcing a call on every turn triggers it for unrelated messages, a blanket 'always use tools' line still does not say what this tool is for, and the payload size is irrelevant if the tool is never called."
+ },
+ {
+  "id": "e-030",
+  "task": "8.1",
+  "type": "single",
+  "stem": "A server exposes one `admin` tool with a free-text `action` string and an untyped `payload` object. Claude often sends unsupported actions or malformed payloads. What should you do?",
+  "options": [
+   "Keep the single tool and list every supported action in a long system prompt section.",
+   "Make `action` an enum and give the payload a typed schema with clear descriptions.",
+   "Keep the single tool and have the server guess the closest supported action by name.",
+   "Keep the single tool and retry each failed call up to five times with the same input."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "An enum of supported actions and a typed, described input schema tell the model exactly which operations exist and what each one needs, and one consolidated tool with an action parameter is the documented pattern for related operations. Documenting actions in the system prompt keeps the schema uninformative, guessing the nearest action is dangerous for administrative operations, and retrying the same input repeats the same failure."
+ },
+ {
+  "id": "e-031",
+  "task": "8.1",
+  "type": "single",
+  "stem": "A `list_tickets` tool returns every matching ticket in full, sometimes thousands of rows, and the agent's context fills after two calls. How should the tool be redesigned?",
+  "options": [
+   "Keep the output as it is, and raise `max_tokens` so that larger results can fit in.",
+   "Keep the output as it is, and tell the agent to call the tool only once per session.",
+   "Add filter and pagination parameters, and return only the fields the agent needs.",
+   "Return the rows as one compressed base64 string so that they take up fewer tokens."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Tools should return focused results, and parameters for filtering and paging let the agent ask for what it needs. `max_tokens` limits output, not what a tool result adds to the input. One call per session leaves the agent without data, and base64 text costs more tokens and cannot be read directly."
+ },
+ {
+  "id": "e-032",
+  "task": "8.1",
+  "type": "multi",
+  "stem": "An assistant is given sixty tools on every request, several of them near-duplicates. Tool definitions dominate the input tokens and Claude increasingly picks the wrong tool. Which two changes help most? (Select TWO.)",
+  "options": [
+   "Cut every description down to a few words so that the definitions use fewer tokens.",
+   "Use tool search with deferred loading, so rarely used tools load only when needed.",
+   "Force the most frequently used tool with tool_choice so that selection errors stop.",
+   "Raise `max_tokens` so that the model has more room to consider all sixty definitions.",
+   "Consolidate the near-duplicate tools and give each remaining tool a distinct purpose."
+  ],
+  "answer": [
+   1,
+   4
+  ],
+  "explanation": "Deferred loading keeps most definitions out of the context until they are relevant, and removing overlap takes away the ambiguity behind wrong picks. Terse descriptions make selection worse, forcing one tool breaks every other request, and `max_tokens` has no bearing on input size or tool selection."
+ },
+ {
+  "id": "e-033",
+  "task": "8.1",
+  "type": "single",
+  "stem": "Claude calls an inventory tool and the backend times out. The service sends back a `tool_result` with empty content, and Claude tells the user the item is out of stock. What should the service return?",
+  "options": [
+   "A `tool_result` containing a zero quantity, so that the reply is at least well-formed.",
+   "No `tool_result` at all, with a new user message asking Claude to try something else.",
+   "A `tool_result` with `is_error: true` and a message saying the lookup timed out.",
+   "A plain text user message that says 'error', sent in place of the `tool_result` block."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Marking the result as an error with a clear message lets Claude tell a failed lookup from an empty one and respond accordingly. A zero quantity states something false, and omitting the `tool_result` or replacing it with text makes the request invalid because the tool call is left unanswered."
+ },
+ {
+  "id": "e-034",
+  "task": "8.1",
+  "type": "multi",
+  "stem": "An assistant message contains three `tool_use` blocks. Which two things must the service do when it replies? (Select TWO.)",
+  "options": [
+   "Send each `tool_result` in its own user message, one at a time, in the original order.",
+   "Return all three `tool_result` blocks together in a single user message that follows.",
+   "Return only the results that succeeded and leave out the ones that raised an error.",
+   "Give every `tool_result` block the `tool_use_id` of the call that it is answering.",
+   "Put a text block that summarises the results ahead of the `tool_result` blocks."
+  ],
+  "answer": [
+   1,
+   3
+  ],
+  "explanation": "Every tool call in an assistant turn must be answered in the next user message, and each result is matched to its call by `tool_use_id`. Splitting results across messages or leaving one out breaks that pairing, a failed call should come back with `is_error`, and tool results must come before any text in that message."
+ },
+ {
+  "id": "e-035",
+  "task": "8.1",
+  "type": "single",
+  "stem": "A chat app defines several tools. For the final confirmation turn it wants a plain text reply and no tool call, without removing the tool definitions from the request. Which setting fits?",
+  "options": [
+   "tool_choice 'auto', with an instruction asking Claude not to call tools this turn.",
+   "tool_choice 'any', with an instruction asking Claude to answer in plain text only.",
+   "tool_choice naming one harmless tool, then discarding the call the service receives.",
+   "tool_choice 'none', so the tools stay defined but Claude cannot call them this turn."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "'none' prevents tool calls while leaving the definitions in place. 'auto' with an instruction is still only a request. 'any' and a named tool both demand a tool call, which contradicts the goal, and the newest models reject those two settings with a 400 error."
+ },
+ {
+  "id": "e-036",
+  "task": "8.1",
+  "type": "single",
+  "stem": "A customer chat assistant forces its `lookup_order` tool on every turn by naming it in tool_choice. After the route moves to one of the newest models, every request fails with a 400 error that mentions tool_choice. What should you do?",
+  "options": [
+   "Use tool_choice 'auto', set `strict: true` on the tool, and say in the prompt when to call it.",
+   "Change tool_choice to 'any', which the newest models still accept in place of a named tool.",
+   "Retry each failed request with backoff, because a 400 error on a new model is usually transient.",
+   "Keep the forced choice and add a prefilled assistant turn that already begins the tool call."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "The newest models reject a tool_choice of 'any' or a named tool with a 400 error and accept only 'auto' and 'none'. The documented replacement is 'auto' with strict tool use, so inputs still match the schema, plus prompt guidance on when to call the tool. A 400 is a request error that retrying will not fix, and the same models also reject a prefilled assistant turn."
+ },
+ {
+  "id": "e-037",
+  "task": "8.1",
+  "type": "single",
+  "stem": "An MCP tool rejects malformed order ids by returning only the text 'Error'. Traces show Claude retrying the same bad id several times before giving up. What should you change?",
+  "options": [
+   "Return an empty successful result so that Claude stops retrying and moves on.",
+   "Raise the agent's turn limit so that it has more attempts to find a valid id.",
+   "Return an error that states the fault and what a valid order id looks like.",
+   "Tell Claude in the system prompt that it must never retry a failed tool call."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "An error that names the problem and the expected format gives Claude what it needs to correct the call or ask the user. A fake success hides the failure, more turns means more identical retries, and a ban on retries also blocks the cases where a corrected retry would work."
+ },
+ {
+  "id": "e-038",
+  "task": "8.1",
+  "type": "single",
+  "stem": "A service lets Claude call `reserve_stock` and `charge_card`. Claude sometimes requests both in one response, but the service must see the reservation result before any charge is attempted. What should you do?",
+  "options": [
+   "Set tool_choice to 'none' so that Claude describes both steps in text for the service.",
+   "Set `disable_parallel_tool_use` so that Claude makes at most one tool call per response.",
+   "Run both calls anyway, and refund the card if the stock reservation turns out to fail.",
+   "Combine the two tool descriptions into one paragraph so that Claude reads them in order."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Disabling parallel tool use limits each response to a single call, so Claude sees the reservation result before deciding to charge. 'none' removes tool use altogether, charging and refunding creates the problem the ordering was meant to prevent, and merged descriptions do not control how many calls are made."
+ },
+ {
+  "id": "e-039",
+  "task": "8.2",
+  "type": "single",
+  "stem": "A team's MCP server runs as a local subprocess on each developer's laptop. They now want one central deployment that many remote clients can connect to. Which transport should the server use?",
+  "options": [
+   "stdio, since each remote client can launch the central server as its own subprocess.",
+   "stdio over a shared network drive, so that all clients read the same server process.",
+   "Streamable HTTP, since remote clients connect to a hosted server over the network.",
+   "Whichever transport it has now, since transports do not affect how clients connect."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "stdio means the client starts the server as a local child process and talks over its standard streams, which suits a single machine. A shared, remotely hosted server needs the HTTP transport. A client cannot spawn a remote server as its subprocess, and the transport is exactly what determines how clients connect."
+ },
+ {
+  "id": "e-040",
+  "task": "8.2",
+  "type": "single",
+  "stem": "A team wants to ship reusable, parameterised templates such as 'summarise incident X' that a user picks explicitly from the client's menu. Which MCP primitive fits?",
+  "options": [
+   "Tools, which are functions that the model decides to call during a conversation.",
+   "Resources, which are pieces of data that the client can read and attach as context.",
+   "Sampling, which lets the server ask the client's model to generate a completion.",
+   "Prompts, which are templates the user chooses and the client fills with arguments."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "MCP prompts are user-controlled templates with arguments, which is what a menu of canned requests needs. Tools are invoked by the model, resources supply data and not instructions, and sampling runs in the other direction, from server to client."
+ },
+ {
+  "id": "e-041",
+  "task": "8.2",
+  "type": "single",
+  "stem": "A stdio MCP server passes its unit tests, but when a client launches it the connection fails with JSON parse errors. The server writes debug lines with `print()`. What is the most likely cause?",
+  "options": [
+   "The client is sending requests too fast, so add a delay before each server response.",
+   "Debug output on stdout is corrupting the protocol stream, so log to stderr instead.",
+   "stdio servers cannot emit JSON, so the server should move to the HTTP transport.",
+   "The debug lines exceed a message size limit, so shorten each line that is printed."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "On the stdio transport, stdout carries the protocol messages, so anything else written there is read by the client as a malformed message. Logs belong on stderr. Request rate and line length are not the issue, and stdio servers exchange JSON messages as a matter of course."
+ },
+ {
+  "id": "e-042",
+  "task": "8.2",
+  "type": "single",
+  "stem": "An MCP tool that queries a database raises an exception on bad SQL, which the server turns into a protocol-level error. The model never sees what went wrong and cannot correct its query. What should the server do?",
+  "options": [
+   "Return a normal tool result with `isError` set to true and the database message.",
+   "Return a successful result with empty content so that the model tries another query.",
+   "Close the connection on each failure so that the client restarts with a clean session.",
+   "Log the exception on the server only, and return the protocol error with a new code."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "Failures in a tool's own execution should be reported inside the tool result with `isError`, so the model can read the message and adjust. Protocol errors are for problems such as an unknown tool. An empty success hides the failure, and dropping the connection or logging only on the server still leaves the model blind."
+ },
+ {
+  "id": "e-043",
+  "task": "8.2",
+  "type": "single",
+  "stem": "A team wants every developer who clones the repository to get the same MCP server in Claude Code, without anyone committing a personal API token. What should they do?",
+  "options": [
+   "Have each developer add the server at user scope with the token typed in the command.",
+   "Commit a `.mcp.json` containing one shared token so that setup needs no further steps.",
+   "Describe the server in CLAUDE.md and let Claude configure it at the start of sessions.",
+   "Commit a project-scoped `.mcp.json` that reads the token from an environment variable."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Project scope stores the server definition in a `.mcp.json` file that is checked in, and environment variable expansion keeps each person's secret out of the repository. User-scope setup by hand drifts between developers, a committed shared token is a leaked secret, and CLAUDE.md is guidance for Claude, not server configuration."
+ },
+ {
+  "id": "e-044",
+  "task": "8.2",
+  "type": "multi",
+  "stem": "A remote MCP server exposing customer records is going to production for several hundred staff. Which two measures belong in its design? (Select TWO.)",
+  "options": [
+   "Rely on tool descriptions that tell the model not to fetch other people's records.",
+   "Require each user to authorise through OAuth, so that calls carry that user's identity.",
+   "Embed one shared administrator key in the server and give the URL to all the staff.",
+   "Ask clients to send the user's name as a tool argument and filter the records by it.",
+   "Enforce on the server that each token reaches only the data and tools its scopes allow."
+  ],
+  "answer": [
+   1,
+   4
+  ],
+  "explanation": "Per-user authorisation establishes who is calling, and server-side enforcement of scopes limits what that caller can reach. Tool descriptions are advice to the model, not access control. A shared administrator key gives everyone everything, and a name passed as an argument can be set to anything by the model or by injected text."
+ },
+ {
+  "id": "e-045",
+  "task": "8.3",
+  "type": "single",
+  "stem": "An assistant must answer questions about events from the past week. The team is deciding how to give Claude access to current public web information. What is the simplest suitable mechanism?",
+  "options": [
+   "Build a custom scraping tool with its own crawler, parser and result ranking logic.",
+   "Write a Skill that contains a dated summary of recent news and refresh it by hand.",
+   "Enable the server-side web search tool, which runs on the provider's infrastructure.",
+   "Stand up an MCP server that wraps a search engine and host it for this one assistant."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "The built-in web search tool is declared in the request and executed on the provider's side, so there is nothing to build or host. A custom scraper or a dedicated MCP server recreates that at much greater effort, and a hand-maintained Skill is stale as soon as it is written."
+ },
+ {
+  "id": "e-046",
+  "task": "8.3",
+  "type": "single",
+  "stem": "A company's ticketing integration is needed in Claude Code, in a desktop chat client and in an in-house agent. Today it is reimplemented as custom tools in each. What should the team build?",
+  "options": [
+   "One Skill describing the ticketing API, copied into each of the three applications.",
+   "One MCP server for the ticketing system, which each MCP-capable client connects to.",
+   "One long system prompt section with the ticketing API's endpoints and example calls.",
+   "One custom tool definition file that each application imports and runs its own way."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "MCP exists so that an integration is written once and reused by any compatible client. A Skill or a prompt section describes the API but does not provide the authenticated connection, and a shared definition file still leaves each application to implement and maintain the execution."
+ },
+ {
+  "id": "e-047",
+  "task": "8.3",
+  "type": "single",
+  "stem": "A team has a multi-step procedure for preparing release notes, with a template and a helper script. It is needed only occasionally, and they do not want it in context for every session. What fits best?",
+  "options": [
+   "A section in CLAUDE.md, which places the whole procedure in context for every session.",
+   "An MCP server, which exposes the template as a resource and the script as a tool.",
+   "A custom tool in the API request, with the procedure written into its description.",
+   "A Skill, whose instructions and files are loaded only when the task calls for them."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "A Skill packages instructions, templates and scripts, and only its short description sits in context until it is needed. CLAUDE.md is always loaded, which is what the team wants to avoid. An MCP server is for connecting to external systems, and a tool description is the wrong place for a procedure."
+ },
+ {
+  "id": "e-048",
+  "task": "8.3",
+  "type": "single",
+  "stem": "A single backend service wants Claude to call one function that reads in-process pricing state. No other application will ever use it. Which mechanism is the right size?",
+  "options": [
+   "A custom tool defined in the request and executed by the service's own code.",
+   "A separate MCP server deployed over HTTP that the same service then connects to.",
+   "A Skill containing the pricing function's source code for Claude to read and run.",
+   "The server-side code execution tool, with the pricing state uploaded on each call."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "A custom tool runs in the service's own process, so it can read the in-memory state directly with no extra deployment. An MCP server earns its keep when several clients share an integration. A Skill or the code execution sandbox would run away from the live state the function depends on."
+ },
+ {
+  "id": "f-014",
+  "task": "6.1",
+  "type": "single",
+  "stem": "A long-running research agent has old tool results cleared automatically once its context grows large. Traces show that afterwards it repeats searches it has already run, because the findings went with the cleared results. What should you change?",
+  "options": [
+   "Stop clearing results and let the whole history build up until the window is full.",
+   "Clear the most recent tool results instead, and keep the oldest ones in the context.",
+   "Have the agent write its key findings to a notes file before old results are cleared.",
+   "Raise the output token limit so that the agent can restate its findings in every reply."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Pruning old tool outputs is sound, but what was learned from them has to be kept somewhere that survives the pruning, such as a notes or memory file. Keeping everything brings back the context pressure that clearing was meant to relieve. Clearing recent results removes what the agent is working on now, and restating findings in every reply spends tokens without making them durable."
+ },
+ {
+  "id": "f-015",
+  "task": "6.1",
+  "type": "single",
+  "stem": "A Claude Code session on a large migration has been compacted three times. Claude now misremembers earlier decisions and has gone back to an approach that was abandoned. Progress is recorded in a checklist file and in git commits. What should the developer do?",
+  "options": [
+   "Compact the session a fourth time, with instructions to keep more detail about decisions.",
+   "Continue in the same session and paste the abandoned approach back in as a warning.",
+   "Switch the session to the most capable model so that it copes better with the summary.",
+   "Start a fresh session and have it read the checklist and recent commits to carry on."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Each compaction summarises a summary, and once the result is misleading the session is working from bad context. Because the real state lives in the checklist and in git, a fresh session can rebuild an accurate picture from those. Another compaction or more pasted text builds on the degraded summary, and a stronger model is still reading the same distorted history."
+ },
+ {
+  "id": "f-016",
+  "task": "6.2",
+  "type": "single",
+  "stem": "A regression eval shows a support bot breaking its 'never discuss competitor pricing' rule in 15% of cases. The application prepends that rule and the persona to every user message, mixed in with the customer's own text. What should the team do?",
+  "options": [
+   "Repeat the rule three times in capitals in each user message, then ship the change at once.",
+   "Move the standing rules into the system prompt, then re-run the whole regression eval.",
+   "Move the rule to the end of each user message, then re-test only the failing cases.",
+   "Keep the placement and move to a larger model, then re-run the full regression eval."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Standing rules and persona belong in the system prompt, separate from the per-turn customer text, and the whole eval must be re-run because a prompt change can fix one case and break another. Shouting the rule tends to cause over-application and shipping without a re-run proves nothing. Re-testing only the failures misses new regressions, and a larger model does not change where the rule sits."
+ },
+ {
+  "id": "f-017",
+  "task": "6.2",
+  "type": "single",
+  "stem": "A regression eval for a ticket summariser fails on one slice: tickets that raise two issues get a summary of only the first. The prompt says 'summarise the ticket' and has no examples. What revision should the team try first?",
+  "options": [
+   "Require one line per issue, add varied multi-issue examples, then re-run the whole eval.",
+   "Raise `max_tokens` so that summaries have room for a second issue, then re-run the eval.",
+   "Move every ticket to the most capable model, then re-run the slice that was failing.",
+   "Add 'be thorough and do not miss anything' to the prompt, then re-run the failing slice."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "The eval exposed a gap in the instructions: nothing says a ticket can hold several issues or what the output should look like when it does. An explicit output constraint with a few varied examples closes that gap, and the full eval confirms nothing else regressed. The summaries are not being cut off, a model change is a costly first move, and a vague exhortation gives the model nothing concrete to follow."
+ },
+ {
+  "id": "f-018",
+  "task": "6.4",
+  "type": "single",
+  "stem": "A tool writes research briefs from ten supplied source documents. Reviewers find sentences that sound right but are supported by none of the sources. Which added step most directly addresses this?",
+  "options": [
+   "Have Claude rate its confidence in each claim and remove those rated below a threshold.",
+   "Tell Claude in capitals to be accurate and to keep close to the wording of the sources.",
+   "Ask Claude to write a longer brief so that each claim is explained in greater detail.",
+   "Have Claude find a supporting quote for each claim and remove any claim that has none."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Requiring a supporting quote for every claim, and retracting claims without one, ties each sentence to the supplied sources and removes the ones that are not grounded. Self-rated confidence is not evidence of support. A forceful instruction to be accurate gives Claude no way of checking support, and a longer brief gives more room for them."
+ },
+ {
+  "id": "f-019",
+  "task": "6.4",
+  "type": "multi",
+  "stem": "A policy assistant answers from supplied documents. When a question is not covered it produces a plausible answer anyway, and the eval set contains only answerable questions. Which two changes should the team make? (Select TWO.)",
+  "options": [
+   "Add more answerable questions to the eval set so that the average score is more stable.",
+   "Tell Claude to say that the documents do not contain the answer when that is the case.",
+   "Tell Claude to answer every question in full so that users are never left without help.",
+   "Add unanswerable questions to the eval set, with 'not found' as the expected result.",
+   "Supply the documents twice so that Claude attends more closely to what they contain."
+  ],
+  "answer": [
+   1,
+   3
+  ],
+  "explanation": "Claude needs explicit permission, and a defined way, to say the documents do not hold the answer, and the eval must include unanswerable questions or the behaviour is never measured. More answerable questions leave the blind spot in place. Insisting on a full answer every time pushes towards invention, and duplicating the documents adds cost rather than grounding."
+ },
+ {
+  "id": "f-020",
+  "task": "6.4",
+  "type": "single",
+  "stem": "An assistant answers tenants' questions about a long lease. Its answers often merge details from two similar clauses into one incorrect statement. Which prompting change fits best?",
+  "options": [
+   "Ask it to answer first, then list the clauses it believes the answer was drawn from.",
+   "Ask it to extract the relevant quotes first, then answer using only those quotes.",
+   "Ask it to summarise the whole lease first, then answer from that summary alone.",
+   "Ask it to answer in a single sentence so that there is less room for merging."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Quote-first grounding makes Claude pull the exact wording out of the long document before reasoning, so the answer rests on the actual clauses and not on a blurred recollection of them. Listing clauses after answering only justifies an answer already formed. A summary loses the detail that separates the two clauses, and a shorter answer can be just as wrong."
+ },
+ {
+  "id": "f-021",
+  "task": "6.4",
+  "type": "single",
+  "stem": "A help centre has forty short articles that together fit comfortably in the context window and change monthly. A retrieval pipeline over them sometimes fails to fetch the article that holds the answer. What should the team consider first?",
+  "options": [
+   "Keep retrieval and split the articles into much smaller chunks with a larger overlap.",
+   "Keep retrieval and fine-tune a custom embedding model on the forty help articles.",
+   "Put all forty articles in the prompt and cache that prefix, dropping retrieval.",
+   "Keep retrieval and let Claude answer from general knowledge when nothing is fetched."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "When the whole knowledge base fits in context, including it removes retrieval misses altogether, and prompt caching keeps the repeated prefix affordable since it changes only monthly. Re-chunking and a custom embedding model add effort to a step that is not needed at this size. Falling back to general knowledge gives up grounding exactly when it matters."
+ },
+ {
+  "id": "f-022",
+  "task": "6.4",
+  "type": "single",
+  "stem": "A legal research product must answer from 300,000 case documents, with more added every day. A prototype that loads documents into the prompt can hold only a tiny fraction of them and is very costly per request. What design fits?",
+  "options": [
+   "Retrieve the most relevant passages for each question and pass them in with source ids.",
+   "Summarise every document to one line and place all of those summaries in the prompt.",
+   "Load a different random subset of documents on each request and cache that prefix.",
+   "Rely on the model's training knowledge of case law and leave the documents out entirely."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "A corpus far larger than the context window, and growing daily, calls for retrieval: fetch the relevant passages per question and keep their source ids so answers can be cited. One-line summaries lose the detail legal answers depend on. A random subset will usually miss the relevant case, and answering from training knowledge abandons grounding in the firm's own documents."
+ },
+ {
+  "id": "f-023",
+  "task": "6.4",
+  "type": "single",
+  "stem": "A compliance tool asks Claude, in the prompt, to quote the passage that supports each statement. Reviewers find a few quotes that do not appear anywhere in the supplied PDF. What is the most reliable fix on the Claude API?",
+  "options": [
+   "Add an instruction in capitals that every quotation must be copied exactly from the PDF.",
+   "Ask Claude to add a page number to each quote so that reviewers can find it more quickly.",
+   "Send the PDF twice in the request so that the model attends more closely to its wording.",
+   "Enable citations on the document block, so cited text is extracted from the source."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "With the citations feature enabled on a document, the cited text and its location are taken from the supplied source, not written out by the model, so a citation cannot contain wording that is not in the document. A stronger instruction still leaves the model generating the quote. A page number can be invented along with the quote, and duplicating the document only adds cost."
+ },
+ {
+  "id": "f-024",
+  "task": "6.4",
+  "type": "single",
+  "stem": "A retailer's supplied policy says returns are accepted for 14 days. The assistant sometimes tells customers 30 days, a figure common elsewhere that appears nowhere in the documents. What should the system prompt say?",
+  "options": [
+   "Answer from general knowledge first, and use the documents to add any further detail.",
+   "Answer only from the supplied documents, and do not add facts from general knowledge.",
+   "Answer with whichever figure is more generous when two sources appear to disagree.",
+   "Answer briefly, and suggest that the customer telephones the shop to confirm details."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "The model is filling in from what is typical elsewhere, so it must be told that the supplied documents are the only source of facts for its answers. Putting general knowledge first makes the problem worse. Preferring the generous figure institutionalises the error, and sending customers to the telephone avoids the question the documents already answer."
+ },
+ {
+  "id": "f-025",
+  "task": "6.4",
+  "type": "single",
+  "stem": "Twelve supplier contracts are concatenated into one block of text in the prompt. Answers are accurate in substance but often attribute a clause to the wrong supplier's contract. What should you change?",
+  "options": [
+   "Shuffle the order of the contracts on each request so that no one supplier is favoured.",
+   "Place the question before the contracts so that Claude reads them with it in mind.",
+   "Wrap each contract in its own tagged document with its source name, and cite by name.",
+   "Ask Claude to answer without naming any supplier, so that no attribution can be wrong."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Without boundaries or source labels Claude cannot reliably tell where one contract ends and the next begins, so its citations have nothing firm to point at. Separate tagged documents with source metadata give each passage an identity to cite. Shuffling and moving the question do not add boundaries, and removing attribution hides the problem from users who need to know which contract applies."
+ },
+ {
+  "id": "f-026",
+  "task": "8.1",
+  "type": "single",
+  "stem": "An MCP `get_order` tool returns the order service's raw 6 KB JSON response, including internal flags, audit fields and nested warehouse data. The agent only ever needs status, items and delivery date, and long sessions run short of context. What should the tool return?",
+  "options": [
+   "Only the fields the agent acts on, clearly named, with more detail available on request.",
+   "The same raw payload, compressed and base64-encoded so that it takes up fewer characters.",
+   "The same raw payload, with a description telling Claude which of the fields to ignore.",
+   "Only a success flag, leaving Claude to ask the customer for the details of their order."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "A tool result should carry what the agent needs for its next step and little else, since every extra field costs context on every call and can distract the model. An optional parameter can expose more detail for the rare case that needs it. Encoding the payload makes it unreadable to the model, telling Claude to ignore fields still spends the tokens, and a bare success flag gives it nothing to act on."
+ },
+ {
+  "id": "f-027",
+  "task": "8.1",
+  "type": "single",
+  "stem": "A `search_customers` tool returns a list of bare internal record ids. Traces show the agent calling `get_customer` for every id just to work out which match is the person the user meant. How should the result be reshaped?",
+  "options": [
+   "Return the full customer record for every match so that no follow-up call is ever needed.",
+   "Return only the first matching id so that the agent has no choice left to make at all.",
+   "Return the ids in sorted order and explain the id format in the tool's description.",
+   "Return each match's name and a few identifying fields alongside its id for later calls."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "A result is actionable when it lets the agent take the next decision directly: a name and a few distinguishing fields to choose the right match, plus the id to use in the follow-up call. Full records for every match swing to the opposite problem and flood the context. Returning one arbitrary match risks acting on the wrong customer, and sorted opaque ids are no easier to choose between."
+ },
+ {
+  "id": "f-028",
+  "task": "8.1",
+  "type": "multi",
+  "stem": "An operations agent has read-only tools and tools that pay suppliers. Staff must approve every tool call, and traces show them clicking 'approve' without reading. Which two changes make the approval step meaningful? (Select TWO.)",
+  "options": [
+   "Ask the model to confirm in its own reply that it has checked that each payment is correct.",
+   "Require approval only for consequential calls such as payments, and let reads run freely.",
+   "Require two approvals for every call, reads included, so that mistakes are caught twice.",
+   "Show the approver the exact payee and amount from the proposed call before it executes.",
+   "Move the approval rule into the system prompt and remove the confirmation screen for staff."
+  ],
+  "answer": [
+   1,
+   3
+  ],
+  "explanation": "Approval works when it is reserved for actions with real consequences and when the person sees exactly what will happen, here the payee and amount in the proposed tool input. Prompting for every read trains people to approve without looking, and doubling the prompts deepens that fatigue. A model confirming its own work, or a rule that lives only in the prompt, is not a human control."
+ },
+ {
+  "id": "h-007",
+  "task": "6.1",
+  "type": "single",
+  "stem": "An agent uses tool result clearing together with prompt caching. Once the context passes the trigger, clearing removes only a small amount on many turns, and each time the cached prefix has to be rewritten at cache-write prices. What should you configure?",
+  "options": [
+   "Set `keep` to zero so that every earlier tool result is removed on each activation.",
+   "Lower the `trigger` threshold so that clearing begins much earlier in the task.",
+   "Turn on `clear_tool_inputs` so the tool calls are cleared along with their results.",
+   "Set `clear_at_least` so clearing only runs when it frees a worthwhile amount."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Clearing tool results invalidates the cached prefix, so the docs recommend `clear_at_least` to make sure each activation clears enough tokens to justify the new cache write; if that minimum cannot be met, the strategy is not applied. Keeping nothing removes results the agent is still working from. An earlier trigger or clearing tool inputs as well changes how much is cleared, not how often the cache is broken for little gain."
+ },
+ {
+  "id": "h-008",
+  "task": "6.1",
+  "type": "single",
+  "stem": "A support chat uses server-side compaction. After a compaction the assistant no longer knows the customer's order number and contract tier, which were given early in the conversation and are needed in later turns. What should you change?",
+  "options": [
+   "Supply your own summarisation prompt that states which details must be kept.",
+   "Disable compaction and resend the full history until the context limit is hit.",
+   "Raise the effort level so the model infers the lost details from later turns.",
+   "Ask customers to restate their details whenever a conversation grows long."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "The compaction docs point to writing your own summarisation prompt for exactly this case, where the default summary drops something a later turn needs; your prompt replaces the default one. Turning compaction off brings back the cost and context-limit problems it was added to solve. More effort cannot recover facts that are no longer in context, and making customers repeat themselves pushes the defect onto them."
+ },
+ {
+  "id": "h-009",
+  "task": "6.2",
+  "type": "single",
+  "stem": "A regression eval for an identity-check assistant shows it skipping one of five verification steps in about a tenth of cases and sometimes doing them out of order. The steps are described in one dense paragraph of the system prompt. What revision should the team try first?",
+  "options": [
+   "Move the paragraph into the first user message so that it sits nearer to the input.",
+   "Add capital letters and 'MUST' to the paragraph to stress that no step is optional.",
+   "Rewrite the steps as a numbered list, one step per item, in the required order.",
+   "Raise `max_tokens` so the assistant has enough room to complete all five steps."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "The prompting guidance says to give instructions as sequential steps in a numbered list when the order or completeness of steps matters, which is the gap the eval exposed. Moving standing instructions out of the system prompt does not make the sequence any clearer. Emphatic wording adds stress without making the sequence any easier to follow, and nothing suggests the replies are being truncated."
+ },
+ {
+  "id": "h-010",
+  "task": "6.3",
+  "type": "single",
+  "stem": "A service sends a raw JSON schema for structured outputs that sets `minimum` and `maximum` on a `quantity` field. The API rejects the request with a 400 error that names an unsupported schema feature. What should you do?",
+  "options": [
+   "Keep the schema and move to strict tool use, which accepts numeric constraints.",
+   "Replace the range with a `oneOf` that lists every allowed quantity as an option.",
+   "Keep the schema and retry the request, as grammar compilation can fail at first.",
+   "Drop those keywords from the sent schema and check the range in your own code."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Structured outputs support a subset of JSON Schema, and numerical constraints such as `minimum` and `maximum` are not in it, so the range has to be enforced by validation in your code (the SDK helpers do this transformation for you). Strict tool use shares the same schema limitations, and `oneOf` is itself unsupported. The 400 is a validation error, so retrying the same request will fail again."
+ },
+ {
+  "id": "h-011",
+  "task": "6.3",
+  "type": "single",
+  "stem": "A router uses structured outputs with an `enum` of queue names such as 'Billing queue'. Downstream code matches the value exactly and occasionally fails on 'Billing Queue', although the response ended normally. What should you do?",
+  "options": [
+   "Retry the request, since the schema guarantee means this was a transient fault.",
+   "Compare the enum values case-insensitively, as casing is not guaranteed.",
+   "Mark the routing tool `strict: true`, which enforces exact enum capitalisation.",
+   "Raise `max_tokens`, since the value was cut short and then repaired by the API."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "The docs state that structured outputs do not guarantee the capitalisation of string `enum` and `const` values, that this happens with no error and no special stop reason, and that you should compare values case-insensitively and avoid values that differ only in case. The caveat applies to strict tool use as well, so switching mechanism does not remove it. Nothing was truncated, and a retry may simply repeat the variation."
+ },
+ {
+  "id": "h-012",
+  "task": "6.3",
+  "type": "single",
+  "stem": "An extraction service generates a structurally different JSON schema for almost every request, adding and removing fields as it goes. Its structured-output requests are consistently much slower than in testing, where one fixed schema was used. What is the most likely cause?",
+  "options": [
+   "Structured outputs turn streaming off, so each whole reply is buffered before sending.",
+   "Each response is validated after generation and regenerated until it conforms.",
+   "Each new schema structure has to be compiled into a grammar before it can be used.",
+   "The schema is billed and produced as output tokens, so larger schemas take longer."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "The first request with a given schema pays extra latency while its grammar compiles; the compiled grammar is then cached, but a change to the schema structure invalidates that cache, so a service that keeps changing structure compiles on nearly every request. Structured outputs work with streaming. Conformance comes from constrained decoding during generation, not from regenerating, and the schema is input, not output."
+ },
+ {
+  "id": "h-013",
+  "task": "6.4",
+  "type": "single",
+  "stem": "A support assistant answers from a knowledge base through the team's own retrieval tool, which returns matching passages as plain text. Product wants every answer to carry citations that show the article title and source link. What should the tool return?",
+  "options": [
+   "The same plain text, with a prompt instruction telling Claude to append the links.",
+   "A JSON string of passages and links, with structured outputs set for the reply.",
+   "The passages joined into the system prompt under one heading for each article.",
+   "`search_result` blocks with source, title and content, with citations enabled."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Search result content blocks exist for retrieval applications: each block carries a source and a title, and with citations enabled Claude attaches citations naming them to the text that draws on the content. Asking for links in the prompt leaves attribution to the model's own wording, with no guarantee the link belongs to the passage used. Citations cannot be combined with structured outputs, and passages pasted into the system prompt carry no source or title for a citation to name."
+ },
+ {
+  "id": "h-018",
+  "task": "8.2",
+  "type": "multi",
+  "stem": "A team's MCP server runs on each developer's machine over Streamable HTTP and listens on all network interfaces. A security review warns that a malicious website could reach it through DNS rebinding. Which two changes does the specification call for? (Select TWO.)",
+  "options": [
+   "Return every response as an SSE stream so that browsers cannot read the body.",
+   "Validate the `Origin` header and answer an invalid origin with HTTP 403.",
+   "Add a note to each tool description telling the model to distrust websites.",
+   "Bind the server to localhost only, instead of to every network interface.",
+   "Move the endpoint to a long random URL path that websites cannot guess."
+  ],
+  "answer": [
+   1,
+   3
+  ],
+  "explanation": "For Streamable HTTP the specification requires servers to validate the `Origin` header on incoming connections, responding 403 when it is invalid, and says a locally run server should bind only to localhost; both exist to prevent DNS rebinding. The response format has no bearing on who may connect. Tool descriptions guide the model and do not control network access, and an obscure path is not an access control."
+ },
+ {
+  "id": "h-019",
+  "task": "8.2",
+  "type": "single",
+  "stem": "A stdio MCP server, launched locally by each developer's client, must call the company's ticketing API with that developer's token. An engineer proposes implementing the MCP OAuth authorisation flow inside the server. What does the specification recommend?",
+  "options": [
+   "Implement the full OAuth flow, since every MCP transport has to support it equally.",
+   "Take the token as an argument on each tool call, so that the model supplies it.",
+   "Read the credential from the environment; the OAuth flow is for HTTP transports.",
+   "Embed one shared service token in the server build so that no setup is needed."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "The authorisation specification defines its flow for HTTP-based transports and says stdio implementations should not follow it and should retrieve credentials from the environment instead. Authorisation is optional in MCP, not mandatory on every transport. Passing the token through tool arguments puts a secret into the model's context, and a shared embedded token removes per-developer identity and leaks with the build."
+ },
+ {
+  "id": "h-020",
+  "task": "8.2",
+  "type": "single",
+  "stem": "An MCP server exposes the warehouse's table schemas through a `get_schema` tool. The host application wants to fetch this read-only reference material itself and decide what goes into context, without depending on the model to call anything. Which primitive fits?",
+  "options": [
+   "Tools: the model decides when to call them, so it should fetch the schemas itself.",
+   "Prompts: templates that the user selects, with the schemas pasted into the wording.",
+   "Sampling: the server asks the client's model to describe the schemas on request.",
+   "Resources: read-only data, identified by URI, that the application retrieves."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "MCP resources are passive, read-only data sources that the application reads and decides how to use, which is exactly the control the host wants. Tools are model-controlled, so the model, not the application, would decide whether the schemas are ever fetched. Prompts are user-selected instruction templates, and sampling is a request for a model completion, not a way to publish reference data."
+ },
+ {
+  "id": "h-021",
+  "task": "8.3",
+  "type": "multi",
+  "stem": "A backend calls the Messages API directly and wants Claude to use a vendor's MCP server through the MCP connector, without building an MCP client. Which two constraints should the team check first? (Select TWO.)",
+  "options": [
+   "The server must be reachable over HTTP; a local stdio server cannot be attached.",
+   "Each server tool must also be redefined as a custom tool in the `tools` array.",
+   "Only the server's tools are available; its resources and prompts are not exposed.",
+   "The connector works only inside Claude Code, so the backend must shell out to it.",
+   "The backend must run each server tool and relay the output in `tool_result` blocks."
+  ],
+  "answer": [
+   0,
+   2
+  ],
+  "explanation": "The MCP connector lets the Messages API connect to remote MCP servers without a client, but it supports only tool calls from the MCP feature set and needs a server exposed over HTTP, so local stdio servers cannot be connected directly. Tools are enabled through an MCP toolset entry that refers to the server, not redefined one by one. The connector is an API feature, and the calls and results come back in the response without the backend executing anything."
+ },
+ {
+  "id": "h-022",
+  "task": "8.3",
+  "type": "single",
+  "stem": "A team wrote a Claude Code Skill describing their analytics database: schema notes, naming rules and query patterns. Claude now writes good SQL but cannot run it, and developers paste query results in by hand. What should the team add?",
+  "options": [
+   "A longer Skill that also includes the connection string and login credentials.",
+   "An MCP server for the database, keeping the Skill as guidance on how to use it.",
+   "A subagent dedicated to SQL, so that the queries run in an isolated context window.",
+   "A `CLAUDE.md` section repeating the schema so that it is loaded in every session."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "MCP connects Claude to external services and gives it tools and data access, while a Skill supplies knowledge about how to use them, so the two work together: the missing piece here is the connection. A longer Skill is still only text, and it would put credentials into context. A subagent isolates context but has no more access than the main session, and repeating the schema in `CLAUDE.md` adds always-on context without adding any ability to query."
+ }
+]

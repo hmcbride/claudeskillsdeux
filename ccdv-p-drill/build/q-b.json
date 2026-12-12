@@ -1,0 +1,1095 @@
+[
+ {
+  "id": "b-001",
+  "scenario": 5,
+  "domain": 2,
+  "task": "2.1",
+  "type": "single",
+  "stem": "A shared gateway retries every HTTP 429 from the Messages API with exponential backoff, up to eight attempts. On the 27th of the month every application behind it starts failing, and gateway metrics show outbound request volume up sixfold. The failing responses are 429 `rate_limit_error` with no `retry-after` header, and `error.details.error_code` is `enforced_spend_limit_reached`. Which change best improves reliability?",
+  "options": [
+   "Raise the retry count and lengthen the backoff ceiling so that requests can outlast a longer period of throttling by the API.",
+   "Branch on the error code: stop retrying spend-cap responses, open the circuit to a degraded mode and alert the account owner.",
+   "Fail over to a second model in the same organisation, because each model's rate limit is counted separately from the primary's.",
+   "Add random jitter to the backoff so that retries from the different applications stop arriving in synchronised waves."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "A spend-cap 429 shares the `rate_limit_error` type with a rate limit but carries no `retry-after` header and keeps failing until access resumes, so retrying only multiplies traffic. The error code is the documented way to tell the two apart and to stop retrying. More retries, jitter or another model in the same organisation do not help, because the organisation's monthly cap is what blocks the requests.",
+  "ref": {
+   "title": "Rate limits",
+   "url": "https://platform.claude.com/docs/en/api/rate-limits"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "b-002",
+  "scenario": 1,
+  "domain": 2,
+  "task": "2.1",
+  "type": "multi",
+  "stem": "A support assistant streams responses to the browser. After a model upgrade, some users see half a paragraph that then stops with no error, and the retry middleware, which acts only on HTTP status codes, never fires. Traces for these turns show HTTP 200 and a final `message_delta` carrying `stop_reason: \"refusal\"` and a `stop_details.category`. Which two changes should the team make? (Select TWO.)",
+  "options": [
+   "Retry the same request on the same model with exponential backoff until the stream runs through to a normal end.",
+   "Read `stop_reason` from the final `message_delta` and route refusals to a fallback or safety-handling path.",
+   "Raise `max_tokens` so that the response has enough output budget left to finish the interrupted paragraph.",
+   "Treat any text streamed before the refusal as incomplete and remove or replace it in the user interface.",
+   "Switch the endpoint to non-streaming calls so that the HTTP status code reports the refusal to the middleware."
+  ],
+  "answer": [
+   1,
+   3
+  ],
+  "explanation": "A classifier refusal is a successful HTTP 200 response whose stop reason is `refusal`, so status-based middleware cannot see it; the handler has to read the stop reason and send the turn down a refusal path such as a fallback model. Partial output before a mid-stream refusal is to be treated as incomplete and discarded. Backing off on the same model, raising the output budget or dropping streaming do not change the fact that the request was declined, and a non-streaming refusal is also a 200.",
+  "ref": {
+   "title": "Refusals and fallback",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback"
+  },
+  "check": "corrected",
+  "note": "Wording only: the correct option was the longest (or tied longest), so it was shortened; facts unchanged."
+ },
+ {
+  "id": "b-003",
+  "scenario": 5,
+  "domain": 2,
+  "task": "2.1",
+  "type": "single",
+  "stem": "A platform team enabled server-side fallback by setting `fallbacks` on every Messages API request, then removed its own client-side failover code. During a capacity incident, dashboards show a burst of HTTP 529 `overloaded_error` and 429 responses returned straight to callers, and no response contains a `fallback` content block. Which conclusion and action are correct?",
+  "options": [
+   "The chain is too short, so name three fallback models to give the API more places to send requests when one is overloaded.",
+   "The beta feature failed during the incident, so open a support case and remove `fallbacks` from requests until it is repaired.",
+   "Server-side fallback acts only on safety classifier declines, so restore separate backoff and failover for 429, 529 and 5xx.",
+   "Overloaded requests are rerouted only while streaming, so convert the callers to streaming requests to activate the fallback."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "The `fallbacks` parameter retries a request on another model only when a safety classifier declines it; a rate limit, overload or server error on the requested model is returned as it is. Availability failures therefore still need the team's own retry, backoff and failover design. A longer chain or streaming changes nothing about which conditions trigger the feature, and nothing in the evidence shows it malfunctioning.",
+  "ref": {
+   "title": "Refusals and fallback",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "b-004",
+  "scenario": 5,
+  "domain": 2,
+  "task": "2.1",
+  "type": "single",
+  "stem": "A document service runs on the Claude API and uses the MCP connector, the Message Batches API and server-side `fallbacks`. Its disaster-recovery plan sends all traffic to Claude in Amazon Bedrock by swapping the base URL and credentials. In the first failover drill most requests fail with HTTP 400 and the nightly batch job cannot be created. What should the team do?",
+  "options": [
+   "Add retries with backoff to the failover path, because a newly activated platform returns transient errors until it has warmed up.",
+   "Pin the same `anthropic-version` and beta headers on both platforms so that the secondary accepts identical request bodies.",
+   "Move the primary to the secondary platform for good, so that only one platform's feature set ever has to be supported.",
+   "Keep a per-platform capability map, build client-side equivalents for what the secondary lacks, and re-run the drill."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Feature availability differs by platform: Claude in Amazon Bedrock does not support the MCP connector, the Message Batches endpoint or the `fallbacks` parameter, so a URL swap sends requests the secondary must reject. A fallback design has to respect parity, for example a self-run MCP client and client-side refusal fallback on the secondary, and has to be proven in drills. The 400 responses are deterministic validation failures, so retries and matching headers do not help, and abandoning the primary gives up features the service depends on.",
+  "ref": {
+   "title": "Claude in Amazon Bedrock (bedrock-mantle)",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "b-005",
+  "scenario": 3,
+  "domain": 2,
+  "task": "2.1",
+  "type": "single",
+  "stem": "An extraction pipeline added a required `reasoning` field to its JSON output so that reviewers could audit decisions. Since then 4% of requests return `stop_reason: \"refusal\"` with `stop_details.category: \"reasoning_extraction\"`, the client-side fallback retries each one on a second model, and cost per document has risen. What is the best fix?",
+  "options": [
+   "Drop the `reasoning` field and ask for a brief explanation or supporting evidence, reading summarised thinking where needed.",
+   "Add a third model to the fallback chain so that requests refused by the first two models still have a route to a completed answer.",
+   "Lower the effort level so that the model produces less internal reasoning for the classifier to detect in the response text.",
+   "Retry refused requests on the same model after a short delay, because refusals in this category usually clear on a second attempt."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "A `reasoning_extraction` refusal comes from a prompt that asks the model to reproduce its reasoning in the output, such as a `reasoning` field in JSON. This category has no recommended fallback model and is billed, so the documented remedy is to change the prompt and, if reasoning is wanted, read summarised thinking blocks. Longer fallback chains and delayed retries keep paying for requests that will be declined again, and lower effort does not remove the instruction that triggers the classifier.",
+  "ref": {
+   "title": "Refusals and fallback",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "b-006",
+  "scenario": 1,
+  "domain": 2,
+  "task": "2.1",
+  "type": "single",
+  "stem": "A chat service on a current Claude model streams responses through the SDK with `max_retries` set to 4. At peak hours some answers stop mid-sentence, yet the retry-count metric stays at zero. Logs show each affected stream opened with HTTP 200 and later carried an `error` event of type `overloaded_error`. Which change best improves reliability?",
+  "options": [
+   "Increase `max_retries` further, because four attempts are evidently not enough to get a request through a period of overload.",
+   "Wrap the call so that any HTTP status of 500 or above triggers the application's own exponential backoff and retry.",
+   "Catch stream errors by `error.type`, keep the text received, and send a new request asking the model to continue from it.",
+   "Resend the request with the partial text as a prefilled assistant message so that generation resumes exactly where it stopped."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Once a stream has started the API has already returned 200, so an error arrives as an event, the SDK does not retry it, and status-based handlers never see it. The handler must check the error type and recover, and for current models recovery means a new request with a user message that contains the partial response and asks for a continuation. Raising `max_retries` or matching on 5xx status cannot fire, and prefilling the assistant turn is rejected by Claude 4.6 and later models.",
+  "ref": {
+   "title": "Handle errors",
+   "url": "https://platform.claude.com/docs/en/api/handle-errors"
+  },
+  "ref2": {
+   "title": "Streaming messages",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/streaming"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "b-007",
+  "scenario": 6,
+  "domain": 2,
+  "task": "2.1",
+  "type": "single",
+  "stem": "After a migration to a model on which thinking is always on, an agent loop intermittently crashes while parsing tool inputs. In the failing turns `stop_reason` is `max_tokens`, the last content block is a `tool_use` block with incomplete JSON, and `max_tokens` is unchanged from the old configuration. The harness sends a \"please continue\" message whenever it sees `max_tokens`. Which change is correct?",
+  "options": [
+   "Retry with a higher `max_tokens`, since thinking shares that budget and a cut-off tool call cannot be continued.",
+   "Keep the continuation message but repair the partial JSON with a lenient parser before the tool is executed by the harness.",
+   "Treat the turn as a refusal and route it to the fallback model, which will have a larger output allowance for tool calls.",
+   "Execute the tool with whichever arguments parsed successfully and let the model correct course on the following turn."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "When a response is cut off at `max_tokens` with an incomplete tool use block, the documented handling is to retry the request with a higher `max_tokens` to obtain the full block. On models where thinking is always on, thinking tokens count against the same budget, which is why an unchanged value now truncates. Repairing or partly executing a truncated tool call risks acting on wrong arguments, and a length stop is not a refusal.",
+  "ref": {
+   "title": "Stop reasons and fallback",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons"
+  },
+  "ref2": {
+   "title": "Claude Fable 5.2 and Claude Mythos 5.2 migration guide",
+   "url": "https://platform.claude.com/docs/en/models/fable-5-2/migration-guide"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "b-008",
+  "scenario": 4,
+  "domain": 2,
+  "task": "2.1",
+  "type": "single",
+  "stem": "A long-running research agent has a failover rule: any unsuccessful turn is retried on a second model. Traces from failed sessions show turns ending with `stop_reason: \"model_context_window_exceeded\"`, then the retry on the second model returning HTTP 400 `invalid_request_error` saying the prompt is too long. Both models have the same context window. Which change best improves reliability?",
+  "options": [
+   "Add a third model to the failover chain and back off between attempts so that one of the models accepts the request.",
+   "Lower `max_tokens` on the retry so that input and output together fit inside the fallback model's context window.",
+   "Enable streaming on the fallback path so that the long request does not time out before the API has validated it.",
+   "Handle this stop reason as a context problem: compact or trim the history, then continue on the same model."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "A context-window stop means the conversation has outgrown the model, and a model with the same window will fail on the same history; once the input alone exceeds the window the API returns a 400 on every model. The reliable handling is to reduce the context, by compaction or trimming, and treat the response as truncated. More fallback hops, a smaller output budget or streaming do not shrink an input that is already too long.",
+  "ref": {
+   "title": "Context windows",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/context-windows"
+  },
+  "ref2": {
+   "title": "Stop reasons and fallback",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "b-009",
+  "scenario": 5,
+  "domain": 2,
+  "task": "2.1",
+  "type": "multi",
+  "stem": "During a 20-minute period of HTTP 529 `overloaded_error` responses, a gateway's outbound request rate rose to four times normal, and recovery took a further 40 minutes after the upstream errors stopped. Each of 60 application instances retries failed calls five times at a fixed one-second interval and ignores response headers. Which two changes most directly address this? (Select TWO.)",
+  "options": [
+   "Use capped exponential backoff with jitter, and follow `retry-after` and `x-should-retry` when present.",
+   "Raise the per-call retry limit so that more requests eventually succeed without an error being surfaced to users.",
+   "Add a circuit breaker and shared retry budget that shed load to a degraded response while upstream is unhealthy.",
+   "Shorten the client timeout so that failing calls release their connections sooner and can be retried more quickly.",
+   "Scale out the application instances so that the retry load is spread across a larger number of processes."
+  ],
+  "answer": [
+   0,
+   2
+  ],
+  "explanation": "Fixed-interval retries from many instances amplify load exactly when the upstream is struggling, which prolongs the incident. Backoff with jitter that respects the server's retry headers spaces attempts out, and a circuit breaker with a retry budget stops the fleet from hammering an unhealthy dependency while still serving a degraded answer. More retries, shorter timeouts and more instances all increase the request rate against the overloaded service.",
+  "ref": {
+   "title": "Claude API errors",
+   "url": "https://platform.claude.com/docs/en/api/errors"
+  },
+  "check": "corrected",
+  "note": "Wording only: the correct option was the longest (or tied longest), so it was shortened; facts unchanged."
+ },
+ {
+  "id": "b-010",
+  "scenario": 5,
+  "domain": 2,
+  "task": "2.1",
+  "type": "single",
+  "stem": "A trace for one failed user request shows 36 upstream Messages API calls. The application makes up to three attempts, the internal gateway makes up to four attempts for each of those, and the SDK inside the gateway is left on its default retry setting. During partial outages this pattern exhausts the organisation's rate limit within seconds. Which change should the team make?",
+  "options": [
+   "Keep all three layers but add exponential backoff to each one so that the attempts are spaced further apart.",
+   "Retry at one layer only, under a single bounded budget, and set the other layers to pass errors straight through.",
+   "Request a higher rate limit so that the retry volume during outages no longer exhausts the organisation's capacity.",
+   "Move the gateway's retries into a queue that replays every failed request once the outage has ended."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Retries at several layers multiply: three application attempts, four gateway attempts and the SDK's default of three attempts in all give 36 calls for one request. Owning retries in one layer with a bounded budget, and turning the others off (for the SDK, `max_retries` of 0), removes the multiplication. Backoff at every layer still multiplies attempts, a higher limit only moves the ceiling, and replaying everything after the outage creates a second surge.",
+  "ref": {
+   "title": "Claude API errors",
+   "url": "https://platform.claude.com/docs/en/api/errors"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "b-011",
+  "scenario": 5,
+  "domain": 2,
+  "task": "2.1",
+  "type": "single",
+  "stem": "A gateway fails over from a current model, on which thinking is always on, to an older Claude 4.5 model when the primary returns 5xx errors. In the last incident the failover path itself returned HTTP 400 `invalid_request_error` for every request; the bodies carried `thinking: {\"type\": \"adaptive\"}` copied unchanged from the primary request. Which change best improves reliability?",
+  "options": [
+   "Retry the 400 responses with backoff, since validation errors on a rarely used fallback path usually clear after a few attempts.",
+   "Send `thinking: {\"type\": \"disabled\"}` on both paths so that a single request body is valid for the primary and the fallback.",
+   "Add the primary model's beta headers to the failover path so that the older model accepts the newer request fields.",
+   "Shape the request per target model in the failover path and run contract tests against each fallback target in CI."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Models differ in the parameters they accept: Claude 4.5 and earlier models reject adaptive thinking with a 400, while the newest models reject `disabled`. A cross-model fallback therefore needs per-model request shaping, and the fallback path needs its own tests so that it is not first exercised during an incident. A 400 is deterministic so retries cannot clear it, beta headers do not add support for a thinking mode, and disabling thinking would break the primary instead.",
+  "ref": {
+   "title": "Claude API errors",
+   "url": "https://platform.claude.com/docs/en/api/errors"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "b-012",
+  "scenario": 5,
+  "domain": 2,
+  "task": "2.1",
+  "type": "single",
+  "stem": "A service sends requests with `inference_geo: \"us\"`. To ride out rate limiting, an engineer proposes that on a 429 the client immediately resends the request with `inference_geo: \"global\"`, expecting a second pool of capacity. Load tests show the resent requests also return 429 and total successful throughput is unchanged. What explains this, and what should the team do?",
+  "options": [
+   "The global pool needs a warm-up period, so keep the design and add a gradual ramp phase before relying on it in production.",
+   "Geographic failover applies only to streaming requests, so convert the callers to streaming to reach the global pool.",
+   "Rate limits are shared across `inference_geo` values, so honour `retry-after` and cut uncached input or raise limits.",
+   "Limits are held per API key and geography, so issue a second key for global traffic and alternate between the two keys."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Requests with different `inference_geo` values draw from the same rate limit pool, so switching geography on a 429 cannot add capacity. The useful responses are to wait as the `retry-after` header says, reduce the tokens that count against the limit (cache reads do not count towards the input-token limit) or request higher limits. Limits are set at the organisation level, not per key or per geography, and nothing ties the pool to streaming.",
+  "ref": {
+   "title": "Rate limits",
+   "url": "https://platform.claude.com/docs/en/api/rate-limits"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "b-013",
+  "scenario": 6,
+  "domain": 2,
+  "task": "2.1",
+  "type": "single",
+  "stem": "An agent issues refunds through a `create_refund` tool. When a Messages API call times out after the tool has already run, the harness restarts the whole turn from the last user message. Finance has found 14 duplicate refunds this month, all on turns where a timeout was followed by a retry. Which change most directly fixes this?",
+  "options": [
+   "Lengthen the client timeout so that fewer turns are interrupted after the refund tool has already been executed.",
+   "Add a system prompt instruction telling the model to check for an existing refund before it issues a new one.",
+   "Persist tool results and give the tool an idempotency key, so a retried turn reuses the recorded result.",
+   "Disable retries on any turn that contains a tool call and return the timeout error to the customer instead."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "The duplicates come from replaying a side-effecting action, so the fix is to make the action safe to retry: an idempotency key on the refund and a durable record of completed tool results that a resumed turn reuses. A longer timeout only lowers the frequency, a prompt instruction is not a guarantee for a financial action, and removing retries trades duplicates for failed conversations without making the tool safe.",
+  "ref": {
+   "title": "Claude API errors",
+   "url": "https://platform.claude.com/docs/en/api/errors"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "b-014",
+  "scenario": 3,
+  "domain": 2,
+  "task": "2.1",
+  "type": "single",
+  "stem": "A report generator sends non-streaming requests with a very large `max_tokens`. About 6% fail after several minutes with connection resets and no response body, the failures cluster on the longest-running requests, and each retry repeats the full generation. The team's API usage shows no 5xx errors for these requests. Which change best improves reliability?",
+  "options": [
+   "Raise the SDK retry count so that the longest requests get more attempts to complete before the caller gives up.",
+   "Use streaming and let the SDK assemble the final message, or move the work to the Message Batches API.",
+   "Split the traffic across two regions so that connection resets in one region do not affect requests in the other.",
+   "Lower `max_tokens` to a small value and stitch each report together from many short sequential calls."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Long non-streaming requests are exposed to idle-connection drops on the network path, which matches resets with no body and no server error. The documented guidance is to use streaming, where the SDK can still return the complete message, or the Message Batches API, where results are polled instead of held on one connection. More retries repeat the same expensive failure, regions do not address idle timeouts, and many short calls add complexity and cost without need.",
+  "ref": {
+   "title": "Claude API errors",
+   "url": "https://platform.claude.com/docs/en/api/errors"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "b-015",
+  "scenario": 1,
+  "domain": 2,
+  "task": "2.1",
+  "type": "single",
+  "stem": "A support agent falls back from its primary model to a smaller, faster model whenever the primary returns 429 or 529. Over the last quarter, fallback periods covered 3% of conversations but produced 31% of incorrectly approved refunds; answer quality on order-status and FAQ questions was unchanged in those periods. Which degradation design is best?",
+  "options": [
+   "Remove the fallback and return an error during those periods, because the smaller model has shown it cannot be trusted.",
+   "Keep the fallback as it is and add a system prompt warning that tells the smaller model to take extra care with refunds.",
+   "Retry the primary model for longer before falling back, so that fewer conversations ever reach the smaller model.",
+   "In fallback mode keep the smaller model for informational requests and queue or hand off refund decisions to people."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "The evidence shows the fallback model is adequate for informational requests and unsafe for a high-stakes decision, so graceful degradation should narrow what the system does in fallback mode instead of being all or nothing. Routing refund decisions to a queue or a person keeps most of the service available while removing the costly errors. Dropping the fallback discards working capacity, a prompt warning is unproven against a measured failure, and longer retries only shift the proportion.",
+  "ref": {
+   "title": "Stop reasons and fallback",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "b-016",
+  "scenario": 2,
+  "domain": 2,
+  "task": "2.2",
+  "type": "single",
+  "stem": "A knowledge assistant sends a 40,000-token policy handbook plus a short question in every request. At peak it receives 429 errors; response headers show `anthropic-ratelimit-input-tokens-remaining` near zero while the request and output-token headers show ample headroom. `usage` on successful calls reports `cache_read_input_tokens: 0`. Which change addresses the binding constraint?",
+  "options": [
+   "Mark the handbook prefix with `cache_control`, as cache reads do not count towards the input-token limit.",
+   "Spread requests over more API keys in the same workspace so that each key draws on an input-token limit of its own.",
+   "Lower `max_tokens` on each request so that less of the per-minute token allowance is held back for the output.",
+   "Send the questions in parallel bursts at the start of each minute so the allowance is used before it resets."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "The headers identify input tokens per minute as the limit being hit, and the usage shows the large shared prefix is never read from cache. Input-token limits count only uncached input and cache writes, so caching the handbook raises effective throughput without a limit increase. `max_tokens` does not affect the limits, limits are set per organisation and workspace and not per key, and the limiter replenishes continuously, so bursts make throttling worse.",
+  "ref": {
+   "title": "Rate limits",
+   "url": "https://platform.claude.com/docs/en/api/rate-limits"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "b-017",
+  "scenario": 3,
+  "domain": 2,
+  "task": "2.2",
+  "type": "single",
+  "stem": "A summarisation pipeline receives 429 errors naming the output-tokens-per-minute limit, while input-token and request headroom are both above 60%. An engineer proposes cutting `max_tokens` from 8,000 to 2,000, noting that actual summaries average 900 tokens. What should the team conclude?",
+  "options": [
+   "The cut will help, because the limiter reserves the full `max_tokens` value for each in-flight request when it is admitted.",
+   "The cut will not help, as the limit counts tokens actually generated; reduce real output or shift work to batches.",
+   "The cut will help only if prompt caching is enabled as well, since cached requests are exempt from the output-token limit.",
+   "The cut will not help, because output limits apply per request; splitting each summary into two calls doubles the allowance."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Output-token limits are evaluated as tokens are produced and `max_tokens` plays no part in the calculation, so lowering a ceiling the summaries never approach changes nothing. Output per minute is the binding constraint, so the options are to generate less, shift deferrable work to the Message Batches API, which has separate limits, or request more capacity. Caching affects input-token accounting only, and the limit is per minute across requests, not per request.",
+  "ref": {
+   "title": "Rate limits",
+   "url": "https://platform.claude.com/docs/en/api/rate-limits"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "b-018",
+  "scenario": 3,
+  "domain": 2,
+  "task": "2.2",
+  "type": "single",
+  "stem": "A weekly re-indexing job starts at 02:00 and immediately opens 400 concurrent requests on a model the organisation barely uses during the week. For the first several minutes it gets 429 errors with `error.details.error_code: \"ramp_limit_exceeded\"`, although the token headers show usage far below the per-minute limits. Which change is most appropriate?",
+  "options": [
+   "Request a higher usage tier, because the errors show the organisation's per-minute token limits are too low for this job.",
+   "Retry each failed request at once, since capacity is clearly available and the limiter resets at the top of every minute.",
+   "Send a burst of warm-up requests at 01:59 so that the limiter has registered high usage before the real job begins.",
+   "Start at a low rate, spread requests evenly, and step concurrency up gradually while waiting as `retry-after` says."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "A ramp limit caps how quickly usage of a model can grow, so a job that jumps from near zero to full concurrency is throttled even though it is under its per-minute limits. The documented response is to wait for `retry-after`, hold traffic where requests succeed and raise it step by step, starting bulk jobs slowly. A tier increase addresses a limit that is not binding, and immediate retries or a warm-up burst are themselves sharp increases.",
+  "ref": {
+   "title": "Rate limits",
+   "url": "https://platform.claude.com/docs/en/api/rate-limits"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "b-019",
+  "scenario": 1,
+  "domain": 2,
+  "task": "2.2",
+  "type": "single",
+  "stem": "A multi-tenant support product sends all 900 tenants' traffic through one workspace and API key. When one tenant ran a bulk re-processing script, every other tenant saw 429 errors for 25 minutes; the organisation's input-token limit was the one exhausted. Which design best prevents a repeat?",
+  "options": [
+   "Create one workspace per tenant and give each a rate limit equal to the organisation's limit divided evenly by 900.",
+   "Add retries with exponential backoff for every tenant so that throttled requests succeed once the bulk script has finished.",
+   "Enforce per-tenant token budgets in the product's own gateway and send bulk work through a separate, capped workspace.",
+   "Ask for a higher organisation limit sized to the bulk script's peak so that the script no longer exhausts capacity."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "The platform enforces limits per organisation and workspace, not per customer of the product, so tenant fairness has to be enforced by the product's own admission control. Workspace rate limits are useful for coarse separation, such as capping a bulk traffic class so it cannot starve interactive use. An even split across 900 workspaces strands capacity and is unmanageable, backoff leaves innocent tenants degraded, and a larger shared pool can still be drained by one tenant.",
+  "ref": {
+   "title": "Rate limits",
+   "url": "https://platform.claude.com/docs/en/api/rate-limits"
+  },
+  "ref2": {
+   "title": "Workspaces",
+   "url": "https://platform.claude.com/docs/en/manage-claude/workspaces"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "b-020",
+  "scenario": 5,
+  "domain": 2,
+  "task": "2.2",
+  "type": "single",
+  "stem": "A platform team set input-token limits on three workspaces at 60% of the organisation's limit each, expecting every team to have guaranteed capacity. At peak all three receive 429 errors while each is below its own workspace limit, and the `anthropic-ratelimit-tokens-*` headers report the organisation-level values. What is the correct reading?",
+  "options": [
+   "The workspace limits have not propagated yet, so wait for the next reset interval and the errors will stop by themselves.",
+   "The headers are reporting stale values, so rely on the workspace settings page and retry the affected requests.",
+   "Workspace limits apply to requests per minute only, so token limits must be configured separately on each API key.",
+   "Workspace limits are caps, not reservations, and the organisation limit still applies; resize the caps or raise it."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Organisation-wide limits always apply even when workspace limits add up to more, and a workspace limit only caps that workspace; it does not reserve capacity. The token headers show the most restrictive limit in effect, which here is the organisation's, confirming it as the binding constraint. To protect a team, the caps on the others must leave room within the organisation limit, or the organisation limit must rise. Workspace limits can be set per limiter type, including tokens, and are not configured on keys.",
+  "ref": {
+   "title": "Rate limits",
+   "url": "https://platform.claude.com/docs/en/api/rate-limits"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "b-021",
+  "scenario": 3,
+  "domain": 2,
+  "task": "2.2",
+  "type": "single",
+  "stem": "A nightly job classifies 400,000 documents through the synchronous Messages API. It runs for seven hours, competes with interactive traffic for the same per-minute limits, and causes 429 errors for users in other time zones. The results are reviewed two days later. Which change best fits the workload?",
+  "options": [
+   "Submit the documents as several Message Batches, which are discounted and do not draw on Messages API rate limits.",
+   "Keep the synchronous job but give it a dedicated API key so that its usage is counted apart from the interactive traffic.",
+   "Double the job's worker count so that it finishes in half the time and overlaps less with the interactive peaks.",
+   "Switch the job to streaming requests so that each response starts sooner and holds its allowance for a shorter time."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "The work is asynchronous and tolerant of delay, which is the case the Message Batches API is built for: usage is charged at a discount, batch usage does not affect Messages API rate limits, and a batch has a request cap, so a job this size is split across batches. A separate key shares the same organisation limits, more workers intensify the contention, and streaming does not change how many tokens per minute the job consumes.",
+  "ref": {
+   "title": "Batch processing",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/batch-processing"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "b-022",
+  "scenario": 3,
+  "domain": 2,
+  "task": "2.2",
+  "type": "multi",
+  "stem": "A batch pipeline writes outputs to a database by matching the n-th result line to the n-th submitted request. An audit finds 2% of records hold another document's output, and on busy days some records are never filled; on those days `request_counts` shows non-zero `expired` and `errored` values. Which two changes fix the pipeline? (Select TWO.)",
+  "options": [
+   "Poll the batch more frequently so that the results are downloaded before their order has a chance to change.",
+   "Match every result to its request by `custom_id` instead of by its position in the results file.",
+   "Reduce every batch to a single request so that neither reordering nor partial failure can occur.",
+   "Download the results a second time after 24 hours, by which point the expired requests will have completed.",
+   "Check each result's type and resubmit `expired` and `errored` requests instead of assuming success."
+  ],
+  "answer": [
+   1,
+   4
+  ],
+  "explanation": "Batch results can come back in any order, so `custom_id` is the only reliable key for joining results to requests. Each request ends as succeeded, errored, canceled or expired, and expired or errored requests produce no message, so the pipeline must inspect the result type and resubmit. Polling frequency does not affect ordering, an expired request never completes later, and single-request batches discard the throughput benefit of batching.",
+  "ref": {
+   "title": "Batch processing",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/batch-processing"
+  },
+  "check": "corrected",
+  "note": "Wording only: the correct option was the longest (or tied longest), so it was shortened; facts unchanged."
+ },
+ {
+  "id": "b-023",
+  "scenario": 3,
+  "domain": 2,
+  "task": "2.2",
+  "type": "single",
+  "stem": "A compliance team must return document reviews within two hours of receipt. The pipeline uses the Message Batches API; median batch completion is 35 minutes, but on four days this month batches took more than six hours and some requests expired. Volume is 3,000 documents a day, well inside the synchronous rate limits. Which design best meets the requirement?",
+  "options": [
+   "Submit each document as a batch of its own, because small batches are always processed faster than large ones.",
+   "Poll batch status every few seconds and resubmit any batch that has not ended once 90 minutes have passed.",
+   "Send deadline-bound documents through a paced synchronous queue and keep batches for work with no deadline.",
+   "Submit every batch twice and take whichever copy finishes first, as a hedge against slow batch processing."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Batches usually finish quickly but can take up to 24 hours and can expire, so batch processing offers no completion guarantee that would support a two-hour commitment. Since the volume fits within synchronous limits, the binding constraint is latency assurance and not cost or throughput, which points to a paced synchronous queue for deadline work. Smaller, duplicated or resubmitted batches are still subject to the same demand-dependent processing time.",
+  "ref": {
+   "title": "Batch processing",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/batch-processing"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "b-024",
+  "scenario": 3,
+  "domain": 2,
+  "task": "2.2",
+  "type": "single",
+  "stem": "A batch job sends 50,000 requests that share a 30,000-token instruction block. The result `usage` shows cache reads on only 12% of requests. Inspection finds the block is marked with `cache_control` in the first request of each batch only, and the default cache lifetime is in use. Which change is most likely to raise the hit rate?",
+  "options": [
+   "Add a `max_tokens: 0` pre-warming request as the first entry of each batch so the cache is filled before the rest run.",
+   "Order the requests so that the cached one comes first, because requests in a batch are processed strictly in sequence.",
+   "Split the job into batches of 100 requests so that each batch finishes well inside the default cache lifetime.",
+   "Put an identical `cache_control` block in every request and use the one-hour cache duration for the shared block."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Batch requests are processed concurrently and in any order, so cache hits are best effort; the documented ways to improve them are identical `cache_control` blocks in every request and, because batches can run longer than the default lifetime, the one-hour cache duration. Pre-warming with `max_tokens: 0` is not supported inside a batch, processing order is not guaranteed, and tiny batches do not make an unmarked request read from the cache.",
+  "ref": {
+   "title": "Batch processing",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/batch-processing"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "b-025",
+  "scenario": 3,
+  "domain": 2,
+  "task": "2.2",
+  "type": "single",
+  "stem": "A backfill submitter creates Message Batches as fast as it can read input files. After a while batch creation starts failing with 429 errors, although the submitter makes only a few HTTP calls a minute. At that point a very large number of requests sit in batches whose `processing_status` is still `in_progress`. Which change should the team make?",
+  "options": [
+   "Apply backpressure: track in-progress request counts and create the next batch only as earlier batches end.",
+   "Retry batch creation in a tight loop, because the HTTP request-rate limit on the Batches API refills continuously.",
+   "Create the batches from several API keys in the same workspace so that each key has a processing queue of its own.",
+   "Pack more requests into every batch so that fewer creation calls are needed to submit the same total volume."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "The Message Batches API limits not only HTTP requests but also the number of batch requests waiting in the processing queue, and a request stays in the queue until it has been processed. With few HTTP calls and a large in-progress backlog, the queue limit is the binding constraint, so the submitter must pace new batches against completions. Tight retries and larger batches do not reduce queued requests, and the limit is not per API key.",
+  "ref": {
+   "title": "Rate limits",
+   "url": "https://platform.claude.com/docs/en/api/rate-limits"
+  },
+  "ref2": {
+   "title": "Batch processing",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/batch-processing"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "b-026",
+  "scenario": 1,
+  "domain": 2,
+  "task": "2.2",
+  "type": "multi",
+  "stem": "An assistant places interactive chats and background summarisation jobs in one unbounded first-in, first-out queue in front of the Messages API. During a traffic spike the queue wait reached nine minutes; logs show 70% of chat requests completed after the user had left, while background jobs submitted earlier were served first. Which two changes best address this? (Select TWO.)",
+  "options": [
+   "Add more queue workers so that the accumulated backlog drains faster once the traffic spike is over.",
+   "Separate priority classes so that interactive requests are served ahead of the background jobs.",
+   "Bound the queue and reject or drop requests whose deadline has passed, signalling clients early.",
+   "Increase the client timeout so that chat users keep waiting until their queued request completes.",
+   "Retry queued requests against a second model so that each item has two chances to complete."
+  ],
+  "answer": [
+   1,
+   2
+  ],
+  "explanation": "The queue treats work with very different deadlines alike and keeps spending capacity on requests nobody is waiting for. Priority classes let interactive traffic go first, and a bounded queue with deadline-aware shedding stops stale work from consuming rate-limited capacity and tells clients promptly when the system is saturated. More workers are still capped by the API limits during the spike, longer timeouts hide the problem, and duplicate attempts add load.",
+  "ref": {
+   "title": "Rate limits",
+   "url": "https://platform.claude.com/docs/en/api/rate-limits"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "b-027",
+  "scenario": 1,
+  "domain": 2,
+  "task": "2.2",
+  "type": "single",
+  "stem": "A support product peaks at 70% of its input-token limit, with 80% of input tokens read from the cache thanks to a shared system prompt. A new enterprise tenant will double request volume, and its contract requires a tenant-specific system prompt and tool set on every request. Which capacity assessment is soundest?",
+  "options": [
+   "Doubling the requests doubles usage to 140% of the limit, so the only workable option is to request twice the current limit.",
+   "Cached tokens are exempt from the limit, so the new tenant adds no input-token load and nothing needs to change.",
+   "Forecast the tenant's uncached and cache-write tokens on its own prefix, cache that prefix, and seek limits early if short.",
+   "Plan on request count alone, because the requests-per-minute limit is always reached before any token limit."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Input-token limits count uncached input and cache writes but not cache reads, so capacity depends on how much of the new traffic can be read from cache. The tenant's prefix differs from the shared one and cannot reuse its cache entries, so the forecast must model that prefix separately, cache it, and compare the remaining uncached load with the limit ahead of launch. Simple doubling ignores caching, assuming zero load ignores writes and uncached turns, and request count is not shown to be the constraint.",
+  "ref": {
+   "title": "Rate limits",
+   "url": "https://platform.claude.com/docs/en/api/rate-limits"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "b-028",
+  "scenario": 3,
+  "domain": 2,
+  "task": "2.2",
+  "type": "single",
+  "stem": "A scheduler fires 900 classification requests in the first two seconds of every minute and then idles. Average usage is 45% of the requests-per-minute limit and token usage is low, yet around a third of each burst returns 429. Which explanation and fix are correct?",
+  "options": [
+   "The limit can be enforced over intervals shorter than a minute, so pace requests evenly with a client limiter.",
+   "The organisation's token limit is the binding constraint, so shorten the prompts until each burst fits within it.",
+   "The 429 responses are monthly spend-cap errors, so raise the organisation's spend limit in the Console.",
+   "The limiter resets at the top of the minute, so delay each burst by a few seconds to land just after the reset."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "A per-minute rate can be enforced over shorter intervals, and the limiter is a continuously replenished token bucket, so a burst can exceed the limit even when the minute's average is well below it. Spreading the same requests evenly across the minute removes the errors without any more capacity. Token usage is low, nothing indicates a spend cap, and there is no fixed reset boundary to aim for.",
+  "ref": {
+   "title": "Rate limits",
+   "url": "https://platform.claude.com/docs/en/api/rate-limits"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "b-029",
+  "scenario": 3,
+  "domain": 2,
+  "task": "2.2",
+  "type": "single",
+  "stem": "A pipeline that generates long reports is missing its daily target. There are no 429 errors, rate-limit headers show more than 80% of every limit remaining at peak, and 16 workers each hold one request open for about four minutes while output is generated. The team plans to request a rate-limit increase. What should it do instead?",
+  "options": [
+   "Proceed with the increase, because a higher output-token limit makes every individual request generate its output faster.",
+   "Enable prompt caching on the shared instructions, because cache reads raise the organisation's output-token limit.",
+   "Lower `max_tokens`, because the limiter is holding back the unused output allowance of every request that is open.",
+   "Raise worker concurrency step by step towards the limits and trim output length, as generation time is the constraint."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "With no throttling and most of every limit unused, rate limits are not binding; throughput is capped by 16 workers multiplied by the time each long generation takes. Adding concurrency uses the idle allowance, and shorter outputs shorten each request; increasing gradually avoids tripping ramp limits. A higher limit does not speed up generation, caching affects input accounting, and `max_tokens` is not reserved by the limiter.",
+  "ref": {
+   "title": "Rate limits",
+   "url": "https://platform.claude.com/docs/en/api/rate-limits"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "b-030",
+  "scenario": 1,
+  "domain": 2,
+  "task": "2.2",
+  "type": "single",
+  "stem": "At 14:10 every tenant of a SaaS product starts receiving errors. The Messages API returns HTTP 400 `invalid_request_error` with a message beginning `You have reached your specified API usage limits`. Usage data shows one tenant's looping integration consumed 60% of the month's spend in two days. The on-call engineer has started increasing retry backoff. Which response is correct?",
+  "options": [
+   "Treat it as a rate limit: keep backing off, since the allowance refills continuously and requests will soon resume.",
+   "Treat it as a malformed request: roll back the latest deployment, since a 400 shows that the request body has changed.",
+   "Treat it as the usage tier's monthly cap: nothing can be done before the first day of the following month.",
+   "Treat it as the spend limit the organisation set: stop retrying, adjust the limit, and add per-tenant budgets."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "A spend limit that the organisation itself configured returns a 400 `invalid_request_error` with this message, unlike a rate limit or the tier's spend cap, which return 429. Retrying cannot succeed; access returns when the limit is raised or removed, and the incident shows that one tenant must not be able to consume the shared budget, which calls for per-tenant enforcement. The request body is not at fault, and the tier cap is a different error.",
+  "ref": {
+   "title": "Rate limits",
+   "url": "https://platform.claude.com/docs/en/api/rate-limits"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "b-031",
+  "scenario": 6,
+  "domain": 2,
+  "task": "2.3",
+  "type": "single",
+  "stem": "A remote MCP server for an internal ticketing API accepts whatever bearer token the client presents and forwards it unchanged to the ticketing API. A security review finds that tokens minted for an unrelated analytics service are accepted, and the ticketing API's audit log cannot tell which MCP client made a call. Which change is required?",
+  "options": [
+   "Keep forwarding tokens but add rate limiting on the MCP server, so that any misuse of a stolen token is slowed down.",
+   "Accept only tokens issued for the MCP server as audience, and call the ticketing API with the server's own credential.",
+   "Require clients to send the token in a custom header instead of `Authorization`, so other services' tokens are not reused.",
+   "Log a hash of every forwarded token on the MCP server so that individual calls can be traced after an incident."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Accepting tokens that were not issued for the MCP server and passing them downstream is the token passthrough anti-pattern, which the MCP authorisation specification forbids: servers must validate that a token was issued for them and must not transit other tokens. Using the server's own downstream credential restores the trust boundary and a meaningful audit trail. Rate limiting, a different header and hashed logs leave wrong-audience tokens accepted.",
+  "ref": {
+   "title": "MCP Security Best Practices",
+   "url": "https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices"
+  },
+  "ref2": {
+   "title": "MCP specification: Authorization",
+   "url": "https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization/index"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "b-032",
+  "scenario": 6,
+  "domain": 2,
+  "task": "2.3",
+  "type": "single",
+  "stem": "A remote MCP server lists 14 scopes in `scopes_supported`, and its client requests all of them at first authorisation. Consent completion is 55%, and a token leaked last month could call admin tools its user had never used. The team wants read tools to work immediately and privileged tools to remain available. Which design fits MCP authorisation guidance?",
+  "options": [
+   "Start with a minimal read scope set and answer a first privileged call with a 403 `insufficient_scope` challenge.",
+   "Issue a new token carrying every scope for each tool call and discard it afterwards, so no long-lived token exists.",
+   "Hide the privileged tools from `tools/list` until an administrator has enabled them by hand for each user.",
+   "Keep the full scope request but shorten token lifetime to five minutes, so that any leaked token expires quickly."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "The guidance is a progressive, least-privilege scope model: a minimal initial scope set, then step-up authorisation in which the server responds to an under-scoped request with 403 and a `WWW-Authenticate` challenge naming the scopes needed. That reduces both consent friction and the blast radius of a leaked token. Short-lived or per-call tokens that still carry every scope keep the over-broad grant, and manual enablement does not narrow what a token can do.",
+  "ref": {
+   "title": "MCP Security Best Practices",
+   "url": "https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices"
+  },
+  "ref2": {
+   "title": "MCP specification: Authorization",
+   "url": "https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization/index"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "b-033",
+  "scenario": 6,
+  "domain": 2,
+  "task": "2.3",
+  "type": "single",
+  "stem": "An MCP server team renamed the `customer_id` parameter of `search_orders` to `account_ref` and deployed the change in place. Within an hour three agent teams reported failures: traces show the tool returning `isError: true` validation errors, prompts and few-shot examples still using the old name, and one agent looping on retries. Which change-management practice would have prevented this?",
+  "options": [
+   "Announce the rename in the shared team channel on the day of release and ask consumers to update their prompts promptly.",
+   "Return protocol-level JSON-RPC errors instead of `isError` results so that agents stop retrying the old parameter shape.",
+   "Publish the new shape as a new tool beside the old, run consumer contract tests, and retire the old tool on notice.",
+   "Emit a tools list-changed notification on every deploy so that each client refreshes its copy of the tool schema."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "A tool's name and input schema are a contract with every prompt, example and harness that uses it, so a breaking change needs versioning: additive change or a new tool beside the old one, tests that exercise consumers, and a deprecation period. Same-day announcements do not protect running agents, changing the error mechanism alters the symptom only, and a refreshed schema does not rewrite consumers' prompts and examples that still teach the old parameter.",
+  "ref": {
+   "title": "MCP specification: Tools",
+   "url": "https://modelcontextprotocol.io/specification/2026-07-28/server/tools"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "b-034",
+  "scenario": 6,
+  "domain": 2,
+  "task": "2.3",
+  "type": "single",
+  "stem": "An agent calls a vendor's remote MCP server through the Messages API MCP connector. Twice this month the vendor changed tool descriptions without notice: conversations in progress changed behaviour mid-task, and the prompt cache hit rate dropped on those days. The team wants vendor changes to reach production only after review. Which approach fits?",
+  "options": [
+   "Pin the server's tool list in the toolset definition and update the pin through a reviewed change after evaluation.",
+   "Denylist every tool by default and re-enable the set each morning after a manual check of the vendor's server.",
+   "Add a system prompt instruction telling the model to ignore any tool description that differs from the previous day's.",
+   "Set `defer_loading` on all of the server's tools so that their descriptions are not sent to the model up front."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "An MCP server can change its tools at any time, and the connector's tool-list pinning (a beta capability) lets the caller supply a recorded copy of the list so that the API does not ask the server again and Claude receives exactly the pinned entries. Updating the pin then becomes an ordinary reviewed and evaluated change. A daily manual check still lets changes land mid-conversation, the model cannot detect description changes, and deferred loading still serves the vendor's current definitions.",
+  "ref": {
+   "title": "MCP connector",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/mcp-connector"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "b-035",
+  "scenario": 6,
+  "domain": 2,
+  "task": "2.3",
+  "type": "single",
+  "stem": "A team upgraded its remote MCP server to a stateless implementation that supports only the current protocol revision, which has no `initialize` handshake. Immediately, older internal clients began failing at connection with HTTP 400, while newly built clients work. The older clients cannot all be upgraded this quarter. Which approach is correct?",
+  "options": [
+   "Leave the server as it is, because legacy clients detect the new revision from the error and retry in the modern form.",
+   "Add retries with backoff to the older clients, because the 400 responses come from the server warming up after its deploy.",
+   "Serve both eras during the migration, answering `initialize` for legacy clients, and drop that once they have moved.",
+   "Put a load balancer with sticky sessions in front of the server so that the legacy handshake state is preserved."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "In the specification's compatibility matrix a legacy client against a modern-only server fails, and legacy clients have no fall-forward mechanism, so they cannot adapt by themselves. A dual-era server may answer `initialize` with legacy semantics while serving modern requests statelessly, which gives a controlled migration window. The 400 is a deterministic rejection, so retries do not help, and session stickiness cannot create a handshake the server does not implement.",
+  "ref": {
+   "title": "MCP specification: Versioning and Compatibility",
+   "url": "https://modelcontextprotocol.io/specification/2026-07-28/basic/versioning"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "b-036",
+  "scenario": 6,
+  "domain": 2,
+  "task": "2.3",
+  "type": "single",
+  "stem": "After an MCP server release, an agent's cost per session rose 40%. `usage` shows `cache_creation_input_tokens` on nearly every turn where there used to be cache reads. The tool definitions are unchanged in content, but captured `tools/list` responses show the tools in a different order on each call. What is the fix?",
+  "options": [
+   "Move the cache breakpoint from the system prompt to the last user message, so that tool order no longer matters.",
+   "Switch to the one-hour cache duration so that cache entries survive between the differently ordered requests.",
+   "Return tools in a stable order from the server, as any change to the tools section invalidates the cache.",
+   "Shorten the tool descriptions so that rewriting the cache on each turn consumes fewer input tokens."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Cache hits need an identical prefix, and tools sit at the start of the cache hierarchy, so a reordered tool list invalidates everything after it on every request. The MCP specification says servers should return tools in a deterministic order for exactly this reason. Moving the breakpoint or lengthening the lifetime cannot make differing prefixes match, and shorter descriptions only reduce the size of a write that should not be happening.",
+  "ref": {
+   "title": "MCP specification: Tools",
+   "url": "https://modelcontextprotocol.io/specification/2026-07-28/server/tools"
+  },
+  "ref2": {
+   "title": "Prompt caching",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "b-037",
+  "scenario": 6,
+  "domain": 2,
+  "task": "2.3",
+  "type": "single",
+  "stem": "A production assistant with an availability SLO needs tools from an MCP server that runs inside a private network with no inbound access. The team planned to use the Messages API MCP connector, but it requires a server reachable over public HTTPS. A managed tunnel option exists but is a research preview with no uptime commitment. Which architecture is the best fit today?",
+  "options": [
+   "Open the firewall to the internet for the MCP server's port and rely on the server's URL being difficult to guess.",
+   "Point the connector at the server's stdio launch command so that the API can start it without any network access.",
+   "Adopt the research-preview tunnel for production traffic, because it avoids any change to the application code.",
+   "Run an MCP client in the application inside the network and pass its tools to Claude as client tools."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "The connector reaches only servers exposed over public HTTP and cannot connect to stdio servers, and the documentation points to client-side MCP helpers when the application manages its own connection. Running the MCP client inside the network keeps the server private and leaves availability under the team's control. An unauthenticated public port is not acceptable exposure, and a preview with no uptime commitment is a poor foundation for a service with an SLO.",
+  "ref": {
+   "title": "MCP connector",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/mcp-connector"
+  },
+  "ref2": {
+   "title": "MCP tunnels",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/mcp-tunnels/overview"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "b-038",
+  "scenario": 3,
+  "domain": 2,
+  "task": "2.3",
+  "type": "single",
+  "stem": "An extraction service forces a single tool with `tool_choice` of type `tool` to guarantee structured output. After the configured model ID was switched to a newer model, every request returns HTTP 400 `invalid_request_error` naming `tool_choice`. The schema and prompts are unchanged. Which fix keeps the output guarantees?",
+  "options": [
+   "Retry with exponential backoff, since validation errors that follow a model switch clear once the new model is warm.",
+   "Use `tool_choice` `auto` with strict tool use and an explicit instruction, or structured outputs for fixed JSON.",
+   "Set `tool_choice` to `none` and parse the JSON out of the model's free-text reply with a tolerant parser.",
+   "Pin an older `anthropic-version` header so that the newer model accepts the request shape the service used before."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Several newer models reject forced tool use (`any` or a named tool) with a 400, and the migration guidance is to use `auto` with an explicit instruction and strict tools, or structured outputs when the response itself must match a schema. The error is a deterministic validation failure, so backoff is pointless, free-text parsing gives up the guarantee, and the API version header does not restore a parameter the model does not support.",
+  "ref": {
+   "title": "Claude Fable 5.2 and Claude Mythos 5.2 migration guide",
+   "url": "https://platform.claude.com/docs/en/models/fable-5-2/migration-guide"
+  },
+  "ref2": {
+   "title": "Claude API errors",
+   "url": "https://platform.claude.com/docs/en/api/errors"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "b-039",
+  "scenario": 3,
+  "domain": 2,
+  "task": "2.3",
+  "type": "multi",
+  "stem": "A team moved a summarisation service from a model where thinking was off unless requested to a newer model on which thinking is always on, changing only the model ID. In canary traffic every response fails in the parser that reads `content[0].text`, and after a hotfix `stop_reason: \"max_tokens\"` appears on 9% of responses, up from 0.4%. Which two changes belong in the migration? (Select TWO.)",
+  "options": [
+   "Send `thinking: {\"type\": \"disabled\"}` on every request in order to restore the old response shape.",
+   "Select content blocks by `type` instead of by position, as thinking blocks can precede the text.",
+   "Add a retry that resends any response whose first block is not text until the order comes back right.",
+   "Revisit `max_tokens` and the effort level, because thinking tokens now share the output budget.",
+   "Lower `max_tokens` so that the model has less room to think before it starts writing the answer."
+  ],
+  "answer": [
+   1,
+   3
+  ],
+  "explanation": "On these models a request runs with adaptive thinking, responses can carry thinking blocks before text, and `max_tokens` covers thinking plus response text. The migration guide therefore says to select blocks by type and to revisit `max_tokens`, lowering effort where less thinking is wanted. Disabling thinking returns a 400 on a model where it is always on, retries will not reorder blocks, and a smaller budget makes truncation more frequent.",
+  "ref": {
+   "title": "Claude Fable 5.2 and Claude Mythos 5.2 migration guide",
+   "url": "https://platform.claude.com/docs/en/models/fable-5-2/migration-guide"
+  },
+  "check": "corrected",
+  "note": "Wording only: the correct option was the longest (or tied longest), so it was shortened; facts unchanged."
+ },
+ {
+  "id": "b-040",
+  "scenario": 5,
+  "domain": 2,
+  "task": "2.3",
+  "type": "single",
+  "stem": "A service pins a dateless model ID. Its nightly regression suite shows a small but consistent shift in output formatting starting on one date, with no deployment on the team's side. An engineer argues that the provider must have updated the model behind the ID, and that the suite becomes unnecessary once a dated ID is pinned. Which position is correct?",
+  "options": [
+   "Dateless IDs are evergreen aliases that move to the newest version, so switch to a dated ID in order to stop the drift.",
+   "The shift must be sampling noise since nothing changed on either side, so widen the suite's tolerance and move on.",
+   "Model weights behind an ID are refreshed periodically, so schedule the suite to re-baseline after each refresh.",
+   "The ID is a fixed snapshot but serving infrastructure can change, so keep continuous evals and report the shift."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "From the 4.6 generation a dateless ID is the canonical ID of one fixed snapshot, not a moving alias, and weights are not updated under an existing ID. The serving infrastructure around the model can change, though, and can occasionally produce small behaviour differences, which is why pinning does not replace continuous regression evaluation. A consistent shift from a specific date is a signal to investigate and report, not noise to tolerate.",
+  "ref": {
+   "title": "Model IDs and versioning",
+   "url": "https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "b-041",
+  "scenario": 5,
+  "domain": 2,
+  "task": "2.3",
+  "type": "single",
+  "stem": "A gateway routes to the Claude API with a partner-operated cloud platform as secondary. The team tracks model retirements only through the emails Anthropic sends about the Claude API. During a failover test the secondary rejects the configured model, which is still active on the Claude API. Which process change prevents this?",
+  "options": [
+   "Track lifecycle dates per platform in the routing inventory, as partner platforms set their own, and test routes.",
+   "Subscribe more of the team to the deprecation emails so that any notices about the secondary platform are not missed.",
+   "Use the same model ID string on both platforms so that retirement on one of them implies retirement on the other.",
+   "Rely on the published notice period, which guarantees that the secondary cannot retire a model before the primary."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "Retirement dates in the deprecation documentation apply to Anthropic-operated platforms; partner-operated platforms set their own schedules, so a model's status can differ between a primary and a secondary. The documentation also says cloud platform users should check which dates apply instead of relying on email. A per-platform inventory with regular route tests catches the divergence, whereas more subscribers, matching ID strings or the notice period for one platform do not.",
+  "ref": {
+   "title": "Model deprecations",
+   "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "b-042",
+  "scenario": 7,
+  "domain": 2,
+  "task": "2.3",
+  "type": "single",
+  "stem": "An organisation routes Claude Code through an internal gateway that forwards only an allowlisted set of `anthropic-*` headers and known body fields to an Anthropic-format upstream. After a client release, developers see HTTP 400 errors containing `Extra inputs are not permitted`, and some newer capabilities are silently unavailable. Which change to the gateway is correct?",
+  "options": [
+   "Add each newly observed header and field to the allowlist after every client release, once developers report failures.",
+   "Strip every `anthropic-beta` header at the gateway so that the upstream never sees a capability it might reject.",
+   "Pin developers to the previous client release until the gateway team has reviewed the new request fields.",
+   "Forward `anthropic-*` headers and body fields unchanged as open lists, keeping beta headers with paired fields."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "New capabilities arrive as new beta header values and body fields that travel as pairs; a gateway that strips the header while passing the body causes 400 errors, and stripping header-only capabilities makes them silently unavailable. The compatibility guidance for an Anthropic-format upstream is to pass headers and body fields through unchanged instead of allowlisting what is seen today. Chasing each release, removing all beta headers or freezing clients keeps the gateway as the point of breakage.",
+  "ref": {
+   "title": "Claude Code gateway compatibility guide",
+   "url": "https://code.claude.com/docs/en/llm-gateway-protocol"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "b-043",
+  "scenario": 5,
+  "domain": 2,
+  "task": "2.3",
+  "type": "single",
+  "stem": "A new system prompt version is rolled out to a 2% canary. After a day the canary shows 2.6 times the input cost per request and a slower time to first token than control, and the team is about to roll back on cost grounds. `usage` shows cache reads on 85% of control requests but 9% of canary requests; canary requests arrive further apart than the default cache lifetime, which the prefix uses. What should the team conclude?",
+  "options": [
+   "The new prompt is inherently more expensive, so roll back and shorten it before the next rollout attempt is made.",
+   "The canary is being routed to a different model, so audit the routing table before reading any of the metrics.",
+   "The gap is largely a cold-cache effect of thin canary traffic, so compare cache-adjusted metrics or widen it.",
+   "Caching is switched off for new prompt versions during the first day, so wait 24 hours and then compare again."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "A changed system prompt has its own cache entry, and with the default lifetime an entry survives only while requests keep refreshing it; a thin canary slice lets it expire between requests, so most canary calls pay for a cache write and wait longer. The cost and latency gap is therefore an artefact of the traffic split, not evidence about the prompt at full traffic. The comparison should control for cache state, for example with a larger slice or the longer cache duration, before any rollback decision.",
+  "ref": {
+   "title": "Prompt caching",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+  },
+  "check": "corrected",
+  "note": "Stem said canary requests were \"several minutes apart\", which need not exceed the default cache lifetime; it now says the gap is longer than that lifetime so the evidence supports the cold-cache reading."
+ },
+ {
+  "id": "b-044",
+  "scenario": 1,
+  "domain": 2,
+  "task": "2.3",
+  "type": "multi",
+  "stem": "A support agent's system prompt is edited directly in a shared configuration store. A drop in resolution rate was noticed three days after it began; nobody could say which of five edits that week caused it, logs do not record which prompt text served a request, and restoring the old text meant searching chat history. Which two practices should the team adopt? (Select TWO.)",
+  "options": [
+   "Restrict edit access to two senior engineers so that fewer prompt changes are made in any given week.",
+   "Store prompts as immutable versions in source control and log the version ID with every request.",
+   "Add a line to the system prompt asking the model to report whenever its instructions have changed.",
+   "Schedule prompt edits for Friday evenings, when traffic is lowest and a regression affects fewer users.",
+   "Release each version to a small traffic share behind eval and metric gates, with one-step rollback."
+  ],
+  "answer": [
+   1,
+   4
+  ],
+  "explanation": "The incident had three gaps: no record of what changed, no link between a request and the prompt that served it, and no quick way back. Immutable versions with the version ID in logs make regressions attributable, and a staged rollout gated by evaluations and live metrics catches a bad version on a small share of traffic and makes rollback a single step. Fewer editors or quieter release windows reduce exposure without adding traceability or detection, and the model cannot audit its own configuration.",
+  "ref": {
+   "title": "A postmortem of three recent issues",
+   "url": "https://www.anthropic.com/engineering/a-postmortem-of-three-recent-issues"
+  },
+  "check": "corrected",
+  "note": "Wording only: the correct option was the longest (or tied longest), so it was shortened; facts unchanged."
+ },
+ {
+  "id": "b-045",
+  "scenario": 5,
+  "domain": 2,
+  "task": "2.3",
+  "type": "single",
+  "stem": "Two deployment pipelines update the system prompt of the same Claude Managed Agents agent: a scheduled revision and an urgent hotfix. Both ran in the same minute, both update calls omitted the `version` field, and afterwards the hotfix text was gone with no error reported by either pipeline. Which change prevents silent overwrites?",
+  "options": [
+   "Run the hotfix pipeline twice in a row so that its write is always the last one applied to the agent.",
+   "Send the `version` last read with each update, and on a 409 re-read the agent and reapply the change.",
+   "Create a new agent for every prompt change so that two pipelines never update the same resource.",
+   "Add a delay of several minutes to the scheduled pipeline so that it can never overlap with a hotfix."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "When an update omits `version`, it applies whatever the agent's current version is, and two updates to the same field resolve as last write wins. Supplying the version that was last read makes the update conditional: if the agent has moved on, the API returns a 409 and the pipeline can re-read and merge instead of overwriting. Repeating or delaying writes leaves the race in place, and a new agent per change discards the versioned history the resource provides.",
+  "ref": {
+   "title": "Define your agent",
+   "url": "https://platform.claude.com/docs/en/managed-agents/agent-setup"
+  },
+  "check": "confirmed"
+ }
+]

@@ -1,0 +1,652 @@
+[
+ {
+  "id": "f-001",
+  "scenario": 2,
+  "domain": 1,
+  "task": "1.1",
+  "type": "single",
+  "stem": "A prototype agent built on a self-hosted harness executes model-written shell commands directly on the application server, which also holds production credentials. The team has no capacity to build and operate isolation itself. What should the team do?",
+  "options": [
+   "Keep the harness and add a system prompt rule forbidding commands that read secrets.",
+   "Move to a managed agent runtime that runs each session inside an isolated sandbox.",
+   "Keep the harness and have a second model review each command before it is executed.",
+   "Keep the harness and filter each command against a regex list of dangerous patterns."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "With a self-hosted harness the team owns isolation, and model-written commands running beside production credentials is the real exposure. A managed, sandboxed runtime supplies that isolation without the team having to operate it. A prompt rule, a reviewing model and a regex filter all reduce the odds of a bad command but leave it running on the same host when one gets through.",
+  "ref": {
+   "title": "Claude Managed Agents overview",
+   "url": "https://platform.claude.com/docs/en/managed-agents/overview"
+  },
+  "ref2": {
+   "title": "Cloud environment setup",
+   "url": "https://platform.claude.com/docs/en/managed-agents/environments"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "f-002",
+  "scenario": 4,
+  "domain": 1,
+  "task": "1.1",
+  "type": "single",
+  "stem": "A bank uses Claude to help assess loan applications. Regulators require every case to pass through the same approved steps in the same order, with a record of what each step decided, and a wrong decision is costly. Which design fits?",
+  "options": [
+   "An autonomous agent with a tool per step, told in its prompt to follow the approved order.",
+   "An autonomous agent that plans its own steps, with its full transcript kept for auditors.",
+   "A single large prompt that performs all of the steps at once and returns one final decision.",
+   "A fixed workflow: coded steps with a Claude call at each one, and each step's result logged."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Low error tolerance and an audit requirement both favour a fixed workflow, because the code guarantees the order of steps and each step leaves its own record. An agent told to follow the order may still deviate, and a transcript of a self-planned run does not show that the approved process was followed. One large prompt gives no per-step record at all.",
+  "ref": {
+   "title": "Prompting best practices",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "f-003",
+  "scenario": 7,
+  "domain": 1,
+  "task": "1.1",
+  "type": "single",
+  "stem": "An internal tool drafts answers to engineers' questions about a large codebase. Its rigid five-step pipeline fails whenever a question needs a different search path. The engineer reads each draft before using it, so an occasional poor one costs little, and nothing has to be audited. What should the team do?",
+  "options": [
+   "Replace the pipeline with an agent that chooses its own searches, within a turn limit.",
+   "Keep the pipeline and add a new fixed branch for each kind of question that has failed.",
+   "Keep the pipeline and require a second engineer to sign off each draft before it is used.",
+   "Keep the pipeline and move every step to the most capable model with a larger budget."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "The path differs per question, mistakes are cheap and a person already checks the output, which is where an agent's flexibility is worth its unpredictability. Adding branches chases an open-ended set of cases. A second sign-off adds cost without fixing the failures, and a stronger model still cannot leave the fixed path.",
+  "ref": {
+   "title": "How the agent loop works",
+   "url": "https://code.claude.com/docs/en/agent-sdk/agent-loop"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "f-004",
+  "scenario": 5,
+  "domain": 1,
+  "task": "1.3",
+  "type": "single",
+  "stem": "A trace of a report-writing agent shows a writer step and a reviewer step exchanging drafts fourteen times. In each round the reviewer raises a new minor point, and the run ends only when the token budget is exhausted. What is missing?",
+  "options": [
+   "A subagent boundary: the reviewer should run in its own context and return a summary.",
+   "A routing step: each draft should first be classified and sent to a specialist reviewer.",
+   "A termination condition: clear acceptance criteria for the reviewer and a cap on rounds.",
+   "A parallel fan-out: several reviewers should assess each draft at once and vote on it."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "The trace shows an evaluator-optimiser loop with no way to finish: the reviewer has no definition of good enough and nothing limits the rounds. Clear acceptance criteria plus a maximum number of rounds ends the loop. Isolating the reviewer, routing drafts or adding more reviewers changes who reviews, not when the reviewing stops.",
+  "ref": {
+   "title": "Define outcomes",
+   "url": "https://platform.claude.com/docs/en/managed-agents/define-outcomes"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "f-005",
+  "scenario": 7,
+  "domain": 3,
+  "task": "3.2",
+  "type": "single",
+  "stem": "A repository has a convention that handlers under `src/api/` must use the shared error wrapper. It is two sentences long, should apply whenever Claude Code works on those files, and is irrelevant elsewhere. Where should it go?",
+  "options": [
+   "A Skill with a description about API handlers, so Claude loads it when it seems relevant.",
+   "A slash command that developers run each time before asking for changes to a handler.",
+   "A subagent for API work whose system prompt contains the convention and nothing else.",
+   "A rules file scoped by path to `src/api/`, so it loads when those files are in play."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "A short convention that must always apply to one part of the tree is what a path-scoped rules file is for: it loads with those files and stays out of context otherwise. A Skill is meant for a longer procedure and depends on Claude judging it relevant. A slash command relies on people remembering to run it, and a subagent is for isolating work, not for holding a standing convention.",
+  "ref": {
+   "title": "How Claude remembers your project",
+   "url": "https://code.claude.com/docs/en/memory"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "f-006",
+  "scenario": 7,
+  "domain": 3,
+  "task": "3.2",
+  "type": "single",
+  "stem": "A platform team maintains three Skills, a review subagent, two hooks and an MCP server configuration for Claude Code. Twelve repositories each hold hand-copied versions that have drifted apart. How should the team share them?",
+  "options": [
+   "Keep the copies and add a CI check that fails when any file differs from the master copy.",
+   "Package them as one versioned plugin that each developer installs from a team marketplace.",
+   "Move all of the content into one large `CLAUDE.md` in a shared repository that others import.",
+   "Ask each developer to keep the files in a user-level `.claude` directory and update by hand."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "A plugin bundles Skills, subagents, hooks and MCP configuration into one versioned unit that can be installed and updated from a marketplace, which removes the copies that drift. A CI check detects drift but keeps twelve copies to maintain. `CLAUDE.md` holds instructions, not hooks or subagents, and hand-managed user directories drift in the same way.",
+  "ref": {
+   "title": "Plugins overview",
+   "url": "https://code.claude.com/docs/en/plugins/overview"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "f-007",
+  "scenario": 5,
+  "domain": 4,
+  "task": "4.1",
+  "type": "single",
+  "stem": "A product's stated goal is that billing answers resolve the customer's question without a hand-off to a person. The eval scores each answer by text overlap with a reference reply, and the score barely differs between good and bad releases. What should the team do?",
+  "options": [
+   "Keep the overlap metric and write several more reference replies for every test question.",
+   "Keep the overlap metric and triple the number of test cases to reduce noise in the score.",
+   "Grade what the goal states: whether each answer resolves the question, against a rubric.",
+   "Swap the overlap metric for average answer length and latency, which are easy to track."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "An eval is only useful if its score moves with the quality the product is meant to deliver, and text overlap does not measure whether a question was resolved. A rubric built from the stated goal does. More references or more cases refine a measure of the wrong thing, and length and latency are even further from the goal.",
+  "ref": {
+   "title": "Define success criteria and build evaluations",
+   "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "f-008",
+  "scenario": 5,
+  "domain": 4,
+  "task": "4.1",
+  "type": "multi",
+  "stem": "A team has written an LLM judge that scores answer helpfulness and wants to use it as a release gate. Which two steps should come before the team trusts its scores? (Select TWO.)",
+  "options": [
+   "Have people label a sample of outputs, then measure how often the judge agrees with them.",
+   "Run the judge several times on each output and keep whichever score is the most favourable.",
+   "Where judge and people disagree, refine the rubric and re-check agreement on new samples.",
+   "Have the judge reuse the product's own system prompt so that both share a single standard.",
+   "Ask the judge for a confidence figure and discard every score that falls below a cut-off."
+  ],
+  "answer": [
+   0,
+   2
+  ],
+  "explanation": "A model grader has to be calibrated against human labels: measure agreement on a labelled sample, then fix the rubric where they differ and confirm on cases it has not seen. Keeping the most favourable of several runs pushes scores upwards without making them more valid. The product's prompt is not a grading rubric, and self-reported confidence is no substitute for checking against people.",
+  "ref": {
+   "title": "Define success criteria and build evaluations",
+   "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+  },
+  "check": "corrected",
+  "note": "Current models reject non-default temperature values, so the temperature-based wrong option was replaced with another plausible wrong option."
+ },
+ {
+  "id": "f-009",
+  "scenario": 5,
+  "domain": 4,
+  "task": "4.1",
+  "type": "single",
+  "stem": "Each release is evaluated on a fresh random sample of last week's production traffic, graded by a model. Scores rise and fall between releases and nobody can tell whether the product or the sample changed. What should the team add?",
+  "options": [
+   "A fixed, versioned golden set of representative cases with expert-checked answers.",
+   "A much larger random sample each week, so that the sampling noise shrinks towards nothing.",
+   "A second model grader, averaging the two graders' scores for each sampled conversation.",
+   "A tighter output format for the product, so that its replies are easier to grade reliably."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "Comparing releases needs the inputs held constant, which is the purpose of a golden set: the same curated cases with verified expected results every time. A larger sample still shifts with whatever users asked that week. A second grader and a tighter output format address grading variance, not the changing test inputs.",
+  "ref": {
+   "title": "Define success criteria and build evaluations",
+   "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+  },
+  "check": "corrected",
+  "note": "Current models reject non-default temperature values, so the temperature-based wrong option was replaced with another plausible wrong option."
+ },
+ {
+  "id": "f-010",
+  "scenario": 5,
+  "domain": 4,
+  "task": "4.1",
+  "type": "single",
+  "stem": "A support agent must never call `issue_refund` for more than the order's value. The eval grades the wording of the final reply and passes, yet a production trace shows an oversized refund. What test is missing?",
+  "options": [
+   "A larger quality eval with more final replies graded by the model judge for helpfulness.",
+   "A unit test of the refund API confirming that it returns the right fields for valid input.",
+   "A latency and token-usage check confirming that each run stays inside its cost budget.",
+   "A behavioural test that asserts on the agent's tool calls and arguments over many runs."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "The rule is about what the agent does, so the test has to inspect its actions: the tool calls and their arguments, run several times because behaviour varies between runs. Grading more final replies still looks only at the text. A unit test of the API checks the tool and not the agent's decision, and cost checks are unrelated to the rule.",
+  "ref": {
+   "title": "Test plugins with evals",
+   "url": "https://code.claude.com/docs/en/plugin-evals"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "f-011",
+  "scenario": 7,
+  "domain": 4,
+  "task": "4.2",
+  "type": "single",
+  "stem": "A nightly unattended agent is told to fix lint errors and commit. Traces show it finds the errors, then ends its turn with 'Would you like me to apply these fixes?' and makes no edits. It has permission to edit files. What is the failure and the fix?",
+  "options": [
+   "Refusal: reword the task so that it no longer triggers the model's safety behaviour.",
+   "Under-acting: state in the prompt that it should make the changes without asking.",
+   "Hallucination: ground the agent by attaching the linter's full output to the request.",
+   "Context loss: enable compaction so that the original instruction is not dropped."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "The agent understood the task and was willing to do it, but stopped to ask instead of acting, which is under-acting. Telling it plainly that nobody is present and it should apply the changes itself closes the gap. It did not decline, invent anything or forget the instruction, so the other fixes address failures that did not happen.",
+  "ref": {
+   "title": "Prompting best practices",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "f-012",
+  "scenario": 2,
+  "domain": 4,
+  "task": "4.2",
+  "type": "single",
+  "stem": "A chat backend asks in its prompt for each reply as a JSON object with `answer` and `sources`. Early turns comply, but after thirty turns replies arrive as prose with the JSON inside a markdown code fence. The facts are still correct. What is the failure and the fix?",
+  "options": [
+   "Hallucination: ground the model with retrieved documents and ask it to quote before answering.",
+   "Context loss: summarise the older turns so that facts from early in the chat stay in history.",
+   "Refusal: add context about the legitimate use so that the model stops declining the task.",
+   "Format drift: enforce the shape with structured outputs or a tool schema, not a prompt line."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "The content is right and only the shape has slipped over a long conversation, which is format drift. A prompt instruction is a preference that can weaken as the conversation grows, while structured outputs or a tool schema constrain the shape on every turn. Nothing was invented, forgotten or declined, so grounding, summarising and reassurance do not apply.",
+  "ref": {
+   "title": "Increase output consistency",
+   "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/increase-consistency"
+  },
+  "ref2": {
+   "title": "Structured outputs",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "f-013",
+  "scenario": 1,
+  "domain": 4,
+  "task": "4.2",
+  "type": "single",
+  "stem": "A customer says in turn 2 that they are on the Enterprise plan. At turn 40 the assistant quotes Starter plan limits. The logged request for turn 40 shows the history starting at turn 25. A colleague wants to add a 'do not guess' instruction to stop the 'hallucination'. What is the better diagnosis and fix?",
+  "options": [
+   "Hallucination: instruct the model not to guess and to answer only when it is fully certain.",
+   "Format drift: restate the required reply structure at the end of each user message.",
+   "Context loss: carry key facts forward in a pinned summary when older turns are dropped.",
+   "Under-acting: tell the model to look up the plan itself instead of asking the customer."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "The request log shows the fact was no longer in the history the model received, so this is context loss caused by the windowing, not invention. Keeping key facts in a pinned summary that survives trimming fixes it. An instruction not to guess cannot restore information that was never sent, and the reply's format and the model's willingness to act are not the problem.",
+  "ref": {
+   "title": "Compaction",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/compaction"
+  },
+  "check": "corrected",
+  "note": "Current models reject non-default temperature values, so the colleague's proposed fix and the matching wrong option now use a 'do not guess' instruction instead of lowering the temperature."
+ },
+ {
+  "id": "f-014",
+  "scenario": 5,
+  "domain": 6,
+  "task": "6.1",
+  "type": "single",
+  "stem": "A long-running research agent has old tool results cleared automatically once its context grows large. Traces show that afterwards it repeats searches it has already run, because the findings went with the cleared results. What should you change?",
+  "options": [
+   "Stop clearing results and let the whole history build up until the window is full.",
+   "Clear the most recent tool results instead, and keep the oldest ones in the context.",
+   "Have the agent write its key findings to a notes file before old results are cleared.",
+   "Raise the output token limit so that the agent can restate its findings in every reply."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Pruning old tool outputs is sound, but what was learned from them has to be kept somewhere that survives the pruning, such as a notes or memory file. Keeping everything brings back the context pressure that clearing was meant to relieve. Clearing recent results removes what the agent is working on now, and restating findings in every reply spends tokens without making them durable.",
+  "ref": {
+   "title": "Context editing",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/context-editing"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "f-015",
+  "scenario": 7,
+  "domain": 6,
+  "task": "6.1",
+  "type": "single",
+  "stem": "A Claude Code session on a large migration has been compacted three times. Claude now misremembers earlier decisions and has gone back to an approach that was abandoned. Progress is recorded in a checklist file and in git commits. What should the developer do?",
+  "options": [
+   "Compact the session a fourth time, with instructions to keep more detail about decisions.",
+   "Continue in the same session and paste the abandoned approach back in as a warning.",
+   "Switch the session to the most capable model so that it copes better with the summary.",
+   "Start a fresh session and have it read the checklist and recent commits to carry on."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Each compaction summarises a summary, and once the result is misleading the session is working from bad context. Because the real state lives in the checklist and in git, a fresh session can rebuild an accurate picture from those. Another compaction or more pasted text builds on the degraded summary, and a stronger model is still reading the same distorted history.",
+  "ref": {
+   "title": "Prompting best practices",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "f-016",
+  "scenario": 1,
+  "domain": 6,
+  "task": "6.2",
+  "type": "single",
+  "stem": "A regression eval shows a support bot breaking its 'never discuss competitor pricing' rule in 15% of cases. The application prepends that rule and the persona to every user message, mixed in with the customer's own text. What should the team do?",
+  "options": [
+   "Repeat the rule three times in capitals in each user message, then ship the change at once.",
+   "Move the standing rules into the system prompt, then re-run the whole regression eval.",
+   "Move the rule to the end of each user message, then re-test only the failing cases.",
+   "Keep the placement and move to a larger model, then re-run the full regression eval."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Standing rules and persona belong in the system prompt, separate from the per-turn customer text, and the whole eval must be re-run because a prompt change can fix one case and break another. Shouting the rule tends to cause over-application and shipping without a re-run proves nothing. Re-testing only the failures misses new regressions, and a larger model does not change where the rule sits.",
+  "ref": {
+   "title": "Prompting best practices",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+  },
+  "check": "corrected",
+  "note": "Current models reject non-default temperature values, so the temperature-based wrong option was replaced with another plausible wrong option."
+ },
+ {
+  "id": "f-017",
+  "scenario": 4,
+  "domain": 6,
+  "task": "6.2",
+  "type": "single",
+  "stem": "A regression eval for a ticket summariser fails on one slice: tickets that raise two issues get a summary of only the first. The prompt says 'summarise the ticket' and has no examples. What revision should the team try first?",
+  "options": [
+   "Require one line per issue, add varied multi-issue examples, then re-run the whole eval.",
+   "Raise `max_tokens` so that summaries have room for a second issue, then re-run the eval.",
+   "Move every ticket to the most capable model, then re-run the slice that was failing.",
+   "Add 'be thorough and do not miss anything' to the prompt, then re-run the failing slice."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "The eval exposed a gap in the instructions: nothing says a ticket can hold several issues or what the output should look like when it does. An explicit output constraint with a few varied examples closes that gap, and the full eval confirms nothing else regressed. The summaries are not being cut off, a model change is a costly first move, and a vague exhortation gives the model nothing concrete to follow.",
+  "ref": {
+   "title": "Prompting best practices",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "f-018",
+  "scenario": 1,
+  "domain": 6,
+  "task": "6.4",
+  "type": "single",
+  "stem": "A tool writes research briefs from ten supplied source documents. Reviewers find sentences that sound right but are supported by none of the sources. Which added step most directly addresses this?",
+  "options": [
+   "Have Claude rate its confidence in each claim and remove those rated below a threshold.",
+   "Tell Claude in capitals to be accurate and to keep close to the wording of the sources.",
+   "Ask Claude to write a longer brief so that each claim is explained in greater detail.",
+   "Have Claude find a supporting quote for each claim and remove any claim that has none."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Requiring a supporting quote for every claim, and retracting claims without one, ties each sentence to the supplied sources and removes the ones that are not grounded. Self-rated confidence is not evidence of support. A forceful instruction to be accurate gives Claude no way of checking support, and a longer brief gives more room for them.",
+  "ref": {
+   "title": "Reduce hallucinations",
+   "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+  },
+  "check": "corrected",
+  "note": "Current models reject non-default temperature values, so the temperature-based wrong option was replaced with another plausible wrong option."
+ },
+ {
+  "id": "f-019",
+  "scenario": 5,
+  "domain": 6,
+  "task": "6.4",
+  "type": "multi",
+  "stem": "A policy assistant answers from supplied documents. When a question is not covered it produces a plausible answer anyway, and the eval set contains only answerable questions. Which two changes should the team make? (Select TWO.)",
+  "options": [
+   "Add more answerable questions to the eval set so that the average score is more stable.",
+   "Tell Claude to say that the documents do not contain the answer when that is the case.",
+   "Tell Claude to answer every question in full so that users are never left without help.",
+   "Add unanswerable questions to the eval set, with 'not found' as the expected result.",
+   "Supply the documents twice so that Claude attends more closely to what they contain."
+  ],
+  "answer": [
+   1,
+   3
+  ],
+  "explanation": "Claude needs explicit permission, and a defined way, to say the documents do not hold the answer, and the eval must include unanswerable questions or the behaviour is never measured. More answerable questions leave the blind spot in place. Insisting on a full answer every time pushes towards invention, and duplicating the documents adds cost rather than grounding.",
+  "ref": {
+   "title": "Reduce hallucinations",
+   "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+  },
+  "ref2": {
+   "title": "Define success criteria and build evaluations",
+   "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+  },
+  "check": "corrected",
+  "note": "Current models reject non-default temperature values, so the temperature-based wrong option was replaced with another plausible wrong option."
+ },
+ {
+  "id": "f-021",
+  "scenario": 4,
+  "domain": 6,
+  "task": "6.4",
+  "type": "single",
+  "stem": "A help centre has forty short articles that together fit comfortably in the context window and change monthly. A retrieval pipeline over them sometimes fails to fetch the article that holds the answer. What should the team consider first?",
+  "options": [
+   "Keep retrieval and split the articles into much smaller chunks with a larger overlap.",
+   "Keep retrieval and fine-tune a custom embedding model on the forty help articles.",
+   "Put all forty articles in the prompt and cache that prefix, dropping retrieval.",
+   "Keep retrieval and let Claude answer from general knowledge when nothing is fetched."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "When the whole knowledge base fits in context, including it removes retrieval misses altogether, and prompt caching keeps the repeated prefix affordable since it changes only monthly. Re-chunking and a custom embedding model add effort to a step that is not needed at this size. Falling back to general knowledge gives up grounding exactly when it matters.",
+  "ref": {
+   "title": "Prompt caching",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "f-022",
+  "scenario": 4,
+  "domain": 6,
+  "task": "6.4",
+  "type": "single",
+  "stem": "A legal research product must answer from 300,000 case documents, with more added every day. A prototype that loads documents into the prompt can hold only a tiny fraction of them and is very costly per request. What design fits?",
+  "options": [
+   "Retrieve the most relevant passages for each question and pass them in with source ids.",
+   "Summarise every document to one line and place all of those summaries in the prompt.",
+   "Load a different random subset of documents on each request and cache that prefix.",
+   "Rely on the model's training knowledge of case law and leave the documents out entirely."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "A corpus far larger than the context window, and growing daily, calls for retrieval: fetch the relevant passages per question and keep their source ids so answers can be cited. One-line summaries lose the detail legal answers depend on. A random subset will usually miss the relevant case, and answering from training knowledge abandons grounding in the firm's own documents.",
+  "ref": {
+   "title": "Search results",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/search-results"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "f-023",
+  "scenario": 2,
+  "domain": 6,
+  "task": "6.4",
+  "type": "single",
+  "stem": "A compliance tool asks Claude, in the prompt, to quote the passage that supports each statement. Reviewers find a few quotes that do not appear anywhere in the supplied PDF. What is the most reliable fix on the Claude API?",
+  "options": [
+   "Add an instruction in capitals that every quotation must be copied exactly from the PDF.",
+   "Ask Claude to add a page number to each quote so that reviewers can find it more quickly.",
+   "Send the PDF twice in the request so that the model attends more closely to its wording.",
+   "Enable citations on the document block, so cited text is extracted from the source."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "With the citations feature enabled on a document, the cited text and its location are taken from the supplied source, not written out by the model, so a citation cannot contain wording that is not in the document. A stronger instruction still leaves the model generating the quote. A page number can be invented along with the quote, and duplicating the document only adds cost.",
+  "ref": {
+   "title": "Citations",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/citations"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "f-024",
+  "scenario": 1,
+  "domain": 6,
+  "task": "6.4",
+  "type": "single",
+  "stem": "A retailer's supplied policy says returns are accepted for 14 days. The assistant sometimes tells customers 30 days, a figure common elsewhere that appears nowhere in the documents. What should the system prompt say?",
+  "options": [
+   "Answer from general knowledge first, and use the documents to add any further detail.",
+   "Answer only from the supplied documents, and do not add facts from general knowledge.",
+   "Answer with whichever figure is more generous when two sources appear to disagree.",
+   "Answer briefly, and suggest that the customer telephones the shop to confirm details."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "The model is filling in from what is typical elsewhere, so it must be told that the supplied documents are the only source of facts for its answers. Putting general knowledge first makes the problem worse. Preferring the generous figure institutionalises the error, and sending customers to the telephone avoids the question the documents already answer.",
+  "ref": {
+   "title": "Reduce hallucinations",
+   "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "f-025",
+  "scenario": 6,
+  "domain": 6,
+  "task": "6.4",
+  "type": "single",
+  "stem": "Twelve supplier contracts are concatenated into one block of text in the prompt. Answers are accurate in substance but often attribute a clause to the wrong supplier's contract. What should you change?",
+  "options": [
+   "Shuffle the order of the contracts on each request so that no one supplier is favoured.",
+   "Place the question before the contracts so that Claude reads them with it in mind.",
+   "Wrap each contract in its own tagged document with its source name, and cite by name.",
+   "Ask Claude to answer without naming any supplier, so that no attribution can be wrong."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Without boundaries or source labels Claude cannot reliably tell where one contract ends and the next begins, so its citations have nothing firm to point at. Separate tagged documents with source metadata give each passage an identity to cite. Shuffling and moving the question do not add boundaries, and removing attribution hides the problem from users who need to know which contract applies.",
+  "ref": {
+   "title": "Prompting best practices",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "f-026",
+  "scenario": 3,
+  "domain": 8,
+  "task": "8.1",
+  "type": "single",
+  "stem": "An MCP `get_order` tool returns the order service's raw 6 KB JSON response, including internal flags, audit fields and nested warehouse data. The agent only ever needs status, items and delivery date, and long sessions run short of context. What should the tool return?",
+  "options": [
+   "Only the fields the agent acts on, clearly named, with more detail available on request.",
+   "The same raw payload, compressed and base64-encoded so that it takes up fewer characters.",
+   "The same raw payload, with a description telling Claude which of the fields to ignore.",
+   "Only a success flag, leaving Claude to ask the customer for the details of their order."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "A tool result should carry what the agent needs for its next step and little else, since every extra field costs context on every call and can distract the model. An optional parameter can expose more detail for the rare case that needs it. Encoding the payload makes it unreadable to the model, telling Claude to ignore fields still spends the tokens, and a bare success flag gives it nothing to act on.",
+  "ref": {
+   "title": "Define tools",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "f-027",
+  "scenario": 2,
+  "domain": 8,
+  "task": "8.1",
+  "type": "single",
+  "stem": "A `search_customers` tool returns a list of bare internal record ids. Traces show the agent calling `get_customer` for every id just to work out which match is the person the user meant. How should the result be reshaped?",
+  "options": [
+   "Return the full customer record for every match so that no follow-up call is ever needed.",
+   "Return only the first matching id so that the agent has no choice left to make at all.",
+   "Return the ids in sorted order and explain the id format in the tool's description.",
+   "Return each match's name and a few identifying fields alongside its id for later calls."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "A result is actionable when it lets the agent take the next decision directly: a name and a few distinguishing fields to choose the right match, plus the id to use in the follow-up call. Full records for every match swing to the opposite problem and flood the context. Returning one arbitrary match risks acting on the wrong customer, and sorted opaque ids are no easier to choose between.",
+  "ref": {
+   "title": "Define tools",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"
+  },
+  "check": "corrected",
+  "note": "The docs name UUIDs as an example of stable identifiers to return, so the stem and one option now say bare internal record ids; the tested point (return the fields needed to choose, plus the id) is unchanged."
+ },
+ {
+  "id": "f-028",
+  "scenario": 2,
+  "domain": 8,
+  "task": "8.1",
+  "type": "multi",
+  "stem": "An operations agent has read-only tools and tools that pay suppliers. Staff must approve every tool call, and traces show them clicking 'approve' without reading. Which two changes make the approval step meaningful? (Select TWO.)",
+  "options": [
+   "Ask the model to confirm in its own reply that it has checked that each payment is correct.",
+   "Require approval only for consequential calls such as payments, and let reads run freely.",
+   "Require two approvals for every call, reads included, so that mistakes are caught twice.",
+   "Show the approver the exact payee and amount from the proposed call before it executes.",
+   "Move the approval rule into the system prompt and remove the confirmation screen for staff."
+  ],
+  "answer": [
+   1,
+   3
+  ],
+  "explanation": "Approval works when it is reserved for actions with real consequences and when the person sees exactly what will happen, here the payee and amount in the proposed tool input. Prompting for every read trains people to approve without looking, and doubling the prompts deepens that fatigue. A model confirming its own work, or a rule that lives only in the prompt, is not a human control.",
+  "ref": {
+   "title": "Handle approvals and user input",
+   "url": "https://code.claude.com/docs/en/agent-sdk/user-input"
+  },
+  "ref2": {
+   "title": "Configure permissions",
+   "url": "https://code.claude.com/docs/en/agent-sdk/permissions"
+  },
+  "check": "judgement"
+ }
+]

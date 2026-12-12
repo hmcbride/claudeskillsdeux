@@ -1,0 +1,39 @@
+{
+ "6.1": [
+  "Subagent isolation in a custom or Agent SDK agent (the only subagent question is a Claude Code file survey)",
+  "Choosing between techniques from a trace: when compaction or pruning is enough versus when the criteria for a fresh session are met, in an API agent rather than Claude Code",
+  "Drift without bloat: instructions or persona fading late in a long agent run and the technique that restores them"
+ ],
+ "6.2": [
+  "Zero-shot versus single- or multi-shot choice (a case where examples over-constrain and should be removed, or none are needed)",
+  "Output constraints such as length limits or a fixed response structure as the revision that closes an eval gap",
+  "Input sanitization beyond wrapping in tags: stripping or escaping user text that collides with the prompt delimiters or template variables",
+  "Keeping the gap closed: adding the failing cases to the regression set, and a revision that fixes one slice but regresses another"
+ ],
+ "6.3": [
+  "Defensive parsing of a free-text fallback: extracting JSON from a reply with a preamble or code fence when structured outputs are unavailable, and failing closed",
+  "Handling unexpected but parseable output downstream: unknown values or extra fields, reject or quarantine rather than default silently",
+  "Handling a refusal or safety stop in a structured-output response as its own scenario (only one option in a multi-select mentions it)"
+ ],
+ "6.4": [
+  "Freshness as the deciding factor between full-context and retrieval (data that changes hourly, stale index or stale cached prefix)",
+  "Cost as the deciding factor for a mid-sized corpus: comparing per-request cost of full context with caching against retrieval",
+  "Constructing the request so each answer cites document and location (page or section) when the API citations feature is not used"
+ ],
+ "8.1": [
+  "Choice of execution side: client-executed tool versus server-executed tool, and where the code and credentials must run",
+  "Approval pattern implementation: how the loop pauses on a tool call and resumes or returns a denial result to the model",
+  "Assembling the tool set for performance by scoping tools per task or per agent (only deferred loading and deduplication are covered)"
+ ],
+ "8.2": [
+  "Choosing stdio for a local, single-user server (the only transport-choice question goes from stdio to HTTP)",
+  "Building a server: declaring a tool with its input schema and description in an MCP SDK, and capability declaration at initialisation",
+  "Integrating an MCP server into an Agent SDK agent or custom harness (server configuration and allowing its tools)",
+  "Deploying a remote server: hosting, session state and scaling behind HTTP"
+ ],
+ "8.3": [
+  "Who maintains the capability as the deciding factor (vendor-maintained MCP server versus tools the team owns)",
+  "How Claude discovers and invokes each mechanism as the deciding factor (Skill loaded from its description versus tool definitions always in the request versus MCP tool listing)",
+  "Built-in client-side tools (bash, text editor, computer use, code execution) versus writing a custom tool for the same job"
+ ]
+}

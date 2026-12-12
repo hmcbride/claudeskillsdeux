@@ -1,0 +1,652 @@
+[
+ {
+  "id": "b-001",
+  "scenario": 1,
+  "domain": 2,
+  "task": "2.4",
+  "type": "single",
+  "stem": "At peak hours a chat backend receives 429 responses, and its retry code resends immediately, which makes the failures worse. What should you change?",
+  "options": [
+   "Wait for the time given in the `retry-after` header, then retry with backoff and jitter.",
+   "Raise `max_tokens` on each request, so that fewer follow-up requests are needed per chat.",
+   "Switch every request to streaming, since streamed requests are not counted in the limits.",
+   "Create a second API key in the same workspace and alternate requests between the two keys."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "A 429 means a rate limit was hit, and the `retry-after` header says how long to wait; backoff with jitter stops clients retrying in step. A larger `max_tokens` does not lower the request rate, streaming counts against the same limits, and limits are not applied per key, so a second key in the same workspace shares them.",
+  "ref": {
+   "title": "Rate limits",
+   "url": "https://platform.claude.com/docs/en/api/rate-limits"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "b-002",
+  "scenario": 2,
+  "domain": 2,
+  "task": "2.4",
+  "type": "single",
+  "stem": "A service that is well inside its rate limits occasionally receives HTTP 529 with `overloaded_error` during busy periods. What is the right handling?",
+  "options": [
+   "Ask for a rate limit increase, because a 529 means the organisation has exceeded its quota.",
+   "Correct the request body before resending, because a 529 points to an invalid parameter.",
+   "Retry with exponential backoff and jitter, since the overload is temporary and not yours.",
+   "Rotate the API key and redeploy, because a 529 shows that the credential was rejected."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "529 means the API is temporarily overloaded, which is unrelated to your own quota, request shape or credentials, so the fix is to retry after a growing, randomised delay. Exceeding your quota is a 429, an invalid parameter is a 400, and a rejected credential is a 401.",
+  "ref": {
+   "title": "Claude API errors",
+   "url": "https://platform.claude.com/docs/en/api/errors"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "b-003",
+  "scenario": 4,
+  "domain": 2,
+  "task": "2.4",
+  "type": "multi",
+  "stem": "A team is writing the retry policy for its Messages API client and wants to retry only where the same request can succeed later without being changed. Which two status codes belong in the retry list? (Select TWO.)",
+  "options": [
+   "400, an invalid request body or parameter.",
+   "401, a missing or invalid API credential.",
+   "429, a rate limit that clears after a wait.",
+   "529, a temporary overload on the API side.",
+   "404, an unknown model id or endpoint path."
+  ],
+  "answer": [
+   2,
+   3
+  ],
+  "explanation": "Rate limiting and overload are transient, so the identical request can succeed after a delay. An invalid request, a bad credential and an unknown model or endpoint will fail the same way every time until the request or configuration is fixed, so retrying them only wastes time and quota.",
+  "ref": {
+   "title": "Claude API errors",
+   "url": "https://platform.claude.com/docs/en/api/errors"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "b-005",
+  "scenario": 2,
+  "domain": 2,
+  "task": "2.4",
+  "type": "single",
+  "stem": "A service wraps each SDK call in its own five-attempt retry loop. During an outage, logs show far more than five requests per user action. What is the most likely cause?",
+  "options": [
+   "The API replays each failed request on its side, and every replay is logged as a new one.",
+   "Streaming responses reconnect automatically, and each reconnect is logged as a new request.",
+   "The SDK already retries failed calls itself, so each outer attempt becomes several.",
+   "The loop is resending 400 errors, which the API counts twice against the rate limit."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "The official SDKs retry connection errors, rate limits and server errors a couple of times by default, so an outer loop multiplies the total. Either rely on the SDK's `max_retries` setting or set it to zero and own the policy yourself. The API does not replay requests, streams do not silently reconnect, and 400s are not double counted.",
+  "ref": {
+   "title": "Claude API errors",
+   "url": "https://platform.claude.com/docs/en/api/errors"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "b-006",
+  "scenario": 2,
+  "domain": 2,
+  "task": "2.4",
+  "type": "single",
+  "stem": "A report endpoint makes a non-streaming request with a large `max_tokens` and often fails with a client timeout after several minutes, although shorter reports succeed. What should you do?",
+  "options": [
+   "Stream the response and assemble the final message, so the connection is never idle.",
+   "Add more retries on timeout, so that one attempt finishes inside the existing time limit.",
+   "Cut `max_tokens` to a small value and accept that the long reports will end part way.",
+   "Move the endpoint to its own API key, so the long requests get a separate time allowance."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "Long generations are the case streaming is meant for: data flows throughout, so neither the client nor intermediaries see a silent connection, and the SDK can still hand back the complete message. Retrying repeats the same slow request, a small `max_tokens` truncates the report, and timeouts are not tied to the key.",
+  "ref": {
+   "title": "Claude API errors",
+   "url": "https://platform.claude.com/docs/en/api/errors"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "b-011",
+  "scenario": 1,
+  "domain": 2,
+  "task": "2.3",
+  "type": "single",
+  "stem": "A support bot calls an older model through a short alias, which points to that model's most recent dated snapshot. Its answers changed tone overnight with no deploy on your side. What should you do to prevent a repeat?",
+  "options": [
+   "Set a stop sequence on every request, so that replies always end at the same fixed point.",
+   "Pin a full model ID in configuration and move to a newer one only after your tests.",
+   "Cache the system prompt, so that the model sees an identical prefix on every request.",
+   "Add few-shot examples of the old tone, so that each new release imitates the old one."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "An alias can be pointed at a newer snapshot without any change on your side, whereas a full model ID identifies one fixed snapshot, so behaviour moves only when you choose a new ID after your own tests. For current models the dateless ID is itself the pinned snapshot and is not a moving alias. Stop sequences and caching do not fix which model answers, and examples reduce but do not remove differences between models.",
+  "ref": {
+   "title": "Model IDs and versioning",
+   "url": "https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions"
+  },
+  "check": "corrected",
+  "note": "The stem implied that aliases track the newest release in general; the docs say only some earlier models have aliases (pointing to the latest dated snapshot) and that current dateless model IDs are pinned snapshots, so the stem, answer wording and explanation now say that."
+ },
+ {
+  "id": "b-012",
+  "scenario": 4,
+  "domain": 2,
+  "task": "2.3",
+  "type": "single",
+  "stem": "The model id is hard-coded in eleven services. A migration missed two of them, which then failed when the old model was retired. What should you change?",
+  "options": [
+   "Add a retry to the failing calls, so the two services recover when the old model returns.",
+   "Write the model id into each system prompt, so the model can confirm which version it is.",
+   "Have each service ask the Models API for the newest model at start-up and then use that.",
+   "Read the model id from one shared configuration source, so a change reaches them all."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Treating the model id as configuration with a single source makes a migration one reviewed change rather than a search across codebases. A retired model does not come back, the system prompt does not select the model, and picking the newest model automatically gives up the testing that pinning exists for.",
+  "ref": {
+   "title": "Model deprecations",
+   "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "b-013",
+  "scenario": 4,
+  "domain": 5,
+  "task": "5.2",
+  "type": "single",
+  "stem": "Anthropic announces a retirement date, some months away, for the model your product uses. What is the right plan?",
+  "options": [
+   "Wait for the date, since calls to a retired model are passed to its replacement for you.",
+   "Switch production over today, since a newer model is compatible with the old in every way.",
+   "Run your eval suite on the replacement now, fix regressions, and migrate before the date.",
+   "Keep the old model and add retries, since a retired model still answers at a lower rate."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "After retirement, requests naming the old model fail, so the migration has to be finished beforehand, and prompts and parameters can behave differently on the replacement. Testing early leaves time to fix regressions. Nothing is rerouted automatically, and switching without evaluation risks a silent drop in quality.",
+  "ref": {
+   "title": "Model deprecations",
+   "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "b-015",
+  "scenario": 4,
+  "domain": 7,
+  "task": "7.3",
+  "type": "single",
+  "stem": "Developers' test scripts use the production API key. A runaway test loop used up the month's spend limit and production stopped. What configuration prevents this?",
+  "options": [
+   "One shared key for both, with the test scripts set to run only outside business hours.",
+   "A lower `max_tokens` value in production, so production uses less of the spend limit.",
+   "A longer client timeout in development, so test loops run slowly and spend less money.",
+   "Separate workspaces and keys for development and production, each with a spend limit."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Workspaces separate keys, usage and spend limits, so a development accident is contained and cannot stop production. Scheduling tests, shrinking production output or slowing the test client all leave both environments drawing on the same budget.",
+  "ref": {
+   "title": "Workspaces",
+   "url": "https://platform.claude.com/docs/en/manage-claude/workspaces"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "b-016",
+  "scenario": 4,
+  "domain": 2,
+  "task": "2.3",
+  "type": "single",
+  "stem": "After changing only the model id to a newer model, every request returns 400 and the message names a sampling parameter that the old model accepted. What does this tell you about your configuration?",
+  "options": [
+   "The API key lacks access to the new model, so a new key must be made for that model family.",
+   "Request parameters are model-specific, so keep them with the model id and test both.",
+   "The new model is overloaded, so the same requests will succeed once they are retried later.",
+   "The SDK is caching the old model's settings, so restarting the service will clear the error."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Newer models can reject parameters that older ones accepted, so a model id is not a drop-in value; the parameters that go with it should live in the same configuration entry and be exercised in staging. A missing model is a 404 rather than a 400, overload is a 529, and the SDK does not cache request settings.",
+  "ref": {
+   "title": "Claude Opus 5.5 migration guide",
+   "url": "https://platform.claude.com/docs/en/models/opus-5-5/migration-guide"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "b-019",
+  "scenario": 4,
+  "domain": 2,
+  "task": "2.3",
+  "type": "multi",
+  "stem": "A platform team wants to move a high-traffic route to a newer model with little risk. Which two practices fit? (Select TWO.)",
+  "options": [
+   "Put the model id behind a config flag, so traffic can shift gradually and roll back fast.",
+   "Change the model id in code and deploy to all traffic, then watch for user complaints.",
+   "Run the existing eval set on the new model and compare the results before shifting traffic.",
+   "Leave the old prompts untouched, as prompts always behave the same on a newer model.",
+   "Delete the old model's configuration first, so no request can reach it by mistake."
+  ],
+  "answer": [
+   0,
+   2
+  ],
+  "explanation": "An eval comparison shows regressions before users do, and a flag makes the change gradual and quickly reversible. An all-at-once deploy uses customers as the test, prompts often need adjusting for a new model, and deleting the old configuration removes the rollback path.",
+  "ref": {
+   "title": "Model deprecations",
+   "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "b-020",
+  "scenario": 4,
+  "domain": 2,
+  "task": "2.3",
+  "type": "single",
+  "stem": "A company requires all Claude traffic to pass through its own API gateway for logging. The services use the official SDK. How should they be pointed at the gateway?",
+  "options": [
+   "Add the gateway address to each request in a custom `metadata` field used for routing.",
+   "Edit the hosts file on every server, so the public API hostname resolves to the gateway.",
+   "Replace the SDK with raw HTTP calls, since SDK clients can only reach the public API.",
+   "Set the client's base URL, in code or with `ANTHROPIC_BASE_URL`, for each environment."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "The SDK clients accept a base URL, either as a constructor option or from the `ANTHROPIC_BASE_URL` environment variable, which makes the gateway an ordinary per-environment setting. Request metadata does not route traffic, a hosts-file change is fragile and breaks certificate checks, and there is no need to give up the SDK.",
+  "ref": {
+   "title": "Python SDK",
+   "url": "https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/python"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "b-021",
+  "scenario": 7,
+  "domain": 3,
+  "task": "3.1",
+  "type": "single",
+  "stem": "One developer prefers terse commit messages and a particular way of running tests; the rest of the team does not. Claude Code should follow this for that developer in every repository. Where does the instruction belong?",
+  "options": [
+   "In the repository's root `CLAUDE.md`, which is committed and shared with the whole team.",
+   "In `.claude/settings.json` in the repository, as an entry in the permissions allow list.",
+   "In `~/.claude/CLAUDE.md`, the user-level memory file that applies to all their projects.",
+   "In a managed policy file that the organisation's administrators deploy to every machine."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "User-level memory is loaded for that person in every project and is not shared with anyone else. The project file would impose the preference on the team, settings files hold configuration and permissions rather than working instructions, and managed policy is for organisation-wide rules.",
+  "ref": {
+   "title": "How Claude remembers your project",
+   "url": "https://code.claude.com/docs/en/memory"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "b-022",
+  "scenario": 7,
+  "domain": 3,
+  "task": "3.1",
+  "type": "single",
+  "stem": "A project `CLAUDE.md` has grown long because it repeats the API style guide and the testing guide that already live in `docs/`. How can it use those files without copying them?",
+  "options": [
+   "Reference each one with an `@docs/...` import, which pulls its content into memory.",
+   "Add both of the file paths to the `permissions.allow` list in `.claude/settings.json`.",
+   "Paste a link to each file's page on the code host, which Claude Code fetches at start-up.",
+   "Move each guide into its own subfolder as a `CLAUDE.md`, so all load at session start."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "`CLAUDE.md` supports `@path` imports, so the guides stay in one place and are included by reference. An allow rule only permits reading and loads nothing, links are not fetched at start-up, and a `CLAUDE.md` in a subfolder is picked up when Claude works in that folder rather than at the start of every session.",
+  "ref": {
+   "title": "How Claude remembers your project",
+   "url": "https://code.claude.com/docs/en/memory"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "b-023",
+  "scenario": 7,
+  "domain": 3,
+  "task": "3.1",
+  "type": "multi",
+  "stem": "A team's `CLAUDE.md` runs to many hundreds of lines, and Claude Code often ignores instructions in it. Which two changes help most? (Select TWO.)",
+  "options": [
+   "Repeat each important instruction several times in capitals, so that it stands out more.",
+   "Move all of the content into `.claude/settings.json`, where instructions are enforced.",
+   "Cut it to short, specific instructions and delete what Claude already does unprompted.",
+   "Move topic-specific guidance into path-scoped rule files that load only where relevant.",
+   "Copy the same file into every subdirectory, so it is loaded again wherever Claude works."
+  ],
+  "answer": [
+   2,
+   3
+  ],
+  "explanation": "Memory files compete for attention with everything else in context, so shorter and more specific files are followed more reliably, and rules in `.claude/rules/` with a `paths` pattern load only when matching files are in play. Shouting and duplication add more text to dilute, and settings files hold configuration and permissions, not prose instructions.",
+  "ref": {
+   "title": "How Claude remembers your project",
+   "url": "https://code.claude.com/docs/en/memory"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "b-024",
+  "scenario": 7,
+  "domain": 3,
+  "task": "3.1",
+  "type": "single",
+  "stem": "A developer wants to allow a few extra commands on their own machine in one project, without changing what teammates get from the committed settings. Where should the change go?",
+  "options": [
+   "In `.claude/settings.json` in the project, which is committed and shared with the team.",
+   "In `.claude/settings.local.json` in the project, which is personal and not committed.",
+   "In the project's root `CLAUDE.md`, written as an instruction to allow those commands.",
+   "In the managed settings file, which takes precedence over all other settings files."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "The local settings file is for personal, per-project overrides and is kept out of version control. The shared project file would change everyone's permissions, `CLAUDE.md` gives guidance but does not grant permissions, and managed settings are deployed by administrators for the whole organisation.",
+  "ref": {
+   "title": "Settings files and precedence",
+   "url": "https://code.claude.com/docs/en/settings"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "b-025",
+  "scenario": 7,
+  "domain": 3,
+  "task": "3.1",
+  "type": "single",
+  "stem": "A team wants Claude Code never to read `.env` files in the repository, for every developer, even when someone approves prompts carelessly. What should they do?",
+  "options": [
+   "Add a `Read` deny rule for `.env` files to `permissions.deny` in project settings.",
+   "Add a line to the root `CLAUDE.md` asking Claude not to open any of the `.env` files.",
+   "Add the `.env` files to `.gitignore`, since Claude Code cannot read ignored files.",
+   "Add allow rules for every other kind of file, so that `.env` is left off the list."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "A deny rule is enforced by the permission system and takes precedence over allow rules and approvals, and committing it in project settings applies it to the whole team. A memory instruction is guidance that can be missed, ignored files remain readable on disk, and leaving a file off the allow list does not block it, because reads inside the working directory need no approval at all.",
+  "ref": {
+   "title": "Configure permissions",
+   "url": "https://code.claude.com/docs/en/permissions"
+  },
+  "check": "corrected",
+  "note": "The explanation said a file missing from the allow list produces a prompt; the docs say file reads in the working directory need no approval, so the explanation now gives that as the reason."
+ },
+ {
+  "id": "b-026",
+  "scenario": 7,
+  "domain": 3,
+  "task": "3.1",
+  "type": "single",
+  "stem": "A security team must guarantee that no developer can switch on a bypass-permissions mode or remove certain deny rules, whatever is in a repository or a home directory. What should they use?",
+  "options": [
+   "Project settings committed to each repository, which reviewers check on every pull request.",
+   "A user-level `CLAUDE.md` installed on each laptop, which states the rules in plain language.",
+   "Managed settings deployed by administrators, which user and project files cannot override.",
+   "A local settings file in each checkout, since local settings outrank the shared project file."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Managed settings sit at the top of the settings precedence order and cannot be overridden by user, project or local files, which is what an enforceable organisation policy needs. Project and local settings can be edited by any developer, and a memory file is advice to the model rather than an enforced control.",
+  "ref": {
+   "title": "Settings files and precedence",
+   "url": "https://code.claude.com/docs/en/settings"
+  },
+  "ref2": {
+   "title": "Configure permissions",
+   "url": "https://code.claude.com/docs/en/permissions"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "b-027",
+  "scenario": 7,
+  "domain": 3,
+  "task": "3.2",
+  "type": "single",
+  "stem": "A team has a twelve-step procedure for producing release notes, needed about once a fortnight. It currently sits in `CLAUDE.md` and is loaded into every session. What fits better?",
+  "options": [
+   "A subagent with its own model setting, so that a more capable model runs the procedure.",
+   "A skill with a clear description, so the full procedure loads only when it is needed.",
+   "A hook that prints the procedure into context before every tool call Claude Code makes.",
+   "A permission rule allowing the release commands, so the steps need not be written down."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Only a skill's name and description are in context until it is needed, and then its full instructions load, which suits a detailed procedure that is used occasionally. A subagent is about isolating context rather than loading on demand, a hook on every tool call adds more noise than the memory file did, and permissions do not describe a procedure.",
+  "ref": {
+   "title": "Extend Claude with skills",
+   "url": "https://code.claude.com/docs/en/skills"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "b-028",
+  "scenario": 7,
+  "domain": 3,
+  "task": "3.2",
+  "type": "single",
+  "stem": "A team's skill for generating database fixtures works when invoked by name, but Claude never uses it on its own when someone asks to 'make some test data'. What is the most likely fix?",
+  "options": [
+   "Move the skill's body into `CLAUDE.md`, so that its steps are loaded into every session.",
+   "Add more worked examples to the skill's body, so that its steps are easier to follow.",
+   "Grant the skill more tools in its frontmatter, so that it is able to start on its own.",
+   "Rewrite the skill's description to say what it does and when to use it, in users' words."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Claude decides whether to load a skill from its description, so the description has to cover the task and the phrases people actually use. The body is only read after the skill is chosen, so improving it does not help discovery; moving it into memory gives up on-demand loading, and tool grants do not affect selection.",
+  "ref": {
+   "title": "Extend Claude with skills",
+   "url": "https://code.claude.com/docs/en/skills"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "b-029",
+  "scenario": 7,
+  "domain": 3,
+  "task": "3.2",
+  "type": "single",
+  "stem": "Developers often ask Claude Code to 'fix issue N' following the same six instructions, typing them out each time with a different issue number. What should the team create?",
+  "options": [
+   "A subagent for each open issue, each defined in a file in `.claude/agents/`.",
+   "A path-scoped rule that loads the six instructions for every file in the repo.",
+   "A project skill, run as a slash command, whose body uses `$ARGUMENTS`.",
+   "A hook that runs after each edit and reminds Claude of the six instructions."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "A reusable prompt that a person triggers on purpose and that takes a parameter is what a skill invoked as a slash command with `$ARGUMENTS` is for; custom commands have been merged into skills, and older command files still work. A subagent per issue does not scale and is not parameterised, a rule matching every file loads the instructions when they are irrelevant, and a hook fires on events rather than on a developer's request.",
+  "ref": {
+   "title": "Extend Claude with skills",
+   "url": "https://code.claude.com/docs/en/skills"
+  },
+  "check": "corrected",
+  "note": "The answer described a standalone project slash command; the docs say custom commands have been merged into skills, so the answer and explanation now name a skill run as a slash command with `$ARGUMENTS`."
+ },
+ {
+  "id": "b-032",
+  "scenario": 7,
+  "domain": 3,
+  "task": "3.2",
+  "type": "multi",
+  "stem": "A team is packaging three things for Claude Code: a deploy procedure with side effects, a research task that reads many files, and a house style note. Which two choices are sound? (Select TWO.)",
+  "options": [
+   "Put the deploy procedure in `CLAUDE.md`, so that Claude deploys whenever it seems useful.",
+   "Make deploy a skill with `disable-model-invocation: true`, so only a person can start it.",
+   "Run the research task as a hook, so that it starts by itself before every tool call.",
+   "Make the style note a subagent, so the style is applied in a separate context window.",
+   "Give the research task to a subagent, so its file reading stays out of the main context."
+  ],
+  "answer": [
+   1,
+   4
+  ],
+  "explanation": "A procedure with side effects should run only when a person asks, which that frontmatter setting ensures, and heavy reading is what a subagent's separate context is for. Deploy steps in memory invite unrequested deploys, hooks are for short deterministic commands on events, and a style note has to be in the main context, where the writing happens.",
+  "ref": {
+   "title": "Extend Claude with skills",
+   "url": "https://code.claude.com/docs/en/skills"
+  },
+  "ref2": {
+   "title": "Create custom subagents",
+   "url": "https://code.claude.com/docs/en/sub-agents"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "b-033",
+  "scenario": 7,
+  "domain": 3,
+  "task": "3.1",
+  "type": "single",
+  "stem": "A CI step runs Claude Code non-interactively, and a script must read the final answer and the session id from its output. Which invocation fits?",
+  "options": [
+   "`claude -p` with `--output-format json`, then parse the result and session id.",
+   "`claude -p` with the default text output, then search the text for a session id line.",
+   "`claude` in interactive mode, with its terminal output redirected into a log file.",
+   "`claude --continue` with no prompt, then read the answer from the transcript file."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "Print mode with JSON output returns a single structured object containing the result, the session id and usage metadata, which a script can parse reliably. Plain text output carries only the answer, the interactive interface is not meant to be scraped, and reading transcript files depends on internal details.",
+  "ref": {
+   "title": "Run Claude Code programmatically",
+   "url": "https://code.claude.com/docs/en/headless"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "b-034",
+  "scenario": 7,
+  "domain": 3,
+  "task": "3.1",
+  "type": "single",
+  "stem": "A pipeline runs Claude Code in two steps on a shared runner: analyse, then fix using the analysis. Sometimes the second step picks up an unrelated job's conversation. What should you change?",
+  "options": [
+   "Use `--continue` in the second step, which selects the right pipeline's session.",
+   "Repeat the analysis prompt in the second step, so that no earlier session is needed.",
+   "Capture the first step's session id and pass it to `--resume` in the second step.",
+   "Raise `--max-turns` in the first step, so the fix is finished within that step."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "`--resume` with an explicit session id is unambiguous, while `--continue` takes the most recent conversation in the directory, which on a shared runner may belong to another job. Redoing the analysis costs time and may reach different conclusions, and a higher turn limit does not join two separate steps.",
+  "ref": {
+   "title": "Run Claude Code programmatically",
+   "url": "https://code.claude.com/docs/en/headless"
+  },
+  "ref2": {
+   "title": "CLI reference",
+   "url": "https://code.claude.com/docs/en/cli-reference"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "b-035",
+  "scenario": 7,
+  "domain": 3,
+  "task": "3.1",
+  "type": "single",
+  "stem": "A headless Claude Code job in CI is asked to fix lint errors but finishes without editing anything, reporting that it was not given permission to edit files. Nobody is present to approve prompts. What should you do?",
+  "options": [
+   "Pass `--dangerously-skip-permissions`, so that every tool is allowed on the CI runner.",
+   "Pass `--allowedTools` naming just the edit and lint tools that this job needs to use.",
+   "Add a line to `CLAUDE.md` saying that file edits are approved in advance for CI runs.",
+   "Switch to `--output-format stream-json`, so that the permission prompts are answered."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "In print mode nobody can answer a permission prompt, so the tools the job needs must be allowed up front, and naming only those keeps the job at least privilege. Skipping all permission checks grants far more than the task requires, memory files cannot grant permissions, and the output format has no bearing on them.",
+  "ref": {
+   "title": "Run Claude Code programmatically",
+   "url": "https://code.claude.com/docs/en/headless"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "b-037",
+  "scenario": 7,
+  "domain": 3,
+  "task": "3.1",
+  "type": "multi",
+  "stem": "A long headless Claude Code job in CI shows nothing until it ends, and it once ran for an hour in a loop. Which two flags address these problems? (Select TWO.)",
+  "options": [
+   "`--continue`, which reloads the most recent session in the directory.",
+   "`--output-format stream-json`, which emits events as the run proceeds.",
+   "`--output-format text`, which prints only the final plain-text answer.",
+   "`--allowedTools`, which pre-approves the named tools for the session.",
+   "`--max-turns`, which stops the run after a set number of agent turns."
+  ],
+  "answer": [
+   1,
+   4
+  ],
+  "explanation": "Streaming JSON output gives the pipeline events to show while the job runs, and a turn limit bounds a run that is not converging. Continuing a session, printing plain text at the end and pre-approving tools are all valid options, but none of them gives progress or a cap on run length.",
+  "ref": {
+   "title": "CLI reference",
+   "url": "https://code.claude.com/docs/en/cli-reference"
+  },
+  "ref2": {
+   "title": "Run Claude Code programmatically",
+   "url": "https://code.claude.com/docs/en/headless"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "b-038",
+  "scenario": 7,
+  "domain": 3,
+  "task": "3.2",
+  "type": "single",
+  "stem": "Every file that Claude Code edits in an automated job must be run through the formatter. An instruction in the prompt is followed most of the time but is sometimes skipped. What should you do?",
+  "options": [
+   "Add a PostToolUse hook matching the edit tools that runs the formatter on each change.",
+   "Add a PreToolUse hook matching the edit tools that runs the formatter before each change.",
+   "Add a stronger instruction to `CLAUDE.md` saying that formatting is mandatory after edits.",
+   "Add a final prompt step asking Claude to format every file that it remembers editing."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "Hooks run deterministically on their events, so a PostToolUse hook on edits formats every changed file without relying on the model to remember. A PreToolUse hook runs before the new content is written, a firmer instruction is still only an instruction, and a closing step depends on the model's recall of what it touched.",
+  "ref": {
+   "title": "Automate actions with hooks",
+   "url": "https://code.claude.com/docs/en/hooks-guide"
+  },
+  "check": "confirmed"
+ }
+]

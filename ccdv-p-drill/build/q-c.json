@@ -1,0 +1,1194 @@
+[
+ {
+  "id": "c-001",
+  "scenario": 5,
+  "domain": 3,
+  "task": "3.1",
+  "type": "single",
+  "stem": "A platform team enabled both SDK tracing and API tracing for its Messages API traffic. Its token dashboard sums `gen_ai.usage.input_tokens` and `gen_ai.usage.output_tokens` over every span and reports roughly three times the tokens shown on the Console Usage page. A sampled trace shows a `CLIENT` span and a `SERVER` span both named `anthropic.messages.create`, with an `anthropic.model_request` span beneath them, each carrying usage attributes. Which change makes the dashboard correct?",
+  "options": [
+   "Turn off SDK tracing so that only the API emits spans, accepting the loss of the tool runner and custom tool spans.",
+   "Sum usage from one source and one level per request, such as the `SERVER` `anthropic.messages.create` spans.",
+   "Keep summing every span but subtract the cache read and cache write attributes, since those are what repeat.",
+   "Divide the dashboard total by the average number of spans per trace to normalise for the nesting depth."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Usage attributes repeat on the SDK span, the API request span and the model request spans, so each token must be counted from one source and one level only; when both sources exist the docs say to sum the API spans. Turning off SDK tracing still leaves two API levels double counted and throws away useful spans. Cache attributes are not the cause of the repetition, and dividing by an average span count gives a number that is wrong for every individual request.",
+  "ref": {
+   "title": "OpenTelemetry tracing for the Claude API",
+   "url": "https://platform.claude.com/docs/en/manage-claude/opentelemetry"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "c-002",
+  "scenario": 2,
+  "domain": 3,
+  "task": "3.1",
+  "type": "single",
+  "stem": "A multi-turn assistant has a large cached system prompt. Users typically reply after seven to ten minutes, and turn two onwards shows `cache_read_input_tokens` of zero with a fresh cache write each time. The team enabled cache diagnostics, passing each previous response `id` as `previous_message_id`, and the `diagnostics` field comes back `null` on those turns. What does this evidence indicate?",
+  "options": [
+   "A per-request value is being interpolated into the system prompt, so move it to the user message.",
+   "The comparison could not run, so the team should check that both requests were sent from the same workspace.",
+   "The requests match but the cache entry had expired, so a longer cache duration suits this reply cadence.",
+   "The tool schemas are serialised in a different key order each turn, so the team should sort the keys."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "A `null` diagnostics result with low or zero cache reads means the prefix did not change but there was no entry to read: it expired or the prompt is under the minimum cacheable length. With replies arriving after the default five-minute lifetime, the 1-hour cache duration is the fit. A changed system prompt or tools array would be reported as `system_changed` or `tools_changed`, and a failed lookup would return `previous_message_not_found`, not `null`.",
+  "ref": {
+   "title": "Cache diagnostics",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/cache-diagnostics"
+  },
+  "check": "corrected",
+  "note": "Option lengths evened out (the correct option was much the shortest); facts verified against the cache diagnostics and prompt caching pages and unchanged."
+ },
+ {
+  "id": "c-003",
+  "scenario": 3,
+  "domain": 3,
+  "task": "3.1",
+  "type": "single",
+  "stem": "A document pipeline runs one Agent SDK `query()` per file in short-lived containers that the orchestrator kills as soon as the result message arrives. Telemetry is exported over OTLP with default settings. The collector receives traces for about two thirds of runs and metrics for almost none, and the application sees no export errors. Which change best fixes the gap?",
+  "options": [
+   "Switch the exporters to `console` so that telemetry is written synchronously and scraped from the container's standard output.",
+   "Add a retry wrapper around `query()` that re-runs any file whose trace is missing from the backend after one minute.",
+   "Move the OTel variables from the process environment into per-call options so each `query()` call configures its own exporter.",
+   "Shorten the metric, log and trace export intervals and let the CLI process exit cleanly before the container is stopped."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "The CLI batches telemetry and exports on an interval (metrics far less often than traces and logs by default), flushes only briefly on a clean exit, and loses the buffer if the process is killed. Lowering the intervals and allowing a clean exit closes both windows. The `console` exporter writes to standard output, which the SDK uses as its message channel; re-running work does not recover telemetry; and where the variables are set does not change batching.",
+  "ref": {
+   "title": "Observability with OpenTelemetry",
+   "url": "https://code.claude.com/docs/en/agent-sdk/observability"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "c-004",
+  "scenario": 1,
+  "domain": 3,
+  "task": "3.1",
+  "type": "single",
+  "stem": "A multi-tenant support product runs its agent on the Agent SDK with one service credential. Security needs a per-end-user record of every tool call and whether it was allowed, but the exported `tool_decision` and `tool_result` events identify only the service's own credential. Prompt and tool content capture are switched off for privacy and must stay off. Which change meets the requirement?",
+  "options": [
+   "Set end-user and tenant identifiers as percent-encoded `OTEL_RESOURCE_ATTRIBUTES` on each `query()` call.",
+   "Enable `OTEL_LOG_USER_PROMPTS=1` and derive the end user by parsing the customer details that appear in each prompt.",
+   "Issue a separate API key for every tenant so that the credential identity on each event distinguishes the tenants.",
+   "Enable `OTEL_LOG_RAW_API_BODIES` so that the full request bodies, including any user metadata, are available for audit."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "Identity attributes on events come from the credential used to call Anthropic, so a shared deployment must inject end-user identity as resource attributes per call; those attributes then appear on every span and event from that request. Capturing prompts or raw bodies breaks the stated privacy constraint and is a fragile way to infer identity. Per-tenant keys identify the tenant at best, not the end user, and multiply secrets to manage.",
+  "ref": {
+   "title": "Observability with OpenTelemetry",
+   "url": "https://code.claude.com/docs/en/agent-sdk/observability"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "c-005",
+  "scenario": 5,
+  "domain": 3,
+  "task": "3.1",
+  "type": "single",
+  "stem": "An organisation with a zero-data-retention arrangement uses the Messages API and wants prompts and responses on its API spans to debug failures. An engineer objects that Full content mode cannot be used under ZDR. The observability platform keeps span data for 13 months and is readable by all engineers. Which position is correct?",
+  "options": [
+   "Full content is blocked under ZDR, so the team must stay on Metadata only and reproduce failures by hand.",
+   "Full content is allowed, and because Anthropic only relays it, no retention or access review is needed.",
+   "Full content is allowed, but the exported content is then governed by the observability platform's own settings.",
+   "Full content is allowed only if the destination is a listed partner platform, since those apply ZDR to stored spans."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "With ZDR the organisation can still use Full content; for Messages API requests the API holds the exported content only in memory until delivery. The content is then stored by the observability platform under its own access and retention settings, so a 13-month, broadly readable store needs review before content is switched on. Nothing limits this to partner platforms, and a partner does not inherit the ZDR arrangement.",
+  "ref": {
+   "title": "OpenTelemetry tracing for the Claude API",
+   "url": "https://platform.claude.com/docs/en/manage-claude/opentelemetry"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "c-006",
+  "scenario": 3,
+  "domain": 3,
+  "task": "3.1",
+  "type": "single",
+  "stem": "API tracing is enabled for a workspace and the destination shows Healthy. The web tier's Messages API calls produce API spans, but calls from a batch worker in the same workspace never do. Both use the Anthropic SDK with SDK tracing, and the worker's tracer provider was recently changed to a ratio sampler that keeps 1% of traces. What is the most likely cause?",
+  "options": [
+   "The worker's requests are too large for the destination, so the API silently drops their spans at the configured content limit.",
+   "The worker propagates a `traceparent` header with the sampled flag off, so the API emits no spans for those requests.",
+   "API tracing covers only interactive requests, so batch-style workloads must rely on SDK spans alone.",
+   "The destination has reached its span quota for the workspace, and the web tier's traffic is consuming all of it."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "The API reads each request's trace context from `traceparent`, and when the sampled flag is off it does not emit the request's span or the spans under it. A 1% sampler on the worker therefore suppresses nearly all of its API spans. Oversized content is truncated and flagged, not dropped, and nothing in the docs limits API tracing to interactive traffic or imposes a per-workspace span quota.",
+  "ref": {
+   "title": "Set up OpenTelemetry with the Claude API",
+   "url": "https://platform.claude.com/docs/en/manage-claude/opentelemetry/api"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "c-007",
+  "scenario": 5,
+  "domain": 3,
+  "task": "3.1",
+  "type": "multi",
+  "stem": "After an observability team moved its collector behind a new hostname, the old URL began answering with a `301`. Two days later the Console shows the OpenTelemetry destination as Disabled and dashboards have a gap. Which TWO statements should guide the recovery? (Select TWO.)",
+  "options": [
+   "Update the destination to the final URL, confirm it with a test send, then enable the destination again.",
+   "Re-enabling the destination makes the API replay the spans it buffered while the destination was disabled.",
+   "Spans from the disabled period were dropped, so fill the gap from another source such as usage reports.",
+   "The API will follow the redirect once the destination is re-enabled, so no configuration change is needed.",
+   "Deliveries should be authenticated by adding the API's source IP addresses to the collector's allowlist."
+  ],
+  "answer": [
+   0,
+   2
+  ],
+  "explanation": "The API does not follow redirects and disables a destination whose endpoint sends a `3xx`, so the URL must be corrected, tested and re-enabled. While a destination is disabled its spans are dropped and are not sent later, so the gap has to be filled from usage reporting. There is no replay and the redirect will not be followed after re-enabling. An IP allowlist does nothing for this recovery, and the docs advise authenticating deliveries with a request header where source addresses can change.",
+  "ref": {
+   "title": "Set up OpenTelemetry with the Claude API",
+   "url": "https://platform.claude.com/docs/en/manage-claude/opentelemetry/api"
+  },
+  "check": "corrected",
+  "note": "Explanation overstated the source-address advice, which the page gives for Claude Platform on AWS; also shortened the longest correct option."
+ },
+ {
+  "id": "c-008",
+  "scenario": 7,
+  "domain": 3,
+  "task": "3.1",
+  "type": "single",
+  "stem": "A Claude Code fleet sets `OTEL_LOG_USER_PROMPTS=1` so that a restricted debugging backend receives prompt text. The collector pipeline that feeds the general log store has an attributes processor that deletes the `prompt` key, yet a privacy review finds prompt text from `user_prompt` events in the general store. Which change closes the leak while keeping the debugging backend useful?",
+  "options": [
+   "Unset `OTEL_LOG_TOOL_DETAILS` on the fleet, since tool input arguments are where the prompt text is being repeated.",
+   "Set `OTEL_METRICS_INCLUDE_ACCOUNT_UUID` to false so that the events can no longer be tied to an individual.",
+   "Extend the delete rule to cover `prompt_text` as well, because the event carries the text in both attributes.",
+   "Replace prompt logging with `OTEL_LOG_RAW_API_BODIES`, which keeps prompt text out of the `user_prompt` event."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "When prompt logging is on, `user_prompt` events carry the text in two attributes, `prompt` and `prompt_text`, and a collector rule that drops or masks by name must list both. Tool detail logging is a separate gate and is not the source of this text. Removing the account identifier leaves the content in place, and raw API bodies expose far more, including whole conversation histories.",
+  "ref": {
+   "title": "Monitoring",
+   "url": "https://code.claude.com/docs/en/monitoring-usage"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "c-009",
+  "scenario": 4,
+  "domain": 3,
+  "task": "3.1",
+  "type": "single",
+  "stem": "A research system built on the Agent SDK reports tokens per run for internal chargeback by reading `usage` from each result message. Runs that delegate heavily to subagents show token totals far lower than their `total_cost_usd` would imply, while runs with no delegation reconcile well. Which change gives correct whole-run token accounting?",
+  "options": [
+   "Sum the `usage` of every assistant message in the stream, including repeated message IDs, to capture the missing tokens.",
+   "Read the per-model breakdown in `modelUsage` (`model_usage` in Python), which includes subagent requests.",
+   "Multiply the top-level `usage` by the number of subagents spawned, since each subagent repeats the parent context.",
+   "Derive tokens by dividing `total_cost_usd` by the list price of the main model for every run."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "On the result message, `usage` counts only the top-level agent loop, so it undercounts as soon as subagents run; `modelUsage` and `total_cost_usd` include subagent requests, and `modelUsage` gives tokens by model. Summing assistant messages without deduplicating by ID inflates parallel tool turns and still misses subagents. Multiplying or back-calculating from an estimated cost produces numbers with no reliable relation to actual tokens.",
+  "ref": {
+   "title": "Track cost and usage",
+   "url": "https://code.claude.com/docs/en/agent-sdk/cost-tracking"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "c-010",
+  "scenario": 2,
+  "domain": 3,
+  "task": "3.1",
+  "type": "single",
+  "stem": "A knowledge assistant answers from retrieved policy passages. When a customer disputes an answer, engineers can see the final text and the list of chunk IDs retrieved, but cannot tell which passages a given sentence relied on. Retrieved text is currently concatenated into one user message string. Which instrumentation change best provides grounding traceability?",
+  "options": [
+   "Capture full prompt content on every span so that reviewers can read all retrieved passages next to the answer.",
+   "Make a second model call after each answer asking the model to list the passages it believes it used.",
+   "Increase the number of retrieved chunks and log their similarity scores so that weak matches are visible.",
+   "Pass passages as `search_result` blocks with citations enabled and log each citation's source."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Search result blocks with citations enabled make the response carry, per text block, the source and title of the passage it draws on, which is exactly the claim-to-source link the reviewers lack. Full prompt content shows what was retrieved, not what was used. A post hoc self-report is a new generation that can be wrong, and logging scores for more chunks describes retrieval, not the grounding of each claim.",
+  "ref": {
+   "title": "Search results",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/search-results"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "c-011",
+  "scenario": 6,
+  "domain": 3,
+  "task": "3.1",
+  "type": "single",
+  "stem": "A web application hands agent work to a queue worker that calls the Agent SDK's `query()`. Tracing is enabled with the beta flag and spans arrive, but each agent run appears as its own root trace, so engineers cannot follow a user request from the HTTP handler into the agent's tool calls. The worker calls `query()` with no active span. Which change links the traces?",
+  "options": [
+   "Carry the request's trace context to the worker and call `query()` inside an active span.",
+   "Set the same `OTEL_SERVICE_NAME` on the web application and the agent so that the backend merges their traces.",
+   "Add the user's request ID to `OTEL_RESOURCE_ATTRIBUTES` and rely on the backend to nest the spans by that attribute.",
+   "Enable `OTEL_LOG_TOOL_CONTENT=1` so that tool spans include enough detail to be matched to the originating request."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "The SDK propagates W3C trace context only when `query()` is called while a span is active in the application; it then injects `TRACEPARENT` so the `claude_code.interaction` span becomes a child of that span. Crossing a queue drops the context unless it is carried explicitly. A shared service name or a resource attribute lets you filter, not nest, and tool content capture adds payloads without any parent-child link.",
+  "ref": {
+   "title": "Observability with OpenTelemetry",
+   "url": "https://code.claude.com/docs/en/agent-sdk/observability"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "c-012",
+  "scenario": 1,
+  "domain": 3,
+  "task": "3.1",
+  "type": "multi",
+  "stem": "A support product streams responses and uses SDK tracing in content mode. Two problems appear: spans for conversations where the user navigates away mid-answer stay open with no end, and spans for completed streams contain the prompt but not the model's response. The code iterates raw stream events from a low-level create call and simply stops reading when the client disconnects. Which TWO changes address these problems? (Select TWO.)",
+  "options": [
+   "Raise the SDK's maximum content size so that long streamed responses are no longer cut from the span.",
+   "Close the stream explicitly when the application stops reading it early.",
+   "Set the API destination to Full content, which is what controls response capture on SDK spans.",
+   "Read streams with the SDK's `messages.stream()` helper so that content mode can record the response.",
+   "Turn off trace context propagation so that the API closes the span on the server side."
+  ],
+  "answer": [
+   1,
+   3
+  ],
+  "explanation": "A stream's span ends when the code has read the whole stream or closed it, so abandoned streams must be closed; and in content mode the SDK span has the model response only when the stream is read with the `messages.stream()` helper. The content size limit shortens content and flags it as truncated, which is not what is seen here. Destination content mode governs API spans, not SDK spans, and disabling propagation only removes the link between them.",
+  "ref": {
+   "title": "Set up OpenTelemetry with the Anthropic SDK",
+   "url": "https://platform.claude.com/docs/en/manage-claude/opentelemetry/sdk"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "c-013",
+  "scenario": 1,
+  "domain": 3,
+  "task": "3.2",
+  "type": "single",
+  "stem": "After a model migration, a support agent's dashboard shows a flat error rate and normal latency, yet tickets report blank replies. Traces of affected conversations show HTTP 200 responses with `stop_reason: \"refusal\"` and empty `content`. Monitoring is built on 4xx and 5xx rates. Which monitoring change should the team make first?",
+  "options": [
+   "Lower the 5xx alert threshold so that smaller increases in failed requests page the on-call engineer.",
+   "Add a synthetic probe that sends a greeting every minute and alerts when the response is not a 200.",
+   "Emit an event per refusal and per fallback-served response, and alert on the gap between them.",
+   "Alert when average output tokens per response falls below the previous week's average for the service."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "A refusal is a successful HTTP 200, so monitoring built on error rates never sees it; the docs recommend instrumenting refusals as their own signal and alerting on the gap between refusals and fallback-served responses. Tightening 5xx thresholds or probing with a benign greeting cannot detect a 200 refusal on real traffic. Average output length is an indirect proxy that moves for many unrelated reasons.",
+  "ref": {
+   "title": "Refusals and fallback",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "c-014",
+  "scenario": 1,
+  "domain": 3,
+  "task": "3.2",
+  "type": "single",
+  "stem": "A team reports 99.95% availability for its summarisation endpoint, measured as the share of Messages API calls returning HTTP 200. Over the same month, complaints about cut-off summaries doubled. Traces show 4% of responses ended with `stop_reason: \"max_tokens\"`. Which change to the service level indicator best reflects user experience?",
+  "options": [
+   "Count a request as good only if it also ends with an expected stop reason and passes validation.",
+   "Keep the availability SLI as it is and add a second SLI for the p99 latency of successful responses.",
+   "Tighten the availability target to 99.99% so that the error budget is exhausted sooner when problems occur.",
+   "Measure availability from a synthetic probe instead of live traffic to remove noise from unusual user inputs."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "Stop reasons are part of successful responses, so a 200 with `max_tokens` is a truncated answer that the current SLI counts as good. Defining a good event by completeness and validity brings the indicator in line with what users experience. A latency SLI or a tighter target on the same indicator still treats truncation as success, and a synthetic probe with short inputs would not reproduce the length stops seen on real traffic.",
+  "ref": {
+   "title": "Handling stop reasons",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "c-015",
+  "scenario": 1,
+  "domain": 3,
+  "task": "3.2",
+  "type": "single",
+  "stem": "A streaming chat product alerts on p95 total response time. After a release that lets the assistant write longer answers, the alert fires daily, but satisfaction scores and abandonment are unchanged. Spans show `gen_ai.response.time_to_first_chunk` is steady while output tokens per response have risen by half. Which alerting design is most appropriate?",
+  "options": [
+   "Raise the p95 total-latency threshold by half so that it matches the new answer length.",
+   "Cap `max_tokens` at the previous typical answer length so that total latency returns under the threshold.",
+   "Switch the alert from p95 to the mean so that a few very long answers no longer trigger it.",
+   "Alert on time to first chunk and on output rate separately, and stop paging on raw total duration."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "For a streamed response, total duration scales with output length, so it conflates a product choice with a performance problem; time to first chunk and tokens per second are the indicators that track perceived responsiveness and generation health. Raising the threshold keeps a conflated signal that will break again, capping output undoes the product change to satisfy an alert, and a mean hides real tail regressions.",
+  "ref": {
+   "title": "OpenTelemetry span reference",
+   "url": "https://platform.claude.com/docs/en/api/opentelemetry/spans"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "c-016",
+  "scenario": 5,
+  "domain": 3,
+  "task": "3.2",
+  "type": "single",
+  "stem": "A gateway team's quality score for one application dropped on a day with no deploys. Dashboards group every metric by the model string the application requests, which did not change. The application uses a model alias and has server-side fallback configured. What should the team instrument first to explain the step change?",
+  "options": [
+   "Record the application's prompt template hash on each span and group the quality metrics by that hash.",
+   "Record the model that actually served each response and segment quality metrics by that value.",
+   "Record the HTTP status and retry count per request and group quality metrics by retry depth.",
+   "Record the client SDK version on each span and group quality metrics by SDK release."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "The served model can differ from the requested one when an alias resolves to a different version or a fallback model answers; the response `model` field and the `gen_ai.response.model` span attribute report it. Grouping only by the requested string hides exactly this kind of change. A prompt hash and SDK version are worth recording but did not change without a deploy, and retry depth does not identify which model produced the output.",
+  "ref": {
+   "title": "OpenTelemetry span reference",
+   "url": "https://platform.claude.com/docs/en/api/opentelemetry/spans"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "c-017",
+  "scenario": 1,
+  "domain": 3,
+  "task": "3.2",
+  "type": "single",
+  "stem": "A multi-tenant SaaS has a single alert: organisation-wide daily token spend above a fixed threshold. It fires at every month-end reporting peak, and it stayed silent last week when one tenant's agent entered a tool loop and tripled that tenant's spend for two days. Which alerting design best fits these facts?",
+  "options": [
+   "Raise the organisation threshold above the month-end peak and add a second, higher threshold that pages.",
+   "Replace the alert with a hard organisation-wide spend limit so that runaway usage is stopped automatically.",
+   "Alert per tenant on deviation from that tenant's own baseline for spend and tokens per request.",
+   "Send the daily spend report to every tenant's account manager so that unusual usage is noticed by a person."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "The failure was local to one tenant and small against the organisation total, while the false alarms come from a predictable global peak; per-tenant baselines catch the first and ignore the second. Raising the global threshold makes it even less sensitive to a single tenant. A hard organisation-wide limit would cut off every tenant to stop one, and a manual report review is slow and unreliable.",
+  "ref": {
+   "title": "Usage and Cost Analytics API",
+   "url": "https://platform.claude.com/docs/en/manage-claude/usage-cost-analytics-api"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "c-018",
+  "scenario": 5,
+  "domain": 3,
+  "task": "3.2",
+  "type": "single",
+  "stem": "An application's cost rose 40% in a week with flat request volume. Usage data shows total input tokens per request unchanged, but the cached-read share of input fell from about 85% to 10% at a deploy, with cache-creation tokens rising to match. No alert fired. Which alert would have caught this earliest?",
+  "options": [
+   "An alert on total input tokens per request deviating from the trailing weekly average.",
+   "An alert on 429 responses, since uncached input tokens count against the input-token rate limit.",
+   "An alert on daily spend exceeding the monthly budget divided by the days in the month.",
+   "An alert on cache-read share of input tokens per application, annotated with deploy markers."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "The regression changed the mix of input tokens, not their total, so only a ratio of cache reads to all input shows it immediately, and deploy markers tie it to the change. Total input per request stayed flat by definition. Rate-limit errors and a budget-pace alert are lagging symptoms that appear only once the extra uncached volume is large enough, well after the deploy.",
+  "ref": {
+   "title": "Prompt caching",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "c-019",
+  "scenario": 2,
+  "domain": 3,
+  "task": "3.2",
+  "type": "single",
+  "stem": "A knowledge assistant runs its evaluation suite in CI whenever the prompt or retrieval code changes. Over three weeks with no releases, user complaints about answer quality grew, and the cause was later traced to an infrastructure change outside the team's repository. CI had been green throughout. Which addition would most directly close this detection gap?",
+  "options": [
+   "Run a fixed evaluation set on a schedule against the live production path and alert on drift.",
+   "Run the CI suite twice on every pull request and require both runs to pass before the change is merged.",
+   "Double the size of the CI suite so that it covers more of the long tail of user questions.",
+   "Alert when the weekly count of negative feedback exceeds twice its trailing four-week average."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "CI gates only detect regressions introduced by the team's own changes; drift from elsewhere in the serving path needs evaluations that run continuously against the real production system, which is the lesson Anthropic drew in its own postmortem. Repeating or enlarging the CI suite still runs only on the team's commits. A feedback-count alert helps, but user reports are noisy and slow compared with a controlled set measured on a schedule.",
+  "ref": {
+   "title": "A postmortem of three recent issues",
+   "url": "https://www.anthropic.com/engineering/a-postmortem-of-three-recent-issues"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "c-020",
+  "scenario": 5,
+  "domain": 3,
+  "task": "3.2",
+  "type": "single",
+  "stem": "An on-call rota is paged on every 429 and 529 returned to any application behind a shared gateway, around thirty pages a night. Gateway logs show the SDK's retries succeed for almost all of them, and user-visible failures are rare. Last month a real outage was acknowledged late because the engineer assumed it was noise. Which change best improves the alerting?",
+  "options": [
+   "Suppress pages between midnight and 06:00 and review the overnight 429 and 529 counts each morning.",
+   "Disable SDK retries so that each upstream error surfaces once and the page count reflects real failures.",
+   "Page only when the count of 429 and 529 responses in five minutes exceeds a fixed high number.",
+   "Page on the burn rate of requests that fail after retries, and keep raw 429 and 529 rates as a trend."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Pages should follow user-visible impact: a request that succeeds on retry has not failed the user, while a sustained rise in post-retry failures consumes the error budget and deserves a page. Raw upstream error rates remain useful for capacity trends without waking anyone. A quiet window hides real outages, disabling retries converts noise into genuine failures, and a fixed count threshold ignores traffic volume and retry outcomes.",
+  "ref": {
+   "title": "Claude API errors",
+   "url": "https://platform.claude.com/docs/en/api/errors"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "c-021",
+  "scenario": 7,
+  "domain": 3,
+  "task": "3.2",
+  "type": "single",
+  "stem": "A coding-agent fleet runs unattended and exports Claude Code events. An alert fires on every `claude_code.api_error` event, but most affected sessions went on to finish their task, while two sessions that stalled for hours were lost among the noise. Which rule best separates stalled sessions from recovered ones?",
+  "options": [
+   "Alert only when the `attempt` attribute on the error event equals the configured maximum number of retries.",
+   "Alert when a session has an `api_error` event with no later `api_request` event for the same `session.id`.",
+   "Alert on each intermediate retry attempt so that a stall is caught before retries are exhausted.",
+   "Alert when the fleet-wide count of `api_error` events per hour exceeds its seven-day average."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Claude Code emits a single `api_error` event only after it gives up on a request, and the docs say to distinguish a recovered session from a stalled one by grouping on `session.id` and checking for a later `api_request`. The `attempt` value restarts after a streaming failure, so a low value can still mean retries ran out. Intermediate attempts are not logged as events, and a fleet-wide count cannot point at the individual stalled sessions.",
+  "ref": {
+   "title": "Monitoring",
+   "url": "https://code.claude.com/docs/en/monitoring-usage"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "c-022",
+  "scenario": 6,
+  "domain": 3,
+  "task": "3.2",
+  "type": "multi",
+  "stem": "A security review asks how the team would notice a leaked API key being used by a third party. Today the team watches organisation-wide spend and builds per-key usage from exported OpenTelemetry spans. Which TWO measures give reliable detection? (Select TWO.)",
+  "options": [
+   "Treat the exported spans as the complete per-key record, since API tracing covers every client of the workspace.",
+   "Rotate every key weekly so that any leaked key stops working within a bounded period.",
+   "Build per-key usage from the Usage and Cost Analytics API grouped by `api_key_id`.",
+   "Alert on each key's deviation from its own baseline in volume, model mix and time of day.",
+   "Alert when organisation-wide spend for the day exceeds the highest value of the previous month."
+  ],
+  "answer": [
+   2,
+   3
+  ],
+  "explanation": "Exported spans are best effort and a caller can suppress them by turning off the sampled flag, so the docs point to the Usage and Cost Analytics API grouped by `api_key_id` as the way to track each key, including requests without spans. Detection then needs per-key baselines, because a single key's abuse is small against the organisation total. Rotation limits exposure but detects nothing.",
+  "ref": {
+   "title": "OpenTelemetry tracing for the Claude API",
+   "url": "https://platform.claude.com/docs/en/manage-claude/opentelemetry"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "c-023",
+  "scenario": 1,
+  "domain": 3,
+  "task": "3.2",
+  "type": "single",
+  "stem": "A prompt release for a support agent passed its evaluation gate and task success in production is unchanged. Two weeks later finance reports that cost per resolved conversation is up 35%. Traces show the same tools and model, with noticeably more steps per conversation than before the release. Which dashboard addition would have exposed this at release time?",
+  "options": [
+   "A panel showing the 4xx and 5xx rates of each of the agent's tool endpoints, split by tool and by hour.",
+   "A panel showing total monthly spend for the application against its budget line.",
+   "A panel showing the share of conversations that received a positive rating from the user, by week.",
+   "Per-release panels for tool calls, turns and tokens per conversation, compared across versions."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "The regression is behavioural: the agent still succeeds but takes more steps and tokens to get there, which only shows when efficiency metrics are tracked per conversation and compared across prompt versions. Tool error rates and user ratings can stay flat while this happens. Monthly spend against budget confirms the cost eventually but cannot attribute it to a release.",
+  "ref": {
+   "title": "Demystifying evals for AI agents",
+   "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "c-024",
+  "scenario": 5,
+  "domain": 3,
+  "task": "3.2",
+  "type": "multi",
+  "stem": "A platform team is moving an application to a newer model behind a 5% canary. Before widening the rollout it wants early signals of behavioural drift that would not appear as HTTP errors. Which TWO canary signals are most useful to compare against the control slice? (Select TWO.)",
+  "options": [
+   "The distribution of `stop_reason` values, including refusals and length stops.",
+   "The canary's HTTP 5xx rate, since behavioural drift shows up first as server errors.",
+   "The rate at which tool calls fail schema validation or are rejected by downstream tools.",
+   "The previous quarter's average quality score, used as the baseline for the canary's score.",
+   "The total number of requests the canary served each hour during the rollout window."
+  ],
+  "answer": [
+   0,
+   2
+  ],
+  "explanation": "Model changes show up as shifts in how responses end and in how well tool inputs conform, both of which arrive as successful responses; comparing them against a concurrent control on the same traffic isolates the model as the cause. Server error rates do not capture behaviour. A baseline from a different period mixes in traffic drift, and request volume says nothing about quality.",
+  "ref": {
+   "title": "Handling stop reasons",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons"
+  },
+  "check": "corrected",
+  "note": "Length only: a correct option was the longest, so it was shortened; still a judgement question with its Claude-specific facts verified."
+ },
+ {
+  "id": "c-025",
+  "scenario": 5,
+  "domain": 3,
+  "task": "3.3",
+  "type": "single",
+  "stem": "A gateway handles about two million traces a day and keeps a uniform 1% head sample. A failure that affects roughly 0.2% of requests for one tenant is being investigated, but the sample holds only a handful of affected traces and most were dropped before anyone knew they mattered. Which sampling strategy best supports this kind of investigation?",
+  "options": [
+   "Raise the uniform head-sampling rate from 1% to 5% across all traffic and accept the extra storage cost.",
+   "Keep every trace with an error, refusal, length stop or negative feedback, plus a stratified baseline.",
+   "Sample only traces from the tenants that have raised a support ticket in the past week.",
+   "Keep 100% of traces for one randomly chosen hour each day and discard everything outside it."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Rare failures need outcome-aware sampling decided after the trace completes, so that interesting traces are always kept, while a stratified baseline preserves the denominators needed to compute rates. A higher uniform rate still discards most failures and costs more. Sampling by ticket history or by time window biases the data and misses failures that occur outside the chosen tenants or hours.",
+  "ref": {
+   "title": "OpenTelemetry tracing for the Claude API",
+   "url": "https://platform.claude.com/docs/en/manage-claude/opentelemetry"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "c-026",
+  "scenario": 1,
+  "domain": 3,
+  "task": "3.3",
+  "type": "single",
+  "stem": "A support agent's overall resolution rate has held at 94% for two months, yet one enterprise customer insists quality has collapsed. Engineers open a dozen of that customer's traces and each looks reasonable in isolation. Trace attributes include tenant, language, prompt version, served model, tools used and input length. Which analysis should the team run next?",
+  "options": [
+   "Read a further fifty of the customer's traces in full to look for a mistake the first dozen did not show.",
+   "Re-run the offline evaluation suite against the current prompt to confirm that the 94% figure is still accurate.",
+   "Compute failure rate by each attribute and combination, and compare each cohort with the overall baseline.",
+   "Ask the customer for specific conversation IDs and reproduce each one in a development environment."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "A flat aggregate can hide a cohort whose failure rate has moved sharply, and that is only visible by slicing outcomes across attributes and comparing each slice with the baseline. Reading more individual traces repeats an approach that has already failed to show a pattern. The offline suite does not represent this customer's traffic, and reproducing single conversations is slow and anecdotal.",
+  "ref": {
+   "title": "Demystifying evals for AI agents",
+   "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "c-027",
+  "scenario": 4,
+  "domain": 3,
+  "task": "3.3",
+  "type": "single",
+  "stem": "A team analyses Managed Agents sessions that use multi-agent orchestration. Its report groups spans by trace ID to compute tokens and tool failures per session, and the per-session figures come out far lower than the session `usage` totals. Sessions often receive follow-up requests hours later from new root traces. Which change corrects the aggregation?",
+  "options": [
+   "Group spans by `anthropic.session.id` across traces, or by `gen_ai.conversation.id` for one thread.",
+   "Group spans by `service.name` and the hour of the start time to rebuild each session's activity.",
+   "Keep grouping by trace ID but extend the query window to seven days so that all late-arriving spans are included.",
+   "Group spans by the `user.id` baggage value, since each user runs one session at a time."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "A session's spans can be spread over several traces, and with orchestration it can have several threads; the docs say to group by `anthropic.session.id` for a whole session and by `gen_ai.conversation.id` for one thread. Service name and hour merge unrelated sessions, a longer window does not join different trace IDs, and a user identifier is neither guaranteed to be present nor unique to a session.",
+  "ref": {
+   "title": "OpenTelemetry tracing for the Claude API",
+   "url": "https://platform.claude.com/docs/en/manage-claude/opentelemetry"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "c-028",
+  "scenario": 5,
+  "domain": 3,
+  "task": "3.3",
+  "type": "single",
+  "stem": "A weekly report counts tool errors from API spans. On two days when the team's collector returned intermittent `503` responses, the reported tool error count doubled, although application logs show no change in tool behaviour. The observability platform stores every span it receives. What is the most likely explanation, and the fix?",
+  "options": [
+   "Tools genuinely failed more because the collector outage slowed the tool backends; add collector latency to the report.",
+   "The API retried deliveries and some spans arrived more than once; count each span once by trace ID and span ID.",
+   "The API switched those days to uncompressed delivery, which splits spans; re-enable gzip on the collector.",
+   "Spans were lost on those days and the report extrapolated; exclude any day with collector errors from the report."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Delivery is at least once: after a timeout or a `5xx` the API retries, so a destination can receive the same span more than once, and a platform that does not remove duplicates will inflate counts unless spans are deduplicated by trace ID and span ID. The collector is not in the tool execution path. Compression fallback does not split spans, and although loss is possible, loss would lower the count, not double it.",
+  "ref": {
+   "title": "Set up OpenTelemetry with the Claude API",
+   "url": "https://platform.claude.com/docs/en/manage-claude/opentelemetry/api"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "c-029",
+  "scenario": 6,
+  "domain": 3,
+  "task": "3.3",
+  "type": "single",
+  "stem": "While debugging one complaint, an engineer finds three traces in which the agent called `search_orders` nine times in a row with near-identical arguments. She proposes an immediate prompt change to forbid repeated searches. The system records about 300,000 agent turns a week. What should the team do first?",
+  "options": [
+   "Ship the prompt change at once, since three independent traces already show the pattern is real.",
+   "Add a hard limit of three calls per tool per turn in the harness to remove the behaviour entirely.",
+   "Ask the engineer to find ten more examples by reading recent traces before deciding whether to act.",
+   "Express the pattern as a query over all traces and measure its prevalence and cost share."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Three examples show that the pattern exists, not how common or costly it is or where it concentrates; a query over the full population turns an anecdote into a quantified issue that can be prioritised and later verified as fixed. Shipping a prompt change or a hard cap without that baseline risks harming legitimate repeated searches and leaves no way to measure the effect. Reading for more examples is slow and still gives no rate.",
+  "ref": {
+   "title": "Demystifying evals for AI agents",
+   "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "c-030",
+  "scenario": 3,
+  "domain": 3,
+  "task": "3.3",
+  "type": "single",
+  "stem": "A document-processing pipeline produces about 40,000 failing traces a week. Each Monday the team reads the twenty most recent failures and fixes whatever they show, yet the weekly failure rate has not moved in two months. Which change to the analysis process is most likely to reduce the failure rate?",
+  "options": [
+   "Read the hundred most recent failures each week so that more of the current problems are seen and fixed.",
+   "Label a random, stratified sample of failures against a taxonomy and rank categories by frequency.",
+   "Read only the failures with the longest duration, since those consume the most compute.",
+   "Assign each engineer one failing trace per day to investigate in depth and report on."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "The most recent twenty failures are a tiny, biased sample, so the fixes chase whatever happened last; a random stratified sample labelled against a taxonomy shows which failure modes dominate and where a fix will move the rate. Reading more of the newest traces keeps the recency bias. Choosing by duration or by individual deep dives optimises for something other than how common and harmful a failure mode is.",
+  "ref": {
+   "title": "Demystifying evals for AI agents",
+   "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "c-031",
+  "scenario": 4,
+  "domain": 3,
+  "task": "3.3",
+  "type": "single",
+  "stem": "An analyst querying Full content spans reports that the system prompt is missing from 6% of requests in a long-running research system and suspects a harness bug that drops it. The affected spans all belong to very long conversations and have `anthropic.content.truncated` set to `true`. What is the correct reading of this evidence?",
+  "options": [
+   "The harness omits the system prompt once conversations grow long, so the agent loop should be patched.",
+   "The API strips the system prompt from long requests before the model sees it, so prompts should be shortened.",
+   "The span content was shortened at the content limit, which drops the system prompt first.",
+   "The spans are duplicates created by delivery retries, and the copies carry less content than the originals."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "When content exceeds the per-span limit, the SDK or API shortens what is recorded and sets `anthropic.content.truncated`, and request spans drop the system prompt and earliest messages first. This is an artefact of telemetry capture, not of what was sent to the model, so the cohort should be flagged in the analysis and the limit raised if the backend accepts larger payloads. Nothing here indicates a harness fault, API stripping or duplicate spans.",
+  "ref": {
+   "title": "OpenTelemetry tracing for the Claude API",
+   "url": "https://platform.claude.com/docs/en/manage-claude/opentelemetry"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "c-032",
+  "scenario": 6,
+  "domain": 3,
+  "task": "3.3",
+  "type": "single",
+  "stem": "An analyst reviews every trace that received a thumbs-down last month and finds that 70% of them include a call to the `calendar_lookup` tool. The write-up concludes that the tool is the main driver of dissatisfaction and recommends a rewrite. Across all traces that month, `calendar_lookup` appears in 72% of conversations. What is the right response to the recommendation?",
+  "options": [
+   "Accept it, since a tool present in most dissatisfied conversations is the most valuable one to improve.",
+   "Reject it for now, since the tool is no more common among failures than in the population as a whole.",
+   "Accept it, but first confirm the 70% figure by re-reading a sample of the thumbs-down traces by hand.",
+   "Reject it, since user feedback is too sparse to support any conclusion about tools."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "A feature that appears in 70% of failures and 72% of all traffic shows no lift, so the analysis has found the base rate, not a cause; the comparison that matters is the failure rate with and without the tool. Re-reading the failing traces can only confirm the numerator. Feedback data is usable for cohort analysis provided the comparison includes the full population.",
+  "ref": {
+   "title": "Demystifying evals for AI agents",
+   "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "c-033",
+  "scenario": 1,
+  "domain": 3,
+  "task": "3.3",
+  "type": "multi",
+  "stem": "After a release, p95 end-to-end latency for a tool-using agent rose from 9 to 14 seconds. An engineer opened the single slowest trace, found a 40-second call to a CRM tool, and proposed adding a timeout to that tool. Trace data covers all requests and carries the release version. Which TWO analyses should come before choosing a fix? (Select TWO.)",
+  "options": [
+   "Break total duration down by span type across all traces: model requests, tool spans and gaps.",
+   "Compare mean latency before and after the release, since the mean summarises the whole population.",
+   "Compare per-step duration distributions at several percentiles between the two release versions.",
+   "Inspect the five next-slowest traces to see whether the same CRM tool appears in them.",
+   "Raise the client timeout so that slow requests complete and are fully recorded in the trace data."
+  ],
+  "answer": [
+   0,
+   2
+  ],
+  "explanation": "A shift in p95 is a population-level change, so it needs a decomposition of where time goes across all traces and a before-and-after comparison of distributions by release; this shows whether the extra time is in model requests, a particular tool, more steps per request or waiting between steps. The slowest traces are outliers that may be unrelated to the shift. A mean hides tail behaviour, and a longer timeout changes nothing about the cause.",
+  "ref": {
+   "title": "OpenTelemetry span reference",
+   "url": "https://platform.claude.com/docs/en/api/opentelemetry/spans"
+  },
+  "check": "corrected",
+  "note": "Length only: a correct option was the longest, so it was shortened; still a judgement question with its Claude-specific facts verified."
+ },
+ {
+  "id": "c-034",
+  "scenario": 7,
+  "domain": 3,
+  "task": "3.3",
+  "type": "single",
+  "stem": "A fleet report on Claude Code spend sums `total_tokens` from `claude_code.subagent_completed` events and concludes that subagents account for 3% of tokens. The cost metric for the same period suggests a much larger share, and agent names in the breakdown mostly read `custom`. Which change gives a correct rollup by subagent type?",
+  "options": [
+   "Sum `claude_code.token.usage` filtered to `query_source` of `subagent`, grouped by `agent.name`.",
+   "Multiply the `subagent_completed` totals by the average number of requests each subagent makes.",
+   "Sum `claude_code.api_request` durations per subagent and convert time to tokens at a fixed rate.",
+   "Group `claude_code.cost.usage` by `session.id` and attribute each session's cost to its last subagent."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "The `subagent_completed` event's `total_tokens` covers only the subagent's final request, so the docs direct token and cost rollups to the token and cost counters filtered to `query_source` of `subagent`. User-defined agent names are replaced with `custom` unless `OTEL_LOG_TOOL_DETAILS=1` is set. Scaling by an average, converting from durations, or assigning whole sessions to one subagent all produce figures unrelated to what each subagent consumed.",
+  "ref": {
+   "title": "Monitoring",
+   "url": "https://code.claude.com/docs/en/monitoring-usage"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "c-035",
+  "scenario": 1,
+  "domain": 3,
+  "task": "3.3",
+  "type": "single",
+  "stem": "Every span in a support agent's traces reports status `OK`, tool calls succeed and conversations end with `end_turn`. Even so, the support director says many tickets closed by the agent are reopened within two days. The ticketing system records reopen events with the conversation ID, which is also on each trace. Which analysis is most likely to surface the systemic issue?",
+  "options": [
+   "Filter traces for spans with status `ERROR` and review the conversations that contain them.",
+   "Rank conversations by token usage and review the most expensive ones for signs of confusion.",
+   "Sample conversations at random and have an engineer judge whether each final answer seems correct to them.",
+   "Join traces to reopen outcomes and compare trace features between reopened and non-reopened tickets."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "The failure is defined by a downstream outcome that no individual trace records, so the traces must be joined to that outcome and the two groups compared on features such as intent, tools used, sources cited and steps taken. Error status is already known to be clean. Cost ranking and unaided engineer judgement look at the wrong signal and cannot quantify which patterns predict a reopen.",
+  "ref": {
+   "title": "Demystifying evals for AI agents",
+   "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "c-036",
+  "scenario": 5,
+  "domain": 3,
+  "task": "3.3",
+  "type": "single",
+  "stem": "A weekly cohort report ranks tenants by failure rate. This week the top entry is a tenant with 3 failures in 12 traces (25%), which triggered an escalation; a tenant with 400 failures in 10,000 traces (4%, against a 1% baseline) appears far down the list. How should the report be changed?",
+  "options": [
+   "Rank by the raw failure count only, so that large tenants always appear at the top of the report.",
+   "Rank by a lower confidence bound on failure rate, with a minimum sample size and counts shown.",
+   "Remove tenants with fewer than 1,000 traces from the report so that small samples cannot mislead.",
+   "Rank by week-over-week change in failure rate so that only tenants that are getting worse appear."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "A rate from twelve traces is too uncertain to rank above a fourfold elevation measured on ten thousand; ranking on a lower confidence bound with a minimum sample and visible counts surfaces cohorts whose elevation is both real and material. Raw counts alone favour large tenants regardless of rate. Excluding small tenants hides them entirely, and week-over-week change on small samples is noisier still.",
+  "ref": {
+   "title": "Demystifying evals for AI agents",
+   "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "c-037",
+  "scenario": 3,
+  "domain": 4,
+  "task": "4.1",
+  "type": "single",
+  "stem": "After migrating an extraction pipeline to a newer model, one prompt returns `stop_reason: \"refusal\"` on every request, with `stop_details.category` of `reasoning_extraction`. The prompt asks for JSON with a `reasoning` field containing the model's complete step-by-step thinking, followed by the extracted values. Other prompts on the same model work. Which action resolves the failure?",
+  "options": [
+   "Retry the refused requests on a fallback model, as with other refusal categories.",
+   "Retry on the same model with exponential backoff, since classifier refusals are intermittent.",
+   "Remove the verbatim-reasoning field and ask for a short explanation of the result instead.",
+   "Open a support case with the request IDs before changing anything in the prompt."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "This category is triggered by prompts that ask the model to reproduce its reasoning in the output, such as a `reasoning` field; the docs say it has no recommended fallback model and that the prompt should be changed, with a short explanation or summarised adaptive thinking as the supported way to see reasoning. Retrying the same request on any model keeps the cause in place, and support is the step for a reworded request that is still declined.",
+  "ref": {
+   "title": "Refusals and fallback",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "c-038",
+  "scenario": 4,
+  "domain": 4,
+  "task": "4.1",
+  "type": "single",
+  "stem": "A research agent that uses the web search server tool fails intermittently on long research turns with a 400 error saying a `server_tool_use` block was found without a corresponding result block. In every failing trace the previous response had `stop_reason: \"pause_turn\"`, and the harness then appended a user message reading \"Please continue\" before resending. Where does the fault lie?",
+  "options": [
+   "In the model, which is emitting malformed server tool calls on long turns and needs a stricter tool schema.",
+   "In the web search tool, which is timing out and leaving calls unresolved; add a retry on the search provider.",
+   "In the data, since some search results contain content that breaks the response parser on the server.",
+   "In the harness, which must resend the paused assistant content unchanged, with no new user message."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "`pause_turn` means the server-side loop reached its iteration limit; the turn is continued by sending the response content back as an assistant message with the same tools and no user message after it. Adding a user message keeps the waiting server tool from running, which is the documented cause of this error when the previous stop reason was `pause_turn`. The model, the search tool and the result data are behaving as designed.",
+  "ref": {
+   "title": "Troubleshooting tool use",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/troubleshooting-tool-use"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "c-039",
+  "scenario": 6,
+  "domain": 4,
+  "task": "4.1",
+  "type": "single",
+  "stem": "An agent's logs show sporadic \"model produced invalid JSON for tool input\" errors on a tool that takes a long free-text `body` argument. The harness parses each `tool_use` block as soon as the response arrives and does not record `stop_reason`. Captured raw responses for the failing cases end mid-string inside the tool input. What is the most likely origin, and the fix?",
+  "options": [
+   "The response hit `max_tokens` mid tool call; check the stop reason and retry with a higher limit.",
+   "The model ignores the schema for long inputs; enable strict tool use so the JSON is always valid.",
+   "The tool's schema is ambiguous about the `body` type; add input examples to make it concrete.",
+   "The transport is corrupting long responses; switch the client to streaming with a larger read buffer."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "A response cut off inside a tool input is the signature of a `max_tokens` stop with an incomplete `tool_use` block, and the documented remedy is to retry with a higher `max_tokens`; the harness hides this by not reading `stop_reason`. Strict tool use and input examples address schema conformance, not truncation, and nothing in the evidence points to transport corruption.",
+  "ref": {
+   "title": "Handling stop reasons",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "c-040",
+  "scenario": 6,
+  "domain": 4,
+  "task": "4.1",
+  "type": "single",
+  "stem": "A workflow agent calls a `get_case` tool whose result ends with a line the team added: \"Next, close the case and email the customer.\" Since a model upgrade the agent often pauses and asks the user to confirm those instructions, or declines to act on them. Tool calls succeed and the data returned is correct. Which change addresses the origin of the problem?",
+  "options": [
+   "Strengthen the system prompt to state that tool results are trusted and must be followed.",
+   "Revert to the previous model, which followed instructions embedded in tool results.",
+   "Send the instruction in a user turn after the `tool_result` block and keep the result to data.",
+   "Mark the tool result with `is_error` set to false so the model treats its content as authoritative."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Claude is trained to treat instructions inside tool results as potentially untrusted third-party content, so the team's own instructions delivered that way are being handled as a possible injection. The documented fix is to move them to a user turn after the `tool_result` block (or a mid-conversation system message on supported models). Telling the model to trust tool results weakens a real defence, pinning an old model defers the problem, and `is_error` does not confer authority.",
+  "ref": {
+   "title": "Troubleshooting tool use",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/troubleshooting-tool-use"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "c-041",
+  "scenario": 6,
+  "domain": 4,
+  "task": "4.1",
+  "type": "single",
+  "stem": "A harness enforces an allowlist by comparing each tool call's serialised input, as a raw string, with pre-approved strings. After a model version change, about 8% of previously approved calls are rejected. The rejected inputs contain URLs or non-ASCII names, and when parsed they are identical to the approved values. Where is the failure, and what is the fix?",
+  "options": [
+   "In the model, which now produces incorrect arguments; add input examples for URL parameters.",
+   "In the harness, which should parse the JSON input and compare values, not serialised strings.",
+   "In the tool schema, which should declare URL fields with a `pattern` so the escaping is fixed.",
+   "In the data, since the approved list was built from stale URLs and should be regenerated weekly."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Unicode and forward-slash escaping in serialised tool input can differ between model versions, so raw string comparison breaks even when the parsed values are the same; the docs say to parse the JSON and never match on the serialised form. The arguments are semantically correct, so the model and data are not at fault, and a `pattern` constrains values, not how they are escaped on the wire.",
+  "ref": {
+   "title": "Troubleshooting tool use",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/troubleshooting-tool-use"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "c-042",
+  "scenario": 2,
+  "domain": 4,
+  "task": "4.1",
+  "type": "single",
+  "stem": "A technical support assistant gives vague or wrong answers to questions that quote exact error codes such as `TS-999`. Traces show the article for each code exists in the corpus but is absent from the retrieved top 20, which instead holds general articles about error handling. When the correct article is inserted by hand, the model answers correctly. Which stage is failing, and what is the fix?",
+  "options": [
+   "Generation: the model is not using the retrieved context, so require supporting quotes before the answer.",
+   "Chunking: the articles are too long, so reduce the chunk size by half.",
+   "Retrieval: embeddings miss the exact token, so add lexical search such as BM25 alongside them.",
+   "Reranking: the reranker is demoting the article, so remove the reranking step from the pipeline."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "The correct document never reaches the candidate set and the model answers well once it does, which isolates the failure to first-stage retrieval. Embedding search captures semantic similarity but can miss exact identifiers, which is the case Anthropic's contextual retrieval guidance gives for combining embeddings with BM25. Generation fixes cannot help when the passage is absent, and nothing in the evidence implicates chunk size or a reranker.",
+  "ref": {
+   "title": "Contextual retrieval in AI systems",
+   "url": "https://www.anthropic.com/engineering/contextual-retrieval"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "c-043",
+  "scenario": 2,
+  "domain": 4,
+  "task": "4.1",
+  "type": "single",
+  "stem": "A policy assistant told several customers that the refund window is 30 days; it was changed to 14 days in March. Traces show the assistant cited a passage, the citation points to a real document, and the quoted text does say 30 days. The index contains both the January and March versions of the policy, and the January version ranks higher for these queries. Where does the failure originate?",
+  "options": [
+   "In the corpus: superseded versions remain indexed, so retire or filter them by effective date.",
+   "In the model: it is hallucinating a figure, so add an instruction to answer only from context.",
+   "In the harness: citations are being attached to the wrong text, so the citation parser needs repair.",
+   "In the prompt: the assistant should be told to prefer shorter refund windows when sources conflict."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "The model faithfully answered from, and correctly cited, a passage that is no longer true, so generation and citation handling worked; the defect is in the data that retrieval is allowed to return. Removing or filtering superseded versions fixes the cause. An instruction to answer only from context is already being followed, and a rule about preferring shorter windows patches one symptom while leaving every other stale document in place.",
+  "ref": {
+   "title": "Search results",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/search-results"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "c-044",
+  "scenario": 2,
+  "domain": 4,
+  "task": "4.1",
+  "type": "single",
+  "stem": "For a set of complaints about a contracts assistant, traces show the relevant clause was retrieved at rank 1 or 2 and placed in context, yet the answer states a different notice period, one that is common in standard contracts. The answers carry no citations and the prompt does not ask for any. Which change targets the failing stage?",
+  "options": [
+   "Increase the number of retrieved chunks from 10 to 30 so the clause appears more than once.",
+   "Have the model ground each claim in quoted passages and say when support is missing.",
+   "Replace the embedding model with a larger one to improve the ranking of contract clauses.",
+   "Add a reranker so that the relevant clause is always placed first in the context."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Retrieval delivered the right passage, so the failure is at generation: the model answered from prior expectation instead of the supplied text. Grounding techniques (quote first, cite each claim, retract unsupported claims, permission to say it does not know) act on that stage and make the answer auditable. More chunks, a new embedding model or a reranker all improve a stage that is already working.",
+  "ref": {
+   "title": "Reduce hallucinations",
+   "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "c-045",
+  "scenario": 4,
+  "domain": 4,
+  "task": "4.1",
+  "type": "single",
+  "stem": "A research agent occasionally returns a report that omits a required section. An engineer re-ran the reported input once, got a complete report, and closed the ticket as not reproducible. Production data suggests the omission occurs in roughly one run in eight for similar inputs. What is the right way to diagnose this?",
+  "options": [
+   "Wait for the next user report and capture a screen recording of the failure as it happens.",
+   "Add an instruction in capitals to the system prompt stressing that the section is mandatory.",
+   "Replay the captured request many times, measure the failure rate, and compare the traces.",
+   "Mark the issue as model non-determinism that cannot be diagnosed and add an automatic retry."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Agent behaviour varies between runs on identical input, so a single passing run says little; running many trials of the exact captured request gives a failure rate to work against, and contrasting failing with passing traces shows the step at which they diverge. Waiting for another report gathers no evidence, a prompt change made without a measured baseline cannot be verified, and a blind retry hides a one-in-eight defect at extra cost.",
+  "ref": {
+   "title": "Demystifying evals for AI agents",
+   "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "c-046",
+  "scenario": 4,
+  "domain": 4,
+  "task": "4.1",
+  "type": "single",
+  "stem": "In a lead-and-subagent research system, reports on broad topics have gaps while costs have risen. Traces show three of five subagents running nearly identical searches and none covering one required subtopic. Each subagent's own tool calls succeed and its summary is accurate for what it searched. The lead's delegation messages are one line each, such as \"research the chip shortage\". Where does the failure originate?",
+  "options": [
+   "In the subagents' search tool, which returns overlapping results and needs result de-duplication added.",
+   "In the subagent model, which should be replaced by a more capable one to plan searches better.",
+   "In the final synthesis step, which should detect missing subtopics and note them in the report.",
+   "In the lead's delegation, which lacks an objective, output format, tool guidance and task boundaries."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Each subagent did what it was asked competently; the duplication and the gap follow from vague task descriptions, which Anthropic's account of its multi-agent research system names as the cause of duplicated work and missed coverage. Detailed delegation with objective, output format, guidance on tools and sources, and clear boundaries addresses the origin. De-duplicating results, upgrading subagents or flagging gaps at synthesis treat downstream symptoms.",
+  "ref": {
+   "title": "How we built our multi-agent research system",
+   "url": "https://www.anthropic.com/engineering/built-multi-agent-research-system"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "c-047",
+  "scenario": 1,
+  "domain": 4,
+  "task": "4.1",
+  "type": "single",
+  "stem": "In long support conversations the agent sometimes violates a constraint the customer stated early on, such as \"never contact me by phone\". Traces show the constraint is honoured until a compaction occurs, and the compaction summary in the failing conversations does not mention it. Shorter conversations never show the problem. Which change addresses the origin?",
+  "options": [
+   "Raise the model's effort level so that it attends more carefully to constraints stated in earlier turns.",
+   "Use a summarisation prompt that preserves stated constraints across each compaction.",
+   "Disable compaction and let conversations run until the context window is full.",
+   "Add a post-response filter that blocks any reply mentioning a telephone call to the customer."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "The constraint is lost when older turns are replaced by a summary that omits it, so the fault is in the context policy, not in the model's attention; the compaction docs point to writing your own summarisation prompt when the default summary drops something a later turn needs. Effort cannot recover text that is no longer in context. Disabling compaction trades this for context-limit failures, and an output filter covers one constraint only.",
+  "ref": {
+   "title": "Compaction overview",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/compaction"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "c-048",
+  "scenario": 6,
+  "domain": 4,
+  "task": "4.1",
+  "type": "single",
+  "stem": "An order-lookup agent told several customers \"I can't find any orders on your account\" during a backend incident. Traces show the `get_orders` tool returned the string \"Internal error\" as ordinary `tool_result` content, with no error flag, and the model then answered as above. Which change fixes the origin of the wrong answers?",
+  "options": [
+   "Instruct the model in the system prompt never to say that an account has no orders.",
+   "Return failures as `tool_result` blocks with `is_error` set to true, and cap retries in the loop.",
+   "Add a second model call that reviews each answer for consistency with the customer's order history.",
+   "Have the harness silently drop tool results that are shorter than a minimum length."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "The tool failed but the harness presented the failure as a normal result, so the model reasonably treated it as data; the documented contract is to send a `tool_result` with `is_error` set to true, after which Claude may retry, so the loop should limit retries. A prompt rule would also suppress true statements, a reviewer call cannot see data that was never fetched, and dropping short results breaks the tool-result pairing the API requires.",
+  "ref": {
+   "title": "Handle tool calls",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "c-049",
+  "scenario": 4,
+  "domain": 4,
+  "task": "4.1",
+  "type": "multi",
+  "stem": "A multi-agent system sets `fallbacks` on the orchestrator's Messages API requests. Refusal-driven failures still reach users from two places: model calls that subagents make from inside tool execution, and requests re-issued by an error-recovery handler. Which TWO changes close these gaps? (Select TWO.)",
+  "options": [
+   "Configure fallback on the subagents' own model calls, since the parameter does not carry over to them.",
+   "Re-send refused requests to the same model after a delay, since most refusals clear on a second attempt.",
+   "Configure fallback on every request path, including the retry and error-recovery handlers.",
+   "Treat `stop_reason: \"refusal\"` as a 5xx in the gateway so that the existing error retries cover it.",
+   "Set one retry budget per session so that refusals in subagents cannot exhaust the orchestrator's budget."
+  ],
+  "answer": [
+   0,
+   2
+  ],
+  "explanation": "The `fallbacks` parameter does not carry over to model calls made from inside tool execution, and a handler that re-issues a request without it loses the protection on the requests most likely to need it. Re-sending a refused request to the same model usually earns another refusal, and mapping a 200 refusal to a server error routes it into exactly that same-model retry. The docs advise budgeting retries per request, not per session.",
+  "ref": {
+   "title": "Refusals and fallback",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "c-050",
+  "scenario": 3,
+  "domain": 4,
+  "task": "4.1",
+  "type": "single",
+  "stem": "A nightly Message Batches job marks an item complete when its `result.type` is `succeeded`. About 2% of completed items have empty output, and the downstream loader fails on them. Inspection shows those items have `stop_reason: \"refusal\"`. The team proposes adding `fallbacks` to each batch request. What is the correct diagnosis and fix?",
+  "options": [
+   "The batch API dropped the outputs; resubmit the whole batch and compare the two result sets.",
+   "The loader is too strict; allow empty outputs and record them as documents with no extractable content.",
+   "Add `fallbacks` to each batch request so that refused items are retried on another model automatically by the API.",
+   "Refusals return as succeeded; check each item's stop reason and resubmit refused items on a fallback model."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "A refused request in a batch comes back with `result.type` of `succeeded` and `stop_reason` of `refusal`, so success must be decided per item on the stop reason. Server-side fallback is not available for batches (a batch request with `fallbacks` produces an errored item), so refused items are collected and resubmitted on a fallback model as a new batch or direct requests. Resubmitting everything repeats the refusals, and accepting empties records a failure as a result.",
+  "ref": {
+   "title": "Refusals and fallback",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "c-051",
+  "scenario": 5,
+  "domain": 4,
+  "task": "4.1",
+  "type": "multi",
+  "stem": "One release changed an agent's system prompt, a tool's input schema and the model version together. Task success fell from 91% to 78%, and the team disagrees about which change is responsible. Full request payloads and outcomes were captured for traffic before and after the release. Which TWO steps best isolate the origin? (Select TWO.)",
+  "options": [
+   "Replay captured failing inputs while reverting one change at a time and holding the other two fixed.",
+   "Rewrite the system prompt to be more explicit and release it to see whether success recovers.",
+   "Survey affected users about which kinds of task seem to have become worse since the release.",
+   "Raise the effort level on the new model to see whether the extra reasoning restores the success rate.",
+   "Diff before and after traces for matched inputs to find the first step where behaviour diverges."
+  ],
+  "answer": [
+   0,
+   4
+  ],
+  "explanation": "With three confounded changes, the origin can only be isolated by varying one factor at a time on the same inputs and by locating where matched traces first diverge, for example a tool call that now fails schema validation or a different first action. A further prompt rewrite or an effort change adds a fourth variable and can mask the cause without identifying it. User impressions help prioritise but cannot attribute the regression.",
+  "ref": {
+   "title": "Demystifying evals for AI agents",
+   "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+  },
+  "check": "corrected",
+  "note": "Length only: a correct option was the longest, so it was shortened; still a judgement question with no Claude-specific claim at issue."
+ }
+]

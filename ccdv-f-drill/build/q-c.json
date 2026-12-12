@@ -1,0 +1,1223 @@
+[
+ {
+  "id": "c-001",
+  "scenario": 4,
+  "domain": 1,
+  "task": "1.1",
+  "type": "single",
+  "stem": "Every supplier invoice goes through the same three steps: extract the fields, check them against the purchase order, write a summary. A colleague proposes an autonomous agent with tools for each step. What should you build?",
+  "options": [
+   "An autonomous agent, since it can decide the order of the steps for each invoice.",
+   "A fixed prompt chain, with your code checking each step's output before the next.",
+   "A router that classifies each invoice and then picks one of the three step prompts.",
+   "Several agents that each attempt the invoice, with a vote to choose the best result."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "The steps are known in advance and never change, so a prompt chain with programmatic checks is cheaper, faster and easier to audit. An agent adds cost and unpredictability for no gain. A router picks one path, but here every invoice needs all three steps. Voting multiplies cost without addressing anything the task needs.",
+  "ref": {
+   "title": "Prompting best practices",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "c-002",
+  "scenario": 1,
+  "domain": 1,
+  "task": "1.1",
+  "type": "single",
+  "stem": "A support chat handles billing, technical and sales questions. One large prompt covering all three keeps getting worse at each as you tune it for another. What design fits best?",
+  "options": [
+   "Give one agent every tool and let it work out which kind of question it is facing.",
+   "Chain the three prompts so every question passes through billing, technical and sales.",
+   "Classify each question first, then route it to a prompt specialised for that category.",
+   "Run all three specialised prompts in parallel and merge the answers into one reply."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Distinct categories that are better handled separately are the classic case for routing: a cheap classification step, then a focused prompt per category. A single agent keeps the conflicting instructions in one prompt. Chaining or running all three makes every question pay for work that is irrelevant to it.",
+  "ref": {
+   "title": "Customer support agent",
+   "url": "https://platform.claude.com/docs/en/about-claude/use-case-guides/customer-support-chat"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "c-003",
+  "scenario": 5,
+  "domain": 1,
+  "task": "1.1",
+  "type": "single",
+  "stem": "A team wants Claude to fix failing tests in unfamiliar repositories. The files to read, the number of edits and the commands to run differ for every task and cannot be listed in advance. Which design fits?",
+  "options": [
+   "A fixed chain of read, edit and test prompts that runs once in that order each time.",
+   "A router that sends each task to one of a few pre-written repair prompt templates.",
+   "A single call containing the whole repository, asking for the full fix in one reply.",
+   "An agent loop where Claude picks tools step by step and reacts to each test result."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "When the path cannot be predicted and each step depends on what the last one revealed, an agent that chooses its own tool calls is the right fit. A fixed chain or router assumes the steps are known. A single call gives Claude no way to run the tests and respond to what they show.",
+  "ref": {
+   "title": "How tool use works",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "c-004",
+  "scenario": 4,
+  "domain": 1,
+  "task": "1.1",
+  "type": "single",
+  "stem": "A job translates each product page into twelve languages. The translations do not depend on each other, and running them one after another through an agent takes far too long. What should you do?",
+  "options": [
+   "Issue the twelve translation calls in parallel from code and collect the results.",
+   "Ask the agent in its prompt to work faster and to skip checking its own output.",
+   "Chain the calls so each translation is produced from the previous language's text.",
+   "Move the agent to the most capable model so each translation step finishes sooner."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "Independent subtasks are a parallelisation workflow: fan the calls out in code and gather the results, with no agent needed. Chaining through earlier translations adds a false dependency and compounds errors. Prompting for speed or switching to a larger model does not remove the sequential bottleneck.",
+  "ref": {
+   "title": "Subagents in the SDK",
+   "url": "https://code.claude.com/docs/en/agent-sdk/subagents"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "c-005",
+  "scenario": 2,
+  "domain": 1,
+  "task": "1.1",
+  "type": "single",
+  "stem": "A one-shot prompt writes product descriptions. About one in five breaks a written style guide whose rules are clear and checkable. Reviewers say a second pass with feedback reliably fixes them. Which pattern fits?",
+  "options": [
+   "A fully autonomous agent with web search that researches each product before writing.",
+   "An evaluator loop: a second call checks against the guide, then the writer revises.",
+   "A router that sends each product to a different writer prompt based on its category.",
+   "Five parallel drafts of every description, with one picked at random to be published."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Clear evaluation criteria plus measurable gains from feedback are exactly when an evaluator-optimiser loop pays off, ideally with a cap on rounds. An autonomous research agent solves a problem the team does not have. Routing by category and random picking do not check anything against the style guide.",
+  "ref": {
+   "title": "Prompting best practices",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "c-006",
+  "scenario": 6,
+  "domain": 1,
+  "task": "1.1",
+  "type": "single",
+  "stem": "A service summarises and labels arbitrary web pages submitted by users. It is built as an agent with email, file and browsing tools, and a hostile page recently made it try to send an email. The task itself needs no actions. What should you change?",
+  "options": [
+   "Keep the agent but add a line to its system prompt telling it to ignore such pages.",
+   "Keep the agent and switch it to the most capable model so that it resists the attack.",
+   "Replace it with a fixed summarise-and-label call that has no tools available at all.",
+   "Keep the agent and ask it to rate how suspicious each page is before it uses a tool."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "The task is a fixed transformation, so an agent with action tools only adds attack surface; a tool-free call cannot be steered into acting. Prompt instructions, a stronger model and self-assessment all lower the odds but leave the dangerous tools reachable by injected text.",
+  "ref": {
+   "title": "Mitigate jailbreaks and prompt injections",
+   "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "c-007",
+  "scenario": 1,
+  "domain": 1,
+  "task": "1.1",
+  "type": "single",
+  "stem": "A start-up needs a bot that answers customer questions from a single 30-page policy document. The first design proposal is an orchestrator with four specialist subagents. What should you recommend?",
+  "options": [
+   "Build the multi-agent design now, because it will be needed later as usage grows.",
+   "Build one agent with a search tool over the document, limited to twenty turns a chat.",
+   "Start with one call that includes the document; add more only if evals need it.",
+   "Build a chain that first summarises the document and then answers from the summary."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "The simplest design that works should come first: a document of that size fits in a single prompt, and evals will show whether anything more is needed. Multi-agent and search-loop designs add cost, latency and failure modes with no demonstrated need. Answering from a summary throws away detail the questions may depend on.",
+  "ref": {
+   "title": "Prompting best practices",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "c-008",
+  "scenario": 5,
+  "domain": 1,
+  "task": "1.1",
+  "type": "single",
+  "stem": "A research assistant runs exactly three searches per question and then writes its answer. Evals show easy questions waste two searches while hard ones need to follow leads well beyond three. What change fits?",
+  "options": [
+   "Raise the fixed number of searches to ten so that the hard questions are covered.",
+   "Let Claude decide in a loop when to search again and when it has enough to answer.",
+   "Lower the fixed number of searches to one so that the easy questions cost less.",
+   "Keep three searches but run them in parallel so that each question finishes sooner."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "When the right number of steps depends on what each step finds, the control flow belongs to the model: an agentic loop lets it stop early or dig further. Any fixed count is wrong for one end of the range. Parallelising the same three searches changes latency, not coverage.",
+  "ref": {
+   "title": "How tool use works",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "c-009",
+  "scenario": 4,
+  "domain": 1,
+  "task": "1.1",
+  "type": "multi",
+  "stem": "A platform team is deciding between a coded workflow and an autonomous agent for a new feature. Which two observations favour the coded workflow? (Select TWO.)",
+  "options": [
+   "The steps are the same for every input and can be written down before work starts.",
+   "The feature must explore systems whose structure is not known until it is running.",
+   "The number of tool calls needed varies widely and depends on what earlier calls find.",
+   "Each run must fit a tight, predictable latency and cost budget and be easy to audit.",
+   "The model has to recover from surprising tool results by changing its plan mid-task."
+  ],
+  "answer": [
+   0,
+   3
+  ],
+  "explanation": "Workflows suit tasks whose steps are known in advance and where predictability, cost control and auditability matter. Unknown environments, a variable number of steps and replanning after surprises are the conditions where an agent's flexibility earns its extra cost and latency.",
+  "ref": {
+   "title": "Prompting best practices",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "c-010",
+  "scenario": 7,
+  "domain": 1,
+  "task": "1.1",
+  "type": "single",
+  "stem": "A large refactor touches an unknown set of files: which files need changing, and how, only becomes clear once the code has been inspected for each request. The work on each file is then largely independent. Which pattern fits?",
+  "options": [
+   "A fixed parallel fan-out that always sends the same ten files to ten separate workers.",
+   "A single prompt chain that walks through every file in the repository in name order.",
+   "A router that classifies the request and sends it to a single file-specific prompt.",
+   "An orchestrator that inspects the code, then hands the subtasks it finds to workers."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "When the subtasks cannot be predefined and are decided from the input, an orchestrator-workers pattern fits: a lead breaks the work down at run time and hands out the pieces. Fixed fan-out and a full-repository chain assume the split is known beforehand. A router selects one path, but this job needs many.",
+  "ref": {
+   "title": "Subagents in the SDK",
+   "url": "https://code.claude.com/docs/en/agent-sdk/subagents"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "c-011",
+  "scenario": 2,
+  "domain": 1,
+  "task": "1.2",
+  "type": "single",
+  "stem": "A tool-use loop treats any response containing a text block as the final answer. Users sometimes see \"Let me look that up\" and nothing more, and the tool never runs. What should you change?",
+  "options": [
+   "Branch on `stop_reason`: run the tools on `tool_use`, and finish only on `end_turn`.",
+   "Tell Claude in the system prompt never to write any text before it calls a tool.",
+   "Set `tool_choice` to a named tool so that every response is a tool call with no text.",
+   "Raise `max_tokens` so that Claude has room to finish its answer after the first text."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "A response can carry text and `tool_use` blocks together, so the presence of text says nothing about completion; `stop_reason` does. Prompting against preamble is unreliable and hides the real bug. Forcing a tool stops Claude ever giving a final answer, and the reply was not cut off by `max_tokens`.",
+  "ref": {
+   "title": "Stop reasons and fallback",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "c-012",
+  "scenario": 2,
+  "domain": 2,
+  "task": "2.1",
+  "type": "single",
+  "stem": "After running a tool, a service appends a user message saying \"Here is the result\", then a second user message holding the `tool_result` block. The API returns a 400 saying a `tool_use` has no matching `tool_result`. What is the fix?",
+  "options": [
+   "Send the result as plain text in the user message and drop the `tool_result` block.",
+   "Put the `tool_result` first in the user message that directly follows the tool call.",
+   "Remove the assistant's `tool_use` block from history before sending the next request.",
+   "Retry the same request with backoff, since a 400 at this point is usually transient."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "The user message that immediately follows an assistant `tool_use` must contain the matching `tool_result`, placed before any text. Plain text or deleting the `tool_use` block breaks the pairing Claude relies on to connect call and result. A 400 is a malformed request and retrying it unchanged will fail again.",
+  "ref": {
+   "title": "Handle tool calls",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "c-014",
+  "scenario": 1,
+  "domain": 2,
+  "task": "2.1",
+  "type": "single",
+  "stem": "A response ends with `stop_reason` of `max_tokens`, and its last content block is a `tool_use` whose input is visibly incomplete. What should the application do?",
+  "options": [
+   "Execute the tool with whichever input fields did arrive and fill the rest with defaults.",
+   "Return an `is_error` tool result telling Claude that its tool input was not valid JSON.",
+   "Treat the turn as finished and show the user the text that came before the tool call.",
+   "Discard that turn and send the request again with a larger `max_tokens` value set."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "A tool call cut off by the output cap is not a real request to act; the right move is to retry with enough `max_tokens` for the call to complete. Running a tool on partial input risks a wrong action. Reporting an error or stopping treats a budget problem as if it were Claude's mistake or a finished answer.",
+  "ref": {
+   "title": "Stop reasons and fallback",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "c-015",
+  "scenario": 2,
+  "domain": 2,
+  "task": "2.1",
+  "type": "single",
+  "stem": "A request uses Anthropic's server-side web search tool. Occasionally the response has `stop_reason` of `pause_turn` and the application displays a half-finished answer. What should the application do?",
+  "options": [
+   "Send the response back as the assistant turn in a new request so Claude continues.",
+   "Treat `pause_turn` as an error and start the same user question again from scratch.",
+   "Run the pending search in your own code and send its output back as a `tool_result`.",
+   "Show the partial answer, because `pause_turn` means the model has finished its turn."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "`pause_turn` means the server-side loop that runs server tools reached its iteration limit before the turn was complete, and passing the response content back unchanged in a follow-up request lets Claude continue. Restarting wastes the work already done. Server tools run on Anthropic's side, so there is nothing for your code to execute, and the turn is not complete.",
+  "ref": {
+   "title": "Stop reasons and fallback",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons"
+  },
+  "check": "corrected",
+  "note": "The explanation described pause_turn as a long-running turn being paused; the docs define it as the server-side tool loop reaching its iteration limit, so the explanation now says that."
+ },
+ {
+  "id": "c-016",
+  "scenario": 5,
+  "domain": 1,
+  "task": "1.2",
+  "type": "single",
+  "stem": "In testing, an agent occasionally calls the same failing tool with the same arguments dozens of times until the run is killed by hand. Which safeguard belongs in the harness?",
+  "options": [
+   "A lower `max_tokens` on every request so that each individual turn costs much less.",
+   "A stop sequence matching the tool's name so generation halts when it is mentioned.",
+   "A turn limit in the loop code that ends the run and reports that it did not finish.",
+   "A higher temperature so that Claude is less likely to repeat an identical tool call."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Loop termination has to be guaranteed by the code that owns the loop, so a turn cap with a clear incomplete status is the reliable safeguard. `max_tokens` limits one response, not the number of iterations. A stop sequence on the tool name would break legitimate calls, and sampling changes do not bound anything.",
+  "ref": {
+   "title": "Handle tool calls",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "c-017",
+  "scenario": 2,
+  "domain": 2,
+  "task": "2.1",
+  "type": "single",
+  "stem": "To save tokens, a service stores only the text of each assistant reply in its history. The first request after any tool call fails with a 400 complaining about an unexpected `tool_result`. What is the cause?",
+  "options": [
+   "The tool result is too large and needs to be shortened before it is sent back to Claude.",
+   "The assistant turn was stored without its `tool_use` block, so the result has no match.",
+   "The tool definitions were left out of the follow-up request, so the result is unknown.",
+   "The API key used for the follow-up request lacks permission for tool use on that model."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "A `tool_result` must refer to a `tool_use` block in the preceding assistant message, so the full `content` list has to be appended, not just its text. Result size and key permissions produce different errors. Missing tool definitions is a plausible slip, but the error described points at the broken pairing.",
+  "ref": {
+   "title": "Handle tool calls",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "c-018",
+  "scenario": 1,
+  "domain": 2,
+  "task": "2.1",
+  "type": "single",
+  "stem": "A chat loop retries whenever a response has no usable answer. A response arrives with `stop_reason` of `refusal`, and the loop resends the identical request twenty times. What should the loop do instead?",
+  "options": [
+   "Retry with exponential backoff, since a refusal clears once the service is less busy.",
+   "Raise `max_tokens` and resend, since a refusal means the reply had no room to finish.",
+   "Send an empty user message so that Claude carries on from the point where it stopped.",
+   "Stop resending it; read `stop_details` and retry on a fallback model instead."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "A refusal is a deliberate decline returned as a normal response, not a transient fault, so resending the identical request to the same model wastes spend. The `stop_details` field names the category, and a refused request can usually be answered by retrying it on another Claude model. Backoff is for rate limits and overload, `max_tokens` has its own stop reason, and an empty follow-up message does not turn a declined request into an answered one.",
+  "ref": {
+   "title": "Stop reasons and fallback",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons"
+  },
+  "ref2": {
+   "title": "Refusals and fallback",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback"
+  },
+  "check": "corrected",
+  "note": "The answer treated a refusal as final, but the docs say a refused request can usually be answered by retrying on another Claude model after reading stop_details; the correct option and explanation now say so."
+ },
+ {
+  "id": "c-019",
+  "scenario": 2,
+  "domain": 1,
+  "task": "1.2",
+  "type": "multi",
+  "stem": "A team is writing the exit conditions for an agentic loop built on the Messages API. Which two conditions should end the loop? (Select TWO.)",
+  "options": [
+   "The latest response contains at least one text block alongside its other content.",
+   "The latest response has a `stop_reason` of `end_turn` and asks for no further tools.",
+   "A tool has just returned a result marked `is_error`, whatever the error happened to be.",
+   "The loop has reached the maximum number of iterations that the harness allows a run.",
+   "The latest response used fewer output tokens than the response that came before it."
+  ],
+  "answer": [
+   1,
+   3
+  ],
+  "explanation": "The loop ends normally when Claude stops with `end_turn`, and defensively when the harness's own iteration cap is hit. Text can accompany tool calls, so it is not a completion signal. A tool error should go back to Claude so it can adapt, and token counts say nothing about whether the task is done.",
+  "ref": {
+   "title": "How tool use works",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "c-020",
+  "scenario": 3,
+  "domain": 2,
+  "task": "2.1",
+  "type": "single",
+  "stem": "A harness runs each requested tool and builds the `tool_result` with a freshly generated UUID as its `tool_use_id`. Every follow-up request is rejected. What is the fix?",
+  "options": [
+   "Send the tool's name in `tool_use_id`, since each tool is only called once in a turn.",
+   "Omit `tool_use_id` altogether and rely on the order of the results to match them up.",
+   "Copy the `id` from each `tool_use` block into the `tool_use_id` of its result.",
+   "Keep the UUID but also repeat the original tool input inside the result's content."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Results are matched to calls by the `id` Claude issued in the `tool_use` block, so that exact value must be echoed back. A tool name is not an id and the same tool can be called several times in one turn. The field is required, and repeating the input does not create the link.",
+  "ref": {
+   "title": "Handle tool calls",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "c-021",
+  "scenario": 7,
+  "domain": 1,
+  "task": "1.3",
+  "type": "single",
+  "stem": "After a long debugging session the main agent delegates with the prompt \"fix the issue we found\". The subagent spends its whole run rediscovering the problem. What is the most likely cause?",
+  "options": [
+   "The subagent runs on a smaller model that cannot follow the earlier part of the session.",
+   "The subagent's tool list is too short for it to read the files touched in the session.",
+   "The subagent's context was compacted, and the summary dropped the debugging detail.",
+   "The subagent starts with a fresh context and sees only the prompt the parent wrote."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Unless it is started as a fork, a subagent does not inherit the parent's conversation; its only briefing is the delegation prompt, so that prompt must state the finding, the files and what done looks like. Model size and tool lists can matter, but neither explains missing knowledge of the session. Nothing was compacted, because the history was never there.",
+  "ref": {
+   "title": "Subagents in the SDK",
+   "url": "https://code.claude.com/docs/en/agent-sdk/subagents"
+  },
+  "check": "corrected",
+  "note": "The explanation said a subagent never inherits the parent conversation; the docs make forked subagents an exception, so the explanation now says so."
+ },
+ {
+  "id": "c-022",
+  "scenario": 5,
+  "domain": 1,
+  "task": "1.3",
+  "type": "single",
+  "stem": "An agent explores a large codebase to answer one question. The dozens of file reads fill its context, and it then performs poorly on the rest of the task. What should you do?",
+  "options": [
+   "Raise `max_tokens` so that the agent has more room left over for the rest of the task.",
+   "Delegate the exploration to a subagent, which hands back only a short summary of it.",
+   "Tell the agent to read each file twice so that the important details are reinforced.",
+   "Paste the whole codebase into the system prompt so that no file reads are needed."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "A subagent does the noisy reading in its own context window and returns only its conclusion, which keeps the parent's context clean. `max_tokens` limits output, not how much input context is consumed. Rereading and preloading the whole codebase both make the context problem worse.",
+  "ref": {
+   "title": "Subagents in the SDK",
+   "url": "https://code.claude.com/docs/en/agent-sdk/subagents"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "c-023",
+  "scenario": 7,
+  "domain": 1,
+  "task": "1.2",
+  "type": "single",
+  "stem": "A team defines a `security-reviewer` subagent with a detailed prompt, but the main agent almost never delegates to it, even on changes to authentication code. What should you fix first?",
+  "options": [
+   "Give the subagent a more capable model so that the main agent prefers to hand off to it.",
+   "Add more tools to the subagent so that it becomes relevant to a wider range of tasks.",
+   "Rewrite its description to say plainly what it does and when it ought to be invoked.",
+   "Lengthen the subagent's own system prompt with more examples of security problems."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "The main agent decides whether to delegate from the subagent's description, so a vague one means it is never picked. The subagent's model, tools and internal prompt only matter once it has been invoked. A description that names the trigger, such as changes to authentication code, is the direct fix.",
+  "ref": {
+   "title": "Subagents in the SDK",
+   "url": "https://code.claude.com/docs/en/agent-sdk/subagents"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "c-024",
+  "scenario": 6,
+  "domain": 1,
+  "task": "1.2",
+  "type": "single",
+  "stem": "A subagent reviews untrusted pull requests and should only ever read code. At present it inherits every tool the main agent has, including shell and file editing. What should you do?",
+  "options": [
+   "Write in its prompt that it is a reviewer and must never modify files or run commands.",
+   "List only read-only tools in the subagent's definition so that it has nothing else.",
+   "Run it on a smaller model, which is less likely to attempt complicated shell commands.",
+   "Have the main agent check the subagent's final report for signs that files were changed."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Restricting the tools in the subagent definition enforces least privilege: an injected instruction cannot use a tool that is not there. Prompt wording is guidance that hostile content can override. A smaller model is not a security control, and checking afterwards only finds damage that has already been done.",
+  "ref": {
+   "title": "Subagents in the SDK",
+   "url": "https://code.claude.com/docs/en/agent-sdk/subagents"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "c-025",
+  "scenario": 4,
+  "domain": 1,
+  "task": "1.2",
+  "type": "single",
+  "stem": "An orchestrator on the most capable model delegates simple lookups, such as finding which files mention a function name, to subagents that inherit its model. Spend is dominated by these lookups. What should you change?",
+  "options": [
+   "Set a smaller, faster model in the definition of the subagents that do the lookups.",
+   "Move the orchestrator to the smallest model and leave the subagents as they are now.",
+   "Remove the subagents so that the orchestrator performs every lookup in its own context.",
+   "Ask the subagents in their prompts to keep their reasoning short to save on tokens."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "A subagent definition can name its own model, so routine lookups can run on a cheaper one while the orchestrator keeps the capability it needs for planning. Downgrading the orchestrator risks the hard part of the job. Removing subagents floods the main context, and asking for brevity saves little.",
+  "ref": {
+   "title": "Create custom subagents",
+   "url": "https://code.claude.com/docs/en/sub-agents"
+  },
+  "ref2": {
+   "title": "Subagents in the SDK",
+   "url": "https://code.claude.com/docs/en/agent-sdk/subagents"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "c-026",
+  "scenario": 5,
+  "domain": 1,
+  "task": "1.3",
+  "type": "single",
+  "stem": "A research agent investigates three unrelated competitors one after another in its own context. Runs are slow, and details from the first competitor leak into the write-up of the third. What should you change?",
+  "options": [
+   "Raise the turn limit so that the agent has more time to keep the three threads apart.",
+   "Add a rule to the system prompt telling the agent not to mix up the three competitors.",
+   "Run the same single agent three times and paste the three full transcripts together.",
+   "Have the orchestrator launch one subagent per competitor in parallel, then combine."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Independent strands suit parallel subagents: each works in an isolated context, they run at the same time, and the orchestrator combines their summaries. A higher turn limit or a prompt rule keeps everything in one crowded context. Stitching full transcripts together reintroduces the volume that caused the mixing.",
+  "ref": {
+   "title": "Subagents in the SDK",
+   "url": "https://code.claude.com/docs/en/agent-sdk/subagents"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "c-027",
+  "scenario": 2,
+  "domain": 1,
+  "task": "1.1",
+  "type": "single",
+  "stem": "A team wants an agent that reads and edits files and runs shell commands on the company's own servers. They would rather not write and maintain the agent loop or those tools themselves. What should they use?",
+  "options": [
+   "The Messages API with a hand-written loop and a custom tool for each file operation.",
+   "The Message Batches API, submitting each step of the agent's work as a batch entry.",
+   "The Claude Agent SDK, which supplies the loop and built-in file and shell tools.",
+   "A single Messages API call with every file pasted in and edits returned as plain text."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "The Agent SDK packages the Claude Code harness as a library: the loop, context management and built-in file and shell tools, running wherever you host it. A hand-written loop is exactly the work the team wants to avoid. Batches are asynchronous and unsuited to an interactive loop, and one call cannot run commands.",
+  "ref": {
+   "title": "Agent SDK overview",
+   "url": "https://code.claude.com/docs/en/agent-sdk/overview"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "c-028",
+  "scenario": 7,
+  "domain": 1,
+  "task": "1.2",
+  "type": "multi",
+  "stem": "A developer is explaining subagents to the team. Which two statements are accurate? (Select TWO.)",
+  "options": [
+   "A subagent works in its own context window, separate from the main conversation.",
+   "Every subagent automatically receives the parent's whole conversation history at launch.",
+   "A subagent must always run on the same model as the agent that delegated to it.",
+   "Every tool result a subagent produces is appended to the parent's message history.",
+   "The parent receives the subagent's final result, not the transcript of its work."
+  ],
+  "answer": [
+   0,
+   4
+  ],
+  "explanation": "Subagents run in an isolated context and hand back only their final result, which is what makes them useful for keeping the parent's context small. A standard subagent starts fresh without the parent's history, so the delegation prompt must carry what it needs. Their model can be set per subagent, and their intermediate tool results stay in their own context.",
+  "ref": {
+   "title": "Subagents in the SDK",
+   "url": "https://code.claude.com/docs/en/agent-sdk/subagents"
+  },
+  "check": "corrected",
+  "note": "A forked subagent does copy the parent conversation, so the wrong option now says 'every subagent' and the explanation refers to a standard subagent."
+ },
+ {
+  "id": "c-029",
+  "scenario": 5,
+  "domain": 1,
+  "task": "1.2",
+  "type": "single",
+  "stem": "A nightly job built on the Claude Agent SDK should carry on from the previous night's conversation, but each run starts with no knowledge of the earlier work. What should the job do?",
+  "options": [
+   "Paste a summary of last night's final answer into the new run's system prompt text.",
+   "Increase the turn limit so that a single run can stay alive from one night to the next.",
+   "Define a subagent whose task is to remember what was done on the previous nights.",
+   "Store the session id from each run and pass it back to resume that session next time."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "The SDK reports a session id, and passing it back resumes that session with its history intact. A pasted summary loses detail and has to be maintained by hand. A turn limit does not keep a process alive overnight, and a subagent starts from a fresh context, so it remembers nothing by itself.",
+  "ref": {
+   "title": "Work with sessions",
+   "url": "https://code.claude.com/docs/en/agent-sdk/sessions"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "c-030",
+  "scenario": 1,
+  "domain": 1,
+  "task": "1.3",
+  "type": "single",
+  "stem": "An assistant works with the same customers over many separate sessions. Each new session starts with no knowledge of preferences the customer stated last week. What design addresses this?",
+  "options": [
+   "Raise `max_tokens` so that each session's replies can restate all of the preferences.",
+   "Persist key facts to storage outside the context and load them at session start.",
+   "Enable prompt caching on the system prompt so that earlier sessions are remembered.",
+   "Lower the temperature so that the assistant behaves the same way in every session."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "The API is stateless and a context window does not outlive its session, so durable facts must be written to external memory and read back. Prompt caching reduces the cost of repeated prefixes; it does not store what users said. `max_tokens` and temperature affect a single response, not recall across sessions.",
+  "ref": {
+   "title": "Memory tool",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "c-031",
+  "scenario": 5,
+  "domain": 1,
+  "task": "1.3",
+  "type": "single",
+  "stem": "An agent runs for hours on one task. As the conversation nears the context window limit, requests begin to fail. The early turns matter only in outline. What should you add?",
+  "options": [
+   "A bigger `max_tokens`, so that there is more room in the window for the long history.",
+   "A stop sequence, so that Claude ends each turn sooner and the history grows less fast.",
+   "A retry with backoff, so that the failing requests are sent again until they succeed.",
+   "Compaction, so that older turns are replaced by a summary while the task continues."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Compaction summarises earlier context so the conversation can continue within the window while keeping the gist. `max_tokens` reserves output space and does not enlarge the window. A stop sequence barely slows growth, and retrying an oversized request fails in the same way every time.",
+  "ref": {
+   "title": "Compaction overview",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/compaction"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "c-032",
+  "scenario": 2,
+  "domain": 1,
+  "task": "1.3",
+  "type": "single",
+  "stem": "A service enables server-side compaction, but stores only the text of each assistant reply in its history. Long conversations still grow until they hit the context limit. What is the most likely cause?",
+  "options": [
+   "Compaction only applies to the system prompt, so the message history is never reduced.",
+   "Compaction needs prompt caching to be switched off before it is able to take effect.",
+   "The compaction block in the response was dropped, so full history is sent each time.",
+   "The compaction summary is too long, so it takes up more room than the turns it replaces."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "With server-side compaction the response carries a compaction block that must be passed back, so the whole `content` list has to be appended, not just its text. Dropping the block silently loses the compacted state. Compaction acts on conversation history and does not require caching to be off.",
+  "ref": {
+   "title": "Compaction at a token threshold",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/compaction-threshold"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "c-033",
+  "scenario": 5,
+  "domain": 1,
+  "task": "1.3",
+  "type": "single",
+  "stem": "In a long agent run, most of the context is taken up by the output of file reads and searches from many turns ago that are no longer relevant. Recent turns must stay exact. What is the best fit?",
+  "options": [
+   "Clear stale tool results from the history and keep the most recent ones untouched.",
+   "Restart the run from the first message whenever the context is more than half full.",
+   "Summarise the newest turns first, since they are the largest items in the history.",
+   "Drop the system prompt from later requests, since Claude has already read it once."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "Old tool results are bulky and easy to fetch again, so clearing them frees space while recent turns stay verbatim. Restarting throws away progress. Summarising the newest turns removes precisely the detail that must stay exact, and the system prompt must be sent on every request because the API is stateless.",
+  "ref": {
+   "title": "Context editing",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/context-editing"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "c-034",
+  "scenario": 4,
+  "domain": 1,
+  "task": "1.1",
+  "type": "single",
+  "stem": "A small team wants a long-running agent with a sandbox for code execution, but has nobody to operate containers, the agent loop or session storage. Data residency rules permit hosted processing. What should they choose?",
+  "options": [
+   "The Claude Agent SDK on their own servers, with a sandbox they build and operate.",
+   "A hosted managed agent service, where the provider runs the loop and the sandbox.",
+   "A hand-written Messages API loop that runs on a developer laptop left switched on.",
+   "The Message Batches API, with each agent turn submitted as a separate batch job."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "When the team cannot operate the infrastructure and hosting is allowed, a managed agent offering removes the loop, sandbox and session plumbing from their workload. The Agent SDK and a hand-written loop both leave deployment and operations with the team. Batches are asynchronous and do not suit a multi-turn agent.",
+  "ref": {
+   "title": "Claude Managed Agents overview",
+   "url": "https://platform.claude.com/docs/en/managed-agents/overview"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "c-035",
+  "scenario": 6,
+  "domain": 1,
+  "task": "1.1",
+  "type": "single",
+  "stem": "An agent must act on internal systems that cannot be reached from outside the company network, and policy forbids running its tools on third-party infrastructure. Which deployment fits?",
+  "options": [
+   "A hosted agent with its sandbox on the provider's side, given VPN credentials in its prompt.",
+   "A hosted agent whose tool results are typed in by staff who run each command by hand.",
+   "A public MCP server placed in front of the internal systems for a hosted agent to call.",
+   "A self-hosted agent loop inside the network, so that tools execute on company servers."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Self-hosting the loop, for example with the Agent SDK or a Messages API loop, keeps tool execution inside the network as the policy requires. Putting credentials in a prompt leaks secrets and still runs tools elsewhere. Exposing internal systems publicly weakens security, and manual relaying does not scale.",
+  "ref": {
+   "title": "Agent SDK overview",
+   "url": "https://code.claude.com/docs/en/agent-sdk/overview"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "c-036",
+  "scenario": 7,
+  "domain": 1,
+  "task": "1.3",
+  "type": "single",
+  "stem": "A migration takes several days and spans many context windows. After each fresh start, the agent redoes finished work or loses track of what remains. What practice helps most?",
+  "options": [
+   "Ask the agent to try to remember its progress more carefully before each window ends.",
+   "Have the agent keep a progress file and commit work, then read both at each start.",
+   "Give each new context window the full raw transcript of all the windows before it.",
+   "Run every window at a higher effort level so that the agent reconstructs its own plan."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "State that must survive a context reset has to live outside the context: a progress or to-do file plus version control gives each new window a reliable starting point. A model cannot remember across windows however it is asked. Replaying full transcripts refills the window, and more effort does not recover lost state.",
+  "ref": {
+   "title": "Prompting best practices",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "c-037",
+  "scenario": 1,
+  "domain": 1,
+  "task": "1.3",
+  "type": "multi",
+  "stem": "A team is designing file-based memory for a long-running assistant. Which two practices keep the memory useful over time? (Select TWO.)",
+  "options": [
+   "Append the complete transcript of every session to one memory file that keeps growing.",
+   "Keep entries short and current, updating or deleting facts when they stop being true.",
+   "Store service passwords in memory so that the assistant can sign in again without help.",
+   "Rewrite the memory with a new timestamp on every turn and embed it in the system prompt.",
+   "Load only the memory files relevant to the task in hand, not everything on every turn."
+  ],
+  "answer": [
+   1,
+   4
+  ],
+  "explanation": "Memory stays useful when it is curated, with concise entries that are corrected as facts change, and when it is loaded selectively so it does not crowd the context. Full transcripts bury the signal. Secrets do not belong in content sent to a model, and rewriting the system prompt every turn defeats prompt caching.",
+  "ref": {
+   "title": "Memory tool",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "c-038",
+  "scenario": 3,
+  "domain": 1,
+  "task": "1.3",
+  "type": "single",
+  "stem": "A team adds Anthropic's memory tool to its agent. Claude issues commands to create and view memory files, but nothing is there in the next session. What is the most likely cause?",
+  "options": [
+   "Memory files are only kept when prompt caching is also enabled for the same request.",
+   "Memory files are deleted at the end of a session unless Claude marks them as permanent.",
+   "The memory tool is client-side, so the application must store the files itself.",
+   "The memory tool only works with a hosted sandbox, and the agent is running without one."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "The memory tool is executed by your application: Claude requests file operations and your code must perform and persist them in storage you control. Nothing links it to prompt caching, and there is no permanence flag. A storage backend that was never implemented explains memory vanishing between sessions.",
+  "ref": {
+   "title": "Memory tool",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "c-039",
+  "scenario": 5,
+  "domain": 4,
+  "task": "4.1",
+  "type": "single",
+  "stem": "A ticket classifier must output exactly one of eight fixed labels. The team plans to have a second model judge whether each output is correct. What grading approach fits better?",
+  "options": [
+   "A human reviewer reading every output on each run, as people are the most reliable.",
+   "A model-based grader that scores each label from one to ten for overall plausibility.",
+   "A similarity score between the output and the reference label using text embeddings.",
+   "A code-based exact match of each output against the expected label in the test set."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "When the right answer is a fixed label, a code comparison is the fastest, cheapest and most reliable grader. A model judge adds cost and noise where none is needed, and embedding similarity can score a wrong label as close. Human review of every run does not scale to frequent regression testing.",
+  "ref": {
+   "title": "Define success criteria and build evaluations",
+   "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "c-040",
+  "scenario": 5,
+  "domain": 4,
+  "task": "4.1",
+  "type": "single",
+  "stem": "A team must grade thousands of free-text support replies for empathy and for whether they resolve the issue. Keyword checks miss most problems and human review is too slow. What should they build?",
+  "options": [
+   "An exact-match check of each reply against a single reference answer written by staff.",
+   "A model-based grader with a clear rubric, checked against a sample of human grades.",
+   "A length check that passes any reply falling between a minimum and maximum word count.",
+   "A check that only confirms each reply parses correctly and contains no banned terms."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Nuanced qualities in free text need a model-based grader, made trustworthy by a specific rubric and by calibrating it against human judgements. Exact match fails because many different replies are good. Length, parsing and banned-term checks are useful guards but do not measure empathy or resolution.",
+  "ref": {
+   "title": "Define success criteria and build evaluations",
+   "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "c-041",
+  "scenario": 5,
+  "domain": 4,
+  "task": "4.1",
+  "type": "single",
+  "stem": "A prompt edit fixes a complaint from one important customer, and the engineer wants to ship it straight away. The team has an eval set of 300 cases. What should happen first?",
+  "options": [
+   "Ship it, since the edit was small and only changed one sentence in the system prompt.",
+   "Test the edit by hand on the customer's example and on two or three similar inputs.",
+   "Run the full eval set and compare the scores with the previous prompt's results.",
+   "Add the customer's example to the prompt as a few-shot example and then ship it."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Small prompt changes can shift behaviour on unrelated cases, so the full regression run against the previous baseline is what shows whether the fix broke anything. A few hand checks only confirm the case that was already fixed. Adding the example to the prompt is a further untested change.",
+  "ref": {
+   "title": "Define success criteria and build evaluations",
+   "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "c-042",
+  "scenario": 1,
+  "domain": 4,
+  "task": "4.1",
+  "type": "single",
+  "stem": "An eval set was written by the developers from tidy examples, and the product scores 98% on it. In production, users report frequent poor answers to messy, ambiguous or off-topic questions. What should the team do?",
+  "options": [
+   "Add sampled production conversations and known failures, including the awkward cases.",
+   "Raise the pass threshold to 99% so that the current eval set becomes harder to satisfy.",
+   "Run the existing set five times and average, so that the score becomes more stable.",
+   "Replace the eval set with a single long conversation that covers all of the topics."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "An eval is only as good as its match to real traffic, so the set needs real inputs, edge cases and past failures. A higher threshold or repeated runs measure the same unrepresentative cases more precisely. One long conversation makes failures hard to attribute and still misses the messy inputs.",
+  "ref": {
+   "title": "Define success criteria and build evaluations",
+   "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "c-043",
+  "scenario": 5,
+  "domain": 4,
+  "task": "4.1",
+  "type": "multi",
+  "stem": "A team uses a model-based grader and finds that its scores disagree with human reviewers too often. Which two changes are most likely to improve it? (Select TWO.)",
+  "options": [
+   "Give the grader a detailed rubric and have it reason before giving its verdict.",
+   "Have the grader reuse the system prompt of the application that it is meant to assess.",
+   "Ask for a score from 1 to 100 with no criteria, so that the grader has more freedom.",
+   "Compare its verdicts with a human-graded sample and fix the rubric where they differ.",
+   "Raise the grader's temperature so that repeated runs give a wider spread of opinion."
+  ],
+  "answer": [
+   0,
+   3
+  ],
+  "explanation": "A specific rubric with reasoning before the verdict makes grading consistent, and calibrating against human labels shows where the rubric is wrong. Reusing the application's prompt gives the grader the wrong job. A wide unanchored scale and extra randomness both make scores noisier.",
+  "ref": {
+   "title": "Define success criteria and build evaluations",
+   "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "c-044",
+  "scenario": 5,
+  "domain": 4,
+  "task": "4.1",
+  "type": "single",
+  "stem": "An agent eval passes a run only if its tool calls match a reference sequence exactly. Runs that reach the correct result by a different but valid route are being marked as failures. What should you change?",
+  "options": [
+   "Tell the agent in its prompt to follow the reference tool sequence in the same order.",
+   "Grade the outcome, such as the final state or answer, and not the exact path taken.",
+   "Remove the alternative tools so that only the reference sequence remains possible.",
+   "Mark a run as passed whenever it makes the same number of tool calls as the reference."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Agents can reach a correct result by many valid routes, so grading the end state or answer measures what matters. Forcing one path through the prompt or by removing tools makes the agent worse in order to suit the test. Counting tool calls rewards coincidence, not correctness.",
+  "ref": {
+   "title": "Define success criteria and build evaluations",
+   "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "c-046",
+  "scenario": 1,
+  "domain": 2,
+  "task": "2.4",
+  "type": "single",
+  "stem": "A chat application starts returning HTTP 400 `invalid_request_error` for one user's conversation. The retry wrapper resends the request five times with backoff and then gives up. What should change?",
+  "options": [
+   "Raise the retry count to twenty so that the request gets more chances to go through.",
+   "Do not retry a 400; log the error message and fix the request that is being built.",
+   "Switch that conversation over to a different model and send the same request again.",
+   "Wait for the `retry-after` period and then resend the conversation exactly as it was."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "A 400 means the request is invalid, so resending it unchanged will always fail; the error message says what to correct. More retries or waiting only suit transient faults such as 429, 500 or 529. Another model will reject the same malformed payload.",
+  "ref": {
+   "title": "Claude API errors",
+   "url": "https://platform.claude.com/docs/en/api/errors"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "c-048",
+  "scenario": 2,
+  "domain": 8,
+  "task": "8.1",
+  "type": "single",
+  "stem": "Claude requests three tools in one turn. Two succeed, and the third, a slow inventory service, times out. The backend currently aborts the whole turn and shows the user a generic error. What is a better approach?",
+  "options": [
+   "Return the two results, plus an `is_error` result for the third noting the timeout.",
+   "Return only the two successful results and leave out the third call from the reply.",
+   "Return an invented placeholder value for the third so that the turn can still complete.",
+   "Retry the whole turn from the beginning until all three of the tools have succeeded."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "Returning every result, with the failure marked `is_error` and explained, lets Claude use the partial data and decide whether to retry or tell the user. Leaving a call without a result breaks the request format. A made-up value corrupts the answer, and repeating the whole turn redoes work that succeeded.",
+  "ref": {
+   "title": "Handle tool calls",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "c-050",
+  "scenario": 4,
+  "domain": 2,
+  "task": "2.4",
+  "type": "single",
+  "stem": "A nightly Message Batches job of 20,000 requests ends with 19,600 succeeded and 400 errored or expired. The current script treats the batch as failed and resubmits all 20,000. What should it do?",
+  "options": [
+   "Resubmit the full batch but with a lower `max_tokens`, so that fewer requests expire.",
+   "Mark the job as complete and ignore the 400, since 98% is a good enough success rate.",
+   "Switch the whole job to synchronous calls so that every failure is seen straight away.",
+   "Keep the successes and resubmit only the failed requests, identified by `custom_id`."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Batch results are reported per request, so the script can keep what succeeded and retry just the failures, matched by `custom_id`. Resubmitting everything doubles the cost for no benefit. Ignoring failures silently loses data, and moving to synchronous calls gives up the batch discount to solve a bookkeeping problem.",
+  "ref": {
+   "title": "Batch processing",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/batch-processing"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "c-051",
+  "scenario": 2,
+  "domain": 4,
+  "task": "4.2",
+  "type": "single",
+  "stem": "Users report that long answers stop in the middle of a sentence. The team is unsure whether the model is choosing to stop or the integration is cutting it off. What should they check first?",
+  "options": [
+   "The logged `stop_reason` of the affected responses, to see whether it is `max_tokens`.",
+   "The system prompt, adding an instruction that tells Claude to always finish its answers.",
+   "The temperature setting, lowering it so that the answers become shorter and more stable.",
+   "The model choice, moving to the most capable model so that the answers are completed."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "`stop_reason` says directly why generation ended: `max_tokens` points at the output cap, while `end_turn` with missing text points at the streaming or rendering code. Changing the prompt, the temperature or the model before reading that field is guesswork and may hide the real cause.",
+  "ref": {
+   "title": "Stop reasons and fallback",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "c-052",
+  "scenario": 1,
+  "domain": 4,
+  "task": "4.2",
+  "type": "single",
+  "stem": "In production only, Claude seems to forget what the user said a few turns earlier. The same conversations work correctly in the developer's local tests. What is the most useful first step?",
+  "options": [
+   "Add a system prompt line asking Claude to pay close attention to the earlier messages.",
+   "Raise `max_tokens` in production so that Claude has enough room to recall the context.",
+   "Log the exact `messages` array production sends and check for the earlier turns.",
+   "Move production to a larger model with a longer context window than the present one."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "The API is stateless, so Claude only knows what is in the request; inspecting the real payload shows whether a history-trimming or session bug is dropping turns. Prompt nudges, output limits and bigger models cannot restore messages that were never sent.",
+  "ref": {
+   "title": "Using the Messages API",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/working-with-messages"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "c-053",
+  "scenario": 5,
+  "domain": 4,
+  "task": "4.2",
+  "type": "single",
+  "stem": "A customer reports a badly wrong answer, but the developer cannot reproduce it by typing the same question into the application. What gives the best chance of reproducing it?",
+  "options": [
+   "Ask the customer for a screenshot and compare it by eye with the answer you get yourself.",
+   "Lower the temperature in production so that the problem no longer shows up for anyone.",
+   "Add the customer's question to the system prompt together with the correct answer to it.",
+   "Replay the logged request, with its model, prompt, history and parameters, several times."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "The answer depended on the whole request, not only on the last question, and sampling means a single try may not show the fault; replaying the exact payload several times separates a context bug from occasional model variance. A screenshot lacks the inputs. The other two change production without understanding the failure.",
+  "ref": {
+   "title": "Using the Messages API",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/working-with-messages"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "c-054",
+  "scenario": 3,
+  "domain": 4,
+  "task": "4.2",
+  "type": "single",
+  "stem": "Users see the wrong account balance in Claude's answers. Logs show the `tool_use` input to the MCP balance tool had the right account id, and the `tool_result` held another customer's balance. Where is the fault?",
+  "options": [
+   "In the system prompt, which should tell Claude to double-check every balance it reports.",
+   "In the tool implementation on the server, which returned wrong data for a valid call.",
+   "In the model, which misread the question and asked the tool about the wrong account.",
+   "In the tool description, which should be rewritten so that Claude picks another tool."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "The trace shows Claude sent the correct input and faithfully reported what came back, so the defect is in the server's lookup, and it is also a data-exposure incident. Prompt or description changes cannot repair wrong data from a tool. The logged input rules out the model having asked about the wrong account.",
+  "ref": {
+   "title": "How tool use works",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "c-055",
+  "scenario": 2,
+  "domain": 4,
+  "task": "4.2",
+  "type": "multi",
+  "stem": "A team is deciding what to record for each Claude API call so that failures can be traced later. Which two items are most valuable? (Select TWO.)",
+  "options": [
+   "Only the final text shown to the user, because that is the part the complaints concern.",
+   "The API key used for each call, so that every failure can be tied to its credentials.",
+   "The rendered request: system prompt, messages and tool results, with PII redacted.",
+   "A daily total of the tokens used, with no breakdown of the figures by individual request.",
+   "The response's request id, model, `stop_reason` and usage figures for every call."
+  ],
+  "answer": [
+   2,
+   4
+  ],
+  "explanation": "Reproducing a failure needs the exact inputs the model saw, and diagnosing it needs the response metadata: the request id for support, plus model, `stop_reason` and usage. The final text alone hides the cause. API keys must never be written to logs, and daily totals cannot explain any single failure.",
+  "ref": {
+   "title": "Claude API errors",
+   "url": "https://platform.claude.com/docs/en/api/errors"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "c-056",
+  "scenario": 4,
+  "domain": 4,
+  "task": "4.2",
+  "type": "single",
+  "stem": "After a routine release, answer quality drops noticeably. The team insists the prompt was not changed, and the eval scores confirm the regression. What is the most effective next step?",
+  "options": [
+   "Roll the answer style back by adding stricter instructions to the current system prompt.",
+   "Raise the effort setting on all requests until the eval scores return to the old level.",
+   "Diff logged requests from before and after the release, including model id and template.",
+   "Wait a few days to see whether the quality recovers without any change being made."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Comparing the requests actually sent shows what really changed, such as a different model id in the configuration, a template variable now empty, or reordered context, without relying on anyone's memory. Adding instructions or effort masks an unknown cause, and waiting leaves a confirmed regression in production.",
+  "ref": {
+   "title": "Model IDs and versioning",
+   "url": "https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions"
+  },
+  "check": "corrected",
+  "note": "The explanation cited a model alias resolving differently, but current model ids are pinned snapshots; it now cites a changed model id in configuration."
+ }
+]

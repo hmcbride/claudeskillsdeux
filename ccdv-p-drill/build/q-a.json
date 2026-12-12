@@ -1,0 +1,1197 @@
+[
+ {
+  "id": "a-001",
+  "scenario": 4,
+  "domain": 1,
+  "task": "1.1",
+  "type": "single",
+  "stem": "A research system uses a lead agent that dispatches subagents in parallel. The lead's delegation messages are one line long, for example 'research the semiconductor shortage'. Traces from last week show three subagents running almost identical web searches on 41% of queries, while one sub-topic per report is typically left uncovered. Which change best improves the system?",
+  "options": [
+   "Raise the number of subagents per query so that the uncovered sub-topics are more likely to be picked up by one of them.",
+   "Add a post-processing step that removes duplicate search results before the lead agent writes the final synthesis.",
+   "Have the lead give each subagent an objective, an output format, tool and source guidance, and clear task boundaries.",
+   "Move the subagents to a more capable model so that each one interprets the short instruction more accurately."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Duplicate work and gaps are the signature of vague delegation: without an objective, output format, source guidance and boundaries, subagents misread the task or repeat each other. More subagents or a stronger model multiplies cost without dividing the work, and deduplicating results hides the waste while leaving the gaps in place.",
+  "ref": {
+   "title": "How we built our multi-agent research system",
+   "url": "https://www.anthropic.com/engineering/multi-agent-research-system"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "a-002",
+  "scenario": 4,
+  "domain": 1,
+  "task": "1.1",
+  "type": "single",
+  "stem": "In a multi-agent analysis system each subagent returns its full findings, often tens of thousands of tokens, to the lead agent as its final message. The lead's context fills after six or seven subagents, and reviewers find that figures in the final report differ from what the subagents originally recorded. Which change best addresses both problems?",
+  "options": [
+   "Have subagents write outputs to an external store and return lightweight references to the lead.",
+   "Instruct every subagent to cut its final message down to a three-sentence summary of what it found.",
+   "Enable compaction on the lead agent so that older subagent reports are summarised as its context fills.",
+   "Run the lead agent on a model with a larger context window so that all the reports fit in one conversation."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "Persisting subagent output as artefacts and returning references avoids copying large outputs through the coordinator, which is where both the token overhead and the 'game of telephone' loss of fidelity arise. Short summaries and compaction reduce tokens but lose more detail, and a larger window postpones the limit without stopping the lead from paraphrasing figures.",
+  "ref": {
+   "title": "How we built our multi-agent research system",
+   "url": "https://www.anthropic.com/engineering/multi-agent-research-system"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "a-003",
+  "scenario": 4,
+  "domain": 1,
+  "task": "1.1",
+  "type": "single",
+  "stem": "Cost data for a multi-agent research product shows that 60% of queries are simple fact lookups, yet the lead agent spawns ten or more subagents for most of them. Complex comparative queries, about 8% of traffic, are well served by the same fan-out. Which change should the team make?",
+  "options": [
+   "Set a hard concurrency limit of two subagents for every query so that no request can fan out widely.",
+   "Move all subagents to the smallest model so that the cost of each unnecessary subagent is lower.",
+   "Route every query to a single agent and retire the multi-agent path, since most traffic is simple.",
+   "Add effort-scaling rules to the lead's prompt that tie subagent count to query complexity."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Agents judge appropriate effort poorly unless told, so explicit scaling rules (one agent and a few tool calls for fact-finding, many subagents only for complex research) remove the over-investment while keeping the fan-out where it pays. A uniform cap or a single-agent path degrades the complex queries, and a cheaper model still wastes work and can lower quality.",
+  "ref": {
+   "title": "How we built our multi-agent research system",
+   "url": "https://www.anthropic.com/engineering/multi-agent-research-system"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "a-004",
+  "scenario": 6,
+  "domain": 1,
+  "task": "1.1",
+  "type": "single",
+  "stem": "An Agent SDK application has its main agent diagnose a failure and decide on a fix, then spawn a subagent with the prompt 'apply the fix we agreed'. Traces show the subagent's first turn contains its own system prompt, the project CLAUDE.md and that one-line prompt; it then re-reads a dozen files and implements a different fix on 30% of runs. Which change best improves reliability?",
+  "options": [
+   "Add the diagnosis and the chosen fix to the main agent's system prompt so that the subagent inherits them when it starts.",
+   "Have the main agent put the file paths, error messages and decided fix directly in the Agent tool prompt.",
+   "Raise the subagent's `maxTurns` so that it has enough turns to rediscover the diagnosis on its own.",
+   "List a debugging skill in the subagent's `skills` field so that it follows the same procedure as the main agent."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "A non-fork subagent starts with a fresh context and receives neither the parent's conversation nor the parent's system prompt; the Agent tool's prompt string is the only channel from parent to subagent. More turns or a shared skill let it repeat the investigation but do not transmit the decision the parent already made.",
+  "ref": {
+   "title": "Subagents in the SDK",
+   "url": "https://code.claude.com/docs/en/agent-sdk/subagents"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "a-005",
+  "scenario": 7,
+  "domain": 1,
+  "task": "1.1",
+  "type": "single",
+  "stem": "After a model upgrade, one prompt to an Agent SDK service produced a tree of subagents nested three deep with dozens running at once, and the query's `total_cost_usd` was about forty times the median. The team has already added a prompt line asking the model to delegate sparingly, and the next day a similar run occurred. Which change most reliably bounds these runs?",
+  "options": [
+   "Rewrite the delegation instruction in stronger terms and repeat it at the end of the system prompt.",
+   "Remove the Agent tool from the main agent so that no subagents can be spawned by any request.",
+   "Set subagent depth and concurrency limits and a `maxBudgetUsd` cap, all enforced by the harness.",
+   "Lower `maxTurns` on the main agent so that it has fewer opportunities to call the Agent tool."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "A prompt instruction only steers the model, whereas the depth and concurrency environment limits and the spend cap are enforced by the harness and count subagent requests. Removing the Agent tool gives up legitimate delegation, and a turn cap on the main agent does not limit how many subagents one turn spawns or how deeply they nest.",
+  "ref": {
+   "title": "Subagents in the SDK",
+   "url": "https://code.claude.com/docs/en/agent-sdk/subagents"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "a-006",
+  "scenario": 6,
+  "domain": 1,
+  "task": "1.1",
+  "type": "single",
+  "stem": "An Agent SDK service runs on a serverless platform with a 15-minute execution limit. Refund tool calls pause in the `canUseTool` callback until a finance approver responds, which takes a median of two hours; 88% of those runs are killed by the platform and the work is lost. Which change best fixes the approval flow?",
+  "options": [
+   "Return `defer` from a `PreToolUse` hook, exit, and resume the persisted session when the approver answers.",
+   "Auto-approve the refund when the callback has waited ten minutes, and send the approver a notification afterwards.",
+   "Keep the callback pending but poll the approval queue more often so that fast approvals are picked up sooner.",
+   "Let the refund run immediately and have the approver review a daily report of the refunds the agent issued."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "The callback can stay pending indefinitely, but the process cannot; when a person may take longer than the process can stay alive, the documented pattern is to defer the tool call from a `PreToolUse` hook and resume later from the persisted session. Auto-approval and after-the-fact review remove the control on an irreversible action, and faster polling does nothing about the two-hour wait.",
+  "ref": {
+   "title": "Handle approvals and user input",
+   "url": "https://code.claude.com/docs/en/agent-sdk/user-input"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "a-007",
+  "scenario": 6,
+  "domain": 1,
+  "task": "1.1",
+  "type": "single",
+  "stem": "A Managed Agents session delegates to subagents, some of whose tools use the `always_ask` policy. The client answers confirmations only when it receives `session.status_idle`. Operators see approvals sitting unanswered for several minutes while other threads keep running. Which change best fixes this?",
+  "options": [
+   "Change the policy on the subagents' tools to `always_allow` so that no confirmation is ever needed.",
+   "Send `user.interrupt` without a thread id whenever a confirmation is pending so that the session goes idle.",
+   "Open an event stream for every subagent thread and post each confirmation to that thread's own stream.",
+   "Answer each cross-posted call on the primary thread as it arrives with `user.tool_confirmation`."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "A subagent's permission request is cross-posted to the primary thread with its `session_thread_id`, and the server routes the `user.tool_confirmation` to the right thread, so the client need not wait: the session only goes idle when no thread is running. Interrupting every thread discards work, removing the policy removes the human check, and per-thread streams add plumbing the routing already handles.",
+  "ref": {
+   "title": "Session threads",
+   "url": "https://platform.claude.com/docs/en/managed-agents/session-threads"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "a-008",
+  "scenario": 6,
+  "domain": 1,
+  "task": "1.1",
+  "type": "single",
+  "stem": "A Managed Agents coordinator declares a billing MCP server and a search MCP server. The design intent is that only a predefined billing specialist touches billing. An audit of thread events shows that inline agents the coordinator defined at delegation time called billing tools on 17 sessions. Which change enforces the intended boundary?",
+  "options": [
+   "Add a system prompt rule telling the coordinator never to pass billing work to agents it defines itself.",
+   "Declare the billing server only on the billing specialist and disable `inline_agents`.",
+   "Remove the billing credential from the session's vault so that inline agents cannot authenticate to the server.",
+   "Create a separate session for each subagent so that every agent has its own sandbox and filesystem."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "MCP servers are agent-scoped, but an inline agent has no definition of its own and uses the servers of the agent the session runs, so the coordinator must stop declaring the billing server; with `inline_agents` disabled it can then delegate only to the agents it lists. Vault credentials are session-scoped, so removing the credential also breaks the specialist, and a prompt rule is not enforcement.",
+  "ref": {
+   "title": "Multiagent orchestration",
+   "url": "https://platform.claude.com/docs/en/managed-agents/multiagent-orchestration"
+  },
+  "check": "corrected",
+  "note": "The explanation said the boundary needs inline agents off; the page shows that not declaring the server on the coordinator is what removes inline agents' access, and disabling inline agents limits delegation to listed agents."
+ },
+ {
+  "id": "a-009",
+  "scenario": 4,
+  "domain": 1,
+  "task": "1.1",
+  "type": "single",
+  "stem": "A team publishes a new version of a reviewer agent with a corrected rubric. A coordinator agent lists the reviewer in `subagents.predefined_agents` by id with no version. A week later, new sessions of the coordinator still show the reviewer applying the old rubric. Which action resolves this?",
+  "options": [
+   "Archive the reviewer's idle threads so that the next delegation creates a thread from the latest definition.",
+   "Create the sessions with agent configuration overrides so that the reviewer picks up the corrected prompt.",
+   "Update the coordinator and send the list again so that the reference resolves to the new version.",
+   "Delete the old reviewer version so that the coordinator's reference falls through to the newest one."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "The coordinator's configuration, including its list of agents, is snapshotted when it is created or updated, and referenced agents stay pinned to the versions resolved then. Session overrides apply to the session's own agent and its `self` copies, not to agents referenced by id, and archiving threads does not change which version a reference is pinned to.",
+  "ref": {
+   "title": "Multiagent orchestration",
+   "url": "https://platform.claude.com/docs/en/managed-agents/multiagent-orchestration"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "a-010",
+  "scenario": 7,
+  "domain": 1,
+  "task": "1.1",
+  "type": "single",
+  "stem": "A Claude Code session is coordinating a 500-file migration by spawning subagents turn by turn. Every subagent report lands in the main conversation, which reached its compaction point after about 60 files, and an interruption at file 140 restarted the turn in progress. Which orchestration change fits this workload best?",
+  "options": [
+   "Enable agent teams so that several long-running teammates divide the files and message each other directly.",
+   "Raise the concurrent subagent limit so that the session finishes more files before its context fills.",
+   "Ask the main agent to summarise its progress to a notes file after every ten subagent reports.",
+   "Move the orchestration into a dynamic workflow script that holds the loop and results itself."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "With subagents the model orchestrates turn by turn and every result enters its context; a workflow script holds the loop, branching and intermediate results itself, scales to hundreds of agents and is resumable in the same session. Agent teams suit a handful of long-running peers and cost more tokens, and more concurrency or notes do not stop the reports from filling the conversation.",
+  "ref": {
+   "title": "Orchestrate subagents at scale with dynamic workflows",
+   "url": "https://code.claude.com/docs/en/workflows"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "a-011",
+  "scenario": 7,
+  "domain": 1,
+  "task": "1.1",
+  "type": "multi",
+  "stem": "A team enabled agent teams for a refactor in which four teammates each apply dependent steps to the same module, `billing/core.py`. Token use is roughly four times that of a single session, and twice a teammate's edits overwrote another's. Which two changes should the team make? (Select TWO.)",
+  "options": [
+   "Run the sequential, same-file steps in a single session or with subagents that report back.",
+   "Add a fifth teammate whose only job is to review and merge the other four teammates' edits.",
+   "Keep teams for independent pieces of work where each teammate owns a different set of files.",
+   "Move the teammates to a smaller model so that the coordination overhead costs less per token.",
+   "Ask the lead to broadcast every file edit to all teammates so that each one knows what has changed."
+  ],
+  "answer": [
+   0,
+   2
+  ],
+  "explanation": "Agent teams add coordination overhead and use significantly more tokens, and they work best when teammates can operate independently; for sequential tasks, same-file edits or heavily dependent work a single session or subagents are more effective, and file ownership should be split to avoid overwrites. A reviewer teammate, a cheaper model or more messaging adds cost without removing the dependency that causes the conflicts.",
+  "ref": {
+   "title": "Orchestrate teams of Claude Code sessions",
+   "url": "https://code.claude.com/docs/en/agent-teams"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "a-012",
+  "scenario": 4,
+  "domain": 1,
+  "task": "1.1",
+  "type": "multi",
+  "stem": "In a multi-agent research system a search tool began returning errors for one provider. Affected subagents ended with 'no relevant information found', and the lead's reports stated that no evidence exists for those claims. The fault was found two days later from user complaints. Which two changes best prevent this class of inter-agent failure? (Select TWO.)",
+  "options": [
+   "Have subagents return a structured status that separates tool failure from a search that found nothing.",
+   "Double the number of subagents per sub-topic so that at least one of them is likely to succeed despite the errors.",
+   "Restart the whole research run from the beginning whenever any subagent reports an empty result.",
+   "Have the lead mark affected claims as unverified, or re-dispatch them, not report them as negative.",
+   "Lower the subagents' effort level so that they give up sooner when a search returns nothing."
+  ],
+  "answer": [
+   0,
+   3
+  ],
+  "explanation": "The failure is a lost signal at the agent boundary: a tool error was collapsed into an empty finding and the lead treated absence of evidence as evidence. Making failure explicit in the subagent's result and having the coordinator treat it as unverified or retry the piece fixes both ends; redundancy with the same broken tool, full restarts and lower effort do not restore the missing distinction.",
+  "ref": {
+   "title": "How we built our multi-agent research system",
+   "url": "https://www.anthropic.com/engineering/multi-agent-research-system"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "a-013",
+  "scenario": 1,
+  "domain": 1,
+  "task": "1.1",
+  "type": "single",
+  "stem": "A support system has a supervisor agent that delegates to workers; every worker tool call waits for human approval. Last month the median approval wait was 14 minutes, approvers accepted 99.6% of requests, and 92% of requests were for read-only lookups. The only irreversible tool is `issue_refund`. Which approval design should the team adopt?",
+  "options": [
+   "Remove approvals entirely and rely on a weekly audit of the tool calls the workers made.",
+   "Allow the read-only tools automatically and require human approval only for `issue_refund`.",
+   "Have the supervisor agent approve the workers' tool calls so that people are no longer in the loop.",
+   "Collect all pending approvals and present them to the approver as one batch at the end of the session."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Approval is worth its latency where an action is irreversible; asking for everything produces rubber-stamping, which weakens the check on the one call that matters. Permission policy can differ per tool, so reads can run unchecked while the refund waits for a person. Model-on-model approval and after-the-fact audit remove the human gate, and end-of-session batching blocks the work the session needs to proceed.",
+  "ref": {
+   "title": "Permission policies",
+   "url": "https://platform.claude.com/docs/en/managed-agents/permission-policies"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "a-014",
+  "scenario": 6,
+  "domain": 1,
+  "task": "1.2",
+  "type": "single",
+  "stem": "An Agent SDK support service runs on three autoscaled replicas. It captures `session_id` from each result and passes it to `resume` on the customer's next message, but about two thirds of follow-ups start with no memory of the earlier exchange. Transcripts are written under each replica's local `~/.claude/projects/`. Which change best fixes this?",
+  "options": [
+   "Replace `resume` with `continue: true` so that the SDK finds the most recent session without needing an id.",
+   "Prepend the customer's last three messages to every prompt so that the agent has some context on any replica.",
+   "Lengthen the replicas' idle timeout so that fewer of them are recycled between a customer's messages.",
+   "Attach a shared `SessionStore` adapter so that any replica can load the transcript before resuming it."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Session files are local to the machine that created them, so a follow-up routed to another replica finds nothing to resume; a `SessionStore` mirrors transcripts to shared storage so that other hosts can load them. `continue` looks for the most recent session in the local directory, which is the wrong one or absent on another host, and the other options reduce the symptom without making state durable.",
+  "ref": {
+   "title": "Persist sessions to external storage",
+   "url": "https://code.claude.com/docs/en/agent-sdk/session-storage"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "a-015",
+  "scenario": 6,
+  "domain": 1,
+  "task": "1.2",
+  "type": "single",
+  "stem": "A team attached an S3-backed `SessionStore` to its Agent SDK workers. Sessions created by the intake worker, which runs in `/srv/intake`, fail to resume on the follow-up worker, which runs in `/workspace`: the store's `load` returns null although the objects are in the bucket. Which change is most likely to fix resumption?",
+  "options": [
+   "Run the follow-up worker from a working directory that matches the one the session was created in.",
+   "Implement the optional `listSessions` method so that the follow-up worker can enumerate stored sessions.",
+   "Copy the session's JSONL file from the intake worker's local disk to the follow-up worker before resuming.",
+   "Switch the adapter to a relational database so that entries are returned in a guaranteed order."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "The store's lookup key includes a `projectKey` derived from the working directory, so a resume from a different directory asks for a key that was never written. Listing sessions is only needed for `continue` and pickers, copying files by hand defeats the store, and the object-store adapter already returns entries in order.",
+  "ref": {
+   "title": "Persist sessions to external storage",
+   "url": "https://code.claude.com/docs/en/agent-sdk/session-storage"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "a-016",
+  "scenario": 7,
+  "domain": 1,
+  "task": "1.2",
+  "type": "single",
+  "stem": "To compare two refactoring strategies, an engineer forks an Agent SDK session and runs the original and the fork concurrently in the same repository checkout. The two transcripts stay separate, but each agent keeps finding the other's edits in the files and tests fail unpredictably. Which statement explains the failure and the right correction?",
+  "options": [
+   "Forking copies the transcript lazily, so both sessions must finish their current turn before either writes to a file.",
+   "Forking shares one session id, so each fork should be resumed with `continue` to keep their histories apart.",
+   "Forking branches the conversation history only, so each session needs its own working copy, such as a worktree.",
+   "Forking disables file checkpointing, so the engineer should enable checkpointing again on the forked session."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "A fork gets its own session id and a copy of the history, but it does not branch the filesystem: edits by either session are real and visible to any session working in the same directory. File checkpointing can revert a session's own tracked edits, but two sessions running at once need separate working copies.",
+  "ref": {
+   "title": "Work with sessions",
+   "url": "https://code.claude.com/docs/en/agent-sdk/sessions"
+  },
+  "check": "corrected",
+  "note": "The explanation presented file checkpointing as a way to isolate concurrent sessions; it only reverts edits, so the wording now says so."
+ },
+ {
+  "id": "a-017",
+  "scenario": 7,
+  "domain": 1,
+  "task": "1.2",
+  "type": "single",
+  "stem": "An unattended Agent SDK job enables file checkpointing and calls `rewindFiles()` to its first checkpoint when validation fails. After one failed run the repository still contained a config file rewritten by `sed -i` in a Bash call and three files edited by a subagent. Which recovery design should the team adopt?",
+  "options": [
+   "Capture a checkpoint UUID after every tool result so that the rewind has more restore points to choose from.",
+   "Resume the session and ask the agent to list and manually revert every change it remembers making.",
+   "Fork the session before risky steps so that failed changes stay in the fork and not in the original.",
+   "Commit at known-good points and restore from Git, keeping rewind for edits made by the file tools."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "File checkpointing tracks changes made through Write, Edit and NotebookEdit in the main conversation; files changed only by Bash commands and edits made by subagents are not restored, and the docs point to version control for those. Only prompts that start a turn are checkpoints, a fork does not isolate files, and asking the agent to recall its changes is not a durable recovery mechanism.",
+  "ref": {
+   "title": "Rewind file changes with checkpointing",
+   "url": "https://code.claude.com/docs/en/agent-sdk/file-checkpointing"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "a-018",
+  "scenario": 7,
+  "domain": 1,
+  "task": "1.2",
+  "type": "single",
+  "stem": "A coding agent builds a large application across dozens of context windows, each new session starting fresh. Logs show two recurring patterns: sessions run out of context halfway through a feature and leave it undocumented, and later sessions look at the repository and declare the project finished with a third of the requirements missing. Which harness change best addresses both?",
+  "options": [
+   "Give each session a larger context window so that fewer features are interrupted part-way through.",
+   "Have an initialiser session write a feature list and progress log that each later session updates.",
+   "Enable compaction with a lower trigger so that each session can continue for longer before it stops.",
+   "Add a final instruction telling the agent not to claim completion until it is confident the work is done."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Both failures come from a fresh session having no reliable record of scope or state. A structured feature list written up front, a progress log and Git history let each session see what remains, work incrementally and leave a clean state; compaction alone was found insufficient, and a larger window or a confidence instruction does not tell a new session what is still to be built.",
+  "ref": {
+   "title": "Effective harnesses for long-running agents",
+   "url": "https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "a-019",
+  "scenario": 7,
+  "domain": 1,
+  "task": "1.2",
+  "type": "multi",
+  "stem": "A multi-session coding agent uses the memory tool for its progress log. An audit finds that 22% of features marked complete fail end-to-end tests, and that a session interrupted mid-feature left the log stating the feature was 'in progress, nearly done' with the application not starting. Which two practices should the harness enforce? (Select TWO.)",
+  "options": [
+   "Allow each session to rewrite the feature checklist freely so that it always reflects the current code.",
+   "Work on one feature at a time and mark it complete only after end-to-end verification passes.",
+   "Start every session by re-implementing the last feature so that an interrupted one is always finished.",
+   "Update the progress log before the session ends with what was completed and what remains.",
+   "Have each session run several features in parallel so that an interruption affects less of the plan."
+  ],
+  "answer": [
+   1,
+   3
+  ],
+  "explanation": "The multisession pattern treats memory as a recovery mechanism: one feature at a time, completion recorded only after end-to-end verification, and an end-of-session update so the next session has an accurate starting point. Letting sessions rewrite the checklist invites scope being quietly dropped, and parallel or repeated work makes an interrupted state harder to reason about.",
+  "ref": {
+   "title": "Memory tool",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "a-020",
+  "scenario": 4,
+  "domain": 1,
+  "task": "1.2",
+  "type": "single",
+  "stem": "Several Managed Agents sessions and a nightly import job write to the same memory in a shared memory store. Twice this month an agent's update to `/conventions/naming.md` disappeared: the memory's version history shows the import job's write landing seconds after the agent's, based on older content. Which change prevents the lost updates?",
+  "options": [
+   "Attach the store to the sessions as `read_only` so that agents can no longer change the conventions file.",
+   "Have the import job send a `content_sha256` precondition and re-read and retry on a mismatch.",
+   "Schedule the import job for a quieter hour when fewer sessions are likely to be running.",
+   "Give every session its own copy of the store and merge the copies by hand each week."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "The memory update endpoint supports optimistic concurrency: with a `content_sha256` precondition the write only applies if the stored content is still what the writer read, so a stale writer must re-read and retry. Making the mount read-only removes the agents' ability to record conventions, a quieter schedule only lowers the odds, and per-session copies give up the shared memory.",
+  "ref": {
+   "title": "Using agent memory",
+   "url": "https://platform.claude.com/docs/en/managed-agents/memory"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "a-021",
+  "scenario": 4,
+  "domain": 1,
+  "task": "1.2",
+  "type": "single",
+  "stem": "On Tuesday a Managed Agents session wrote an incorrect deployment rule into a shared read-write memory store. Since then, 31 sessions that mount the store have followed the wrong rule. The team needs to correct the store and find out which session introduced the change. Which approach fits best?",
+  "options": [
+   "Delete the memory store and create an empty one so that future sessions start without the bad rule.",
+   "Add a line to the agent's system prompt telling it to disregard any deployment rule found in memory.",
+   "Use the memory's version history to find the write and its session, then restore the old content.",
+   "Archive the 31 affected sessions so that the incorrect rule is no longer part of any active context."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Every change to a memory creates an immutable memory version attributed to the session that made it, which gives both the audit trail and a prior snapshot to restore. Deleting the store destroys the good memories with the bad, a prompt override leaves the bad rule in place for the next reader, and archiving sessions does not change what the store contains.",
+  "ref": {
+   "title": "Using agent memory",
+   "url": "https://platform.claude.com/docs/en/managed-agents/memory"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "a-022",
+  "scenario": 4,
+  "domain": 1,
+  "task": "1.2",
+  "type": "single",
+  "stem": "A research agent platform runs tasks that last several hours. Each deployment replaces the orchestration code, prompts and tool schemas for all agents at once; after the last three releases, between 9% and 14% of in-flight tasks failed with tool-call errors or abandoned plans. Which release practice best protects running agents?",
+  "options": [
+   "Pause every running agent before a release and restart all tasks from the beginning on the new version.",
+   "Deploy only at night, when fewer tasks are in flight, and accept the failures that still occur.",
+   "Ship the new prompts to running agents first and the new tool schemas an hour later.",
+   "Keep the old version serving in-flight tasks and shift traffic to the new one gradually."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Agents are stateful and may be anywhere in their process when an update lands, so swapping prompts and tools underneath them breaks work in progress. Running old and new versions side by side and moving traffic gradually (a rainbow deployment) lets existing agents finish on the version they started with. Full restarts are expensive, quiet hours only shrink the blast radius, and staggering prompt and schema changes creates a mismatched state.",
+  "ref": {
+   "title": "How we built our multi-agent research system",
+   "url": "https://www.anthropic.com/engineering/multi-agent-research-system"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "a-023",
+  "scenario": 3,
+  "domain": 1,
+  "task": "1.2",
+  "type": "single",
+  "stem": "A two-stage pipeline has an Agent SDK run analyse a contract on one CI runner; days later a second stage on a different runner image resumes the session by id to draft amendments. The second stage fails on 12% of runs because the transcript is missing or the runner was rebuilt, and a planned SDK and model upgrade falls between the stages for many contracts. Which design is most robust?",
+  "options": [
+   "Store the analysis and decisions as application state and pass them into a fresh second-stage session.",
+   "Extend the runners' retention so that local transcript files survive for longer between the two stages.",
+   "Fork the session at the end of the first stage so that a second copy of the transcript exists.",
+   "Use `continue: true` in the second stage so that the SDK finds the latest session without an id."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "When stages run on different hosts and across upgrades, capturing the results that matter as application state and starting a fresh session is often more robust than shipping transcripts around, as the sessions guide notes. Longer retention and forks still depend on a transcript local to one machine, and `continue` only finds the most recent session in the current directory of the current host.",
+  "ref": {
+   "title": "Work with sessions",
+   "url": "https://code.claude.com/docs/en/agent-sdk/sessions"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "a-024",
+  "scenario": 1,
+  "domain": 1,
+  "task": "1.2",
+  "type": "single",
+  "stem": "A support agent built on the Agent SDK serves customers who return to a ticket a few times over several days. Each ticket holds a dedicated long-running container, and utilisation data shows the containers are idle 95% of the time. A trial of plain ephemeral containers cut cost but lost the conversation whenever a container shut down. Which hosting pattern fits?",
+  "options": [
+   "Long-running containers on smaller instances, accepting the idle time as the cost of keeping state.",
+   "Ephemeral containers that hydrate from a `SessionStore` on start-up and resume the session by id.",
+   "One shared container running every customer's agent so that idle capacity is pooled across tickets.",
+   "Ephemeral containers that receive the last customer message only, with the earlier ticket history dropped."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "The hybrid pattern suits sessions that span many interactions but sit idle between them: the container spins down, and on return an ephemeral container loads the transcript from the store and resumes. Shutting a container down without a store loses the transcript, long-running containers pay for the idle time, and a shared container trades isolation for capacity.",
+  "ref": {
+   "title": "Hosting the Agent SDK",
+   "url": "https://code.claude.com/docs/en/agent-sdk/hosting"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "a-025",
+  "scenario": 3,
+  "domain": 1,
+  "task": "1.2",
+  "type": "single",
+  "stem": "A batch of Agent SDK document-review runs is capped with `maxTurns`. About 15% of runs end with the `error_max_turns` result subtype after most of the review is done; the pipeline then launches a new `query()` with the original prompt, so those documents cost roughly double. Which change best reduces the waste?",
+  "options": [
+   "Remove the turn cap altogether so that no run can end before the review is complete.",
+   "Lower the turn cap so that long documents fail earlier and cost less before they are retried.",
+   "Catch the error result, read its `session_id`, and resume that session with a higher limit.",
+   "Split every document into fixed halves so that each run needs fewer turns to finish."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "The result message carries `session_id` whether the run succeeded or errored, and recovering from a limit by resuming with a higher cap is a documented use of `resume`: the agent keeps the files it has read and the analysis it has done. Removing the cap gives up the bound on runaway runs, a lower cap increases restarts, and blind splitting changes the task without preserving completed work.",
+  "ref": {
+   "title": "Work with sessions",
+   "url": "https://code.claude.com/docs/en/agent-sdk/sessions"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "a-026",
+  "scenario": 4,
+  "domain": 1,
+  "task": "1.2",
+  "type": "multi",
+  "stem": "An operations script for Managed Agents pages the on-call engineer whenever a session's status is `rescheduling`, and deletes a session as soon as it reports `idle`. Engineers receive frequent pages that resolve by themselves, and twice a report was lost because a workflow run was still open when the session was deleted. Which two changes should the team make? (Select TWO.)",
+  "options": [
+   "Recreate the session from scratch whenever it enters `rescheduling`, so that work restarts on healthy infrastructure.",
+   "Treat `rescheduling` as an automatic retry of a transient error, and page on `terminated` or a prolonged stall.",
+   "Archive sessions while they are still `running` so that their history is preserved before any deletion.",
+   "Confirm the work is finished and download the outputs before deleting, since `idle` alone does not mean done.",
+   "Poll the session status more frequently so that the script reacts to `idle` within a second."
+  ],
+  "answer": [
+   1,
+   3
+  ],
+  "explanation": "`rescheduling` means a transient error is being retried automatically, while `terminated` is the status for an unrecoverable end. A session can be `idle` while a workflow run is still open, and deletion permanently removes the session's events and the files it produced, so the script must confirm completion and save outputs first. Recreating sessions discards state the platform would have recovered, and a running session cannot be archived.",
+  "ref": {
+   "title": "Session operations",
+   "url": "https://platform.claude.com/docs/en/managed-agents/session-operations"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "a-027",
+  "scenario": 3,
+  "domain": 1,
+  "task": "1.3",
+  "type": "single",
+  "stem": "An invoice pipeline runs each document through an autonomous agent with tools to classify, extract and validate. The steps are the same for every invoice. Production data shows token use about four times that of a comparable fixed pipeline, the step order varies between runs, and validation is skipped on 3% of documents. Which architectural change is best supported by this evidence?",
+  "options": [
+   "Keep the agent and add a stronger system prompt instruction that validation must never be skipped.",
+   "Split the agent into three subagents, one per step, coordinated by an orchestrator agent.",
+   "Give the agent a larger thinking allowance so that it plans the three steps more consistently.",
+   "Replace the agent loop with a fixed prompt chain that has programmatic checks between the steps."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Workflows offer predictability and consistency for well-defined tasks; when the steps are fixed, model-driven control flow buys nothing and costs tokens, variance and skipped steps. A chain with code-level gates makes validation unskippable. A stronger instruction or more reasoning still leaves the control flow to the model, and an orchestrator with subagents adds cost to a task that needs no dynamic decomposition.",
+  "ref": {
+   "title": "Building effective AI agents",
+   "url": "https://www.anthropic.com/engineering/building-effective-agents"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "a-028",
+  "scenario": 1,
+  "domain": 1,
+  "task": "1.3",
+  "type": "single",
+  "stem": "A support product routes tickets into five hard-coded prompt chains. Dashboards show the four named categories resolve 94% of their tickets, but the fifth, 'other', now holds 30% of volume, resolves 41%, and its transcripts show tickets needing an unpredictable number of account and log lookups. Which evolution is best supported by the data?",
+  "options": [
+   "Rewrite all five chains as one autonomous agent so that the system has a single, uniform architecture.",
+   "Add a sixth and seventh chain for the two most common kinds of ticket found in the 'other' category.",
+   "Move the 'other' cohort to a tool-using agent with guardrails and keep the four working chains.",
+   "Raise the classifier's confidence threshold so that fewer tickets are assigned to the 'other' category."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Agents are the better option where the number and order of steps cannot be predicted, and workflows remain the right fit where the path is well defined and already performing. The evidence localises the problem to one cohort, so only that cohort should take on the extra cost and latency of an agent. More chains chase a moving target, and reclassifying tickets pushes open-ended work into chains that cannot handle it.",
+  "ref": {
+   "title": "Building effective AI agents",
+   "url": "https://www.anthropic.com/engineering/building-effective-agents"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "a-029",
+  "scenario": 7,
+  "domain": 1,
+  "task": "1.3",
+  "type": "single",
+  "stem": "A team replaced a single coding agent with an orchestrator and six subagents for feature work in one tightly coupled service. After four weeks, token use per task is several times higher, the pass rate on the regression suite is unchanged at 78%, and traces show subagents repeatedly waiting on or redoing each other's changes. Which decision does the evidence support?",
+  "options": [
+   "Return to a single agent, and keep multi-agent designs for breadth-first, parallelisable work.",
+   "Add more subagents so that each one owns a smaller part of the service and conflicts become rarer.",
+   "Keep the design and move the orchestrator to a more capable model to improve its coordination.",
+   "Keep the design but run the subagents one after another so that they never overlap."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "Multi-agent systems consume many times the tokens of a single agent and pay off when work is high value and splits into independent directions; domains with shared context and many dependencies, including most coding tasks, are a poor fit. With equal quality at higher cost the data favours the simpler design. More subagents or a stronger orchestrator deepens the coupling problem, and serialising subagents keeps the overhead while removing the parallelism.",
+  "ref": {
+   "title": "How we built our multi-agent research system",
+   "url": "https://www.anthropic.com/engineering/multi-agent-research-system"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "a-030",
+  "scenario": 5,
+  "domain": 1,
+  "task": "1.3",
+  "type": "single",
+  "stem": "A platform team reviews incidents across eight applications built on a third-party agent framework. Median time to diagnose is six hours, and in most postmortems engineers could not see the final prompt or the tool-call payload the framework sent to the model. Which standard should the team adopt first?",
+  "options": [
+   "Mandate a second framework alongside the first so that teams can compare behaviour between the two.",
+   "Require a larger model on every application so that fewer incidents arise in the first place.",
+   "Freeze framework upgrades until the current incident backlog has been diagnosed and closed.",
+   "Require every application to expose the exact prompts and responses sent to the model."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Frameworks simplify getting started but can add layers that obscure the underlying prompts and responses, which makes systems harder to debug; the guidance is to understand what is under the hood and to prefer direct API use and simple, composable patterns where the abstraction gets in the way. A second framework doubles the opacity, and bigger models or frozen upgrades do not make failures diagnosable.",
+  "ref": {
+   "title": "Building effective AI agents",
+   "url": "https://www.anthropic.com/engineering/building-effective-agents"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "a-031",
+  "scenario": 5,
+  "domain": 1,
+  "task": "1.3",
+  "type": "single",
+  "stem": "A team must choose a harness for agents that run multi-hour asynchronous tasks. Two requirements are fixed: the workload must be covered by the organisation's zero data retention arrangement, and the team is willing to operate its own agent loop. Which option fits these constraints?",
+  "options": [
+   "Claude Managed Agents in its standard cloud form, because it resumes long sessions cleanly after pauses.",
+   "Claude Managed Agents with every session deleted by a clean-up job as soon as it goes idle.",
+   "A custom loop on the Messages API, with state kept in the team's own infrastructure.",
+   "Claude Managed Agents with memory stores disabled so that nothing persists between sessions."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Managed Agents is stateful by design: sessions store conversation history, sandbox state and outputs server-side, and the overview states it is not currently eligible for Zero Data Retention in its standard form. Deleting sessions afterwards or leaving out memory stores does not change that eligibility, so the team should run its own loop on the Messages API and hold state itself.",
+  "ref": {
+   "title": "Claude Managed Agents overview",
+   "url": "https://platform.claude.com/docs/en/managed-agents/overview"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "a-032",
+  "scenario": 5,
+  "domain": 1,
+  "task": "1.3",
+  "type": "single",
+  "stem": "A team has spent two quarters maintaining its own agent loop, sandbox, compaction and prompt-caching logic on the Messages API. Of its last 20 incidents, 16 originated in that harness code, not in model output. Tasks run for hours with many tool calls, conversations must persist across interactions, and there is no data-retention constraint. Which direction does the evidence support?",
+  "options": [
+   "Adopt Claude Managed Agents, which provides the loop, sandbox and compaction as a service.",
+   "Keep the custom harness and add a second on-call rotation dedicated to handling harness incidents.",
+   "Rewrite the harness in another language to remove the defects that have accumulated so far.",
+   "Move the tasks to single Messages API calls with a very large output limit to avoid a loop."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "The workload matches what Managed Agents is positioned for: long-running execution and stateful sessions, with a pre-built harness that includes prompt caching and compaction, while the Messages API is best where a team needs a custom loop and fine-grained control. The incident data shows the custom harness is a liability the team does not need; staffing or rewriting it preserves the burden, and multi-hour tool-using tasks do not fit a single call.",
+  "ref": {
+   "title": "Claude Managed Agents overview",
+   "url": "https://platform.claude.com/docs/en/managed-agents/overview"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "a-033",
+  "scenario": 1,
+  "domain": 1,
+  "task": "1.3",
+  "type": "single",
+  "stem": "A SaaS support assistant uses one prompt for refunds, technical faults and general questions. Each time the team tunes it for refunds, accuracy on technical faults drops by several points on the evaluation set, and the reverse. A classifier prototype labels the three kinds of request with 97% accuracy. Which pattern should the team adopt?",
+  "options": [
+   "An evaluator-optimizer loop in which a second call critiques each answer and requests a rewrite.",
+   "Routing: classify each request and send it to a prompt specialised for that category.",
+   "Parallel voting: run the single prompt three times per request and return the majority answer.",
+   "An autonomous agent that decides for itself which of the three behaviours a request needs."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Routing suits distinct categories that are better handled separately when classification can be done accurately; it stops optimisation for one kind of input from hurting the others and allows easy requests to go to a smaller model. A critique loop or voting repeats the same compromised prompt, and an autonomous agent adds cost and latency to a problem with three well-defined paths.",
+  "ref": {
+   "title": "Building effective AI agents",
+   "url": "https://www.anthropic.com/engineering/building-effective-agents"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "a-034",
+  "scenario": 2,
+  "domain": 1,
+  "task": "1.3",
+  "type": "single",
+  "stem": "A report-drafting service produces each report in one call; the output scores 71% on a rubric with explicit, checkable criteria. In a trial where reviewers gave written feedback against the rubric and the model revised once, scores rose to 90%. Per-report value is high and latency is not critical. Which pattern should the team add?",
+  "options": [
+   "An orchestrator that splits each report into sections and assigns them to worker calls.",
+   "A routing step that sends long reports to a more capable model and short ones to a cheaper model.",
+   "A fully autonomous agent with web access that decides when the report is good enough.",
+   "An evaluator-optimizer loop that grades each draft against the rubric, with an iteration cap."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "The evaluator-optimizer pattern fits when there are clear evaluation criteria and iterative refinement gives measurable value, which the trial demonstrates: articulated feedback demonstrably improves the draft. Managed Agents applies the same idea with outcomes, where a grader in a separate context scores the artefact against a rubric. Decomposition, routing and open-ended autonomy do not use the rubric feedback that produced the gain.",
+  "ref": {
+   "title": "Building effective AI agents",
+   "url": "https://www.anthropic.com/engineering/building-effective-agents"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "a-035",
+  "scenario": 5,
+  "domain": 1,
+  "task": "1.3",
+  "type": "single",
+  "stem": "Fourteen product teams have each written their own tool loop, retry logic, subagent prompts and Skills for Claude. A review of the last quarter finds the same three failure modes repeated in nine teams, and no team can say which version of a shared prompt another team is running. Which standard should the platform team set?",
+  "options": [
+   "One mandatory framework that wraps every model call, with teams forbidden from calling the API directly.",
+   "A written guideline asking each team to document its own patterns in its repository's wiki.",
+   "A small set of versioned, evaluated building blocks, owned centrally, that teams compose and inspect.",
+   "A rule that each team must rebuild its agent on the newest model at every release."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Repeated failures and unknown versions call for shared, versioned and tested patterns with clear ownership; keeping them small and composable preserves each team's ability to see and debug the prompts and tool calls underneath. A mandatory all-encompassing framework recreates the opacity problem at organisational scale, and documentation alone leaves fourteen divergent implementations in place.",
+  "ref": {
+   "title": "Building effective AI agents",
+   "url": "https://www.anthropic.com/engineering/building-effective-agents"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "a-036",
+  "scenario": 7,
+  "domain": 1,
+  "task": "1.3",
+  "type": "single",
+  "stem": "A delivery team built a coding agent on the Messages API and has re-implemented file tools, permission checks, session persistence and compaction. It must keep running the agent in a process it operates, with custom tools and hooks written in its own application code, and two engineers now spend most of their time on harness maintenance. Which harness should the team evaluate first?",
+  "options": [
+   "Claude Managed Agents, so that Anthropic hosts the agent loop outside the team's service.",
+   "The Claude Agent SDK, the library form of the loop and tools that power Claude Code.",
+   "A general-purpose third-party agent framework with its own abstractions for tools and memory.",
+   "The existing custom loop, extended with the client SDK's tool runner to drive tool calls."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "The Agent SDK is a library the team embeds in its own application, in a process it operates, and it brings the built-in tools, loop, sessions, permissions and compaction the team has been rebuilding, with hooks and custom tools defined in application code. Managed Agents has Anthropic host the loop, a generic framework adds abstraction without these built-ins, and the tool runner drives tool calls but leaves the remaining harness work with the team.",
+  "ref": {
+   "title": "Agent SDK overview",
+   "url": "https://code.claude.com/docs/en/agent-sdk/overview"
+  },
+  "check": "corrected",
+  "note": "The stem and explanation said the loop runs inside the team's own process; the SDK is a library that runs the Claude Code binary in a process the team operates, so the wording now matches the overview page."
+ },
+ {
+  "id": "a-037",
+  "scenario": 4,
+  "domain": 1,
+  "task": "1.3",
+  "type": "multi",
+  "stem": "A team runs a single-agent research assistant and is deciding whether to move to an orchestrator with parallel subagents. Which two findings in its production data would justify the move? (Select TWO.)",
+  "options": [
+   "Median latency on simple single-fact questions is higher than the product team would like.",
+   "Failed tasks mostly involve steps where each step depends on state produced by the previous one.",
+   "Queries often branch into independent lines of enquiry that together exceed one context window.",
+   "Each completed task is valuable enough to absorb a several-fold increase in token spend.",
+   "Most wrong answers trace back to two tools whose descriptions are ambiguous."
+  ],
+  "answer": [
+   2,
+   3
+  ],
+  "explanation": "Multi-agent designs excel on breadth-first work that pursues independent directions with separate context windows, and because they use many times the tokens they need tasks valuable enough to pay for it. Simple lookups get slower and dearer with fan-out, dependent steps are a poor fit for parallel agents, and ambiguous tool descriptions should be fixed in the tools themselves.",
+  "ref": {
+   "title": "How we built our multi-agent research system",
+   "url": "https://www.anthropic.com/engineering/multi-agent-research-system"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "a-038",
+  "scenario": 3,
+  "domain": 1,
+  "task": "1.3",
+  "type": "single",
+  "stem": "An engineering lead proposes rewriting an extraction workflow as an autonomous agent. Current data: 96% end-to-end success, p95 latency within the SLO, cost per document flat for six months, and 80% of the failures occur in one step that mis-parses dates in scanned forms. Which action should the team take first?",
+  "options": [
+   "Approve the rewrite, since an agent could adapt its approach to the scanned forms that fail today.",
+   "Add a second workflow that reprocesses every document and compares the two sets of results.",
+   "Fix the date-parsing step with better examples and validation, and keep the workflow as it is.",
+   "Move the whole workflow to a more capable model to lift accuracy on every step at once."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "The guidance is to find the simplest solution and add complexity only when it demonstrably improves outcomes; agentic systems trade latency and cost for task performance, and here the failures are concentrated in one fixable step of a system that meets its targets. A rewrite or a model upgrade across all steps spends on parts that work, and duplicate processing doubles cost without addressing the parsing fault.",
+  "ref": {
+   "title": "Building effective AI agents",
+   "url": "https://www.anthropic.com/engineering/building-effective-agents"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "a-039",
+  "scenario": 6,
+  "domain": 1,
+  "task": "1.4",
+  "type": "single",
+  "stem": "A long-running assistant edits its top-level `system` field to add a billing policy when the user enters a billing flow at around turn 40. On that turn `cache_read_input_tokens` falls to zero and `cache_creation_input_tokens` equals nearly the whole conversation; the same pattern repeats when the policy is removed. The model in use supports mid-conversation system messages. Which change keeps the instruction and the cache?",
+  "options": [
+   "Move the cache breakpoint to the final message so that the edited system prompt is included in the cached prefix.",
+   "Switch the cache to the one-hour duration so that the earlier prefix is still available after the edit.",
+   "Append the policy as a `role: \"system\"` message in `messages` at that point and leave `system` unchanged.",
+   "Send the full set of possible policies in `system` from turn one and tell the model to ignore the inactive ones."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "The top-level `system` field sits ahead of every message, so editing it changes the start of the prompt and invalidates everything after it. A mid-conversation system message is appended instead, so the cached prefix still matches and the text is applied as a system instruction. A longer TTL or a moved breakpoint cannot make a changed prefix match, and loading every policy up front costs context and attention on every turn.",
+  "ref": {
+   "title": "Mid-conversation system messages and tool changes",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/mid-conversation-system-messages"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "a-040",
+  "scenario": 6,
+  "domain": 1,
+  "task": "1.4",
+  "type": "single",
+  "stem": "An agent adds a tool definition to its `tools` array whenever a user connects a new integration mid-session. Cache diagnostics show the prefix diverging at the tool definitions on those turns, with the system prompt and all prior messages rewritten to cache. The integrations a user might connect are known in advance. Which change avoids the invalidation?",
+  "options": [
+   "Declare the tools up front with `defer_loading: true` and offer each later via `tool_addition`.",
+   "Place a cache breakpoint on the system prompt so that it stays cached when the tools change.",
+   "Append new tools to the end of the `tools` array so that the earlier definitions remain a matching prefix.",
+   "Describe each new tool in a user message and have the model emit its calls as JSON in plain text."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "`tools` is first in the cache hierarchy, so any change to the array invalidates the tools, system and message caches. Tools known at the first request belong in `tools` with `defer_loading: true`, and a `tool_addition` block in a mid-conversation system message offers them later while the array and earlier messages stay exactly as sent. A system breakpoint sits after the tools, and appending still modifies the tool definitions.",
+  "ref": {
+   "title": "Mid-conversation system messages and tool changes",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/mid-conversation-system-messages"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "a-041",
+  "scenario": 6,
+  "domain": 1,
+  "task": "1.4",
+  "type": "single",
+  "stem": "An operations agent connects to several MCP servers and loads 180 tool definitions on every request. Tool definitions make up most of the baseline input before the first user message, and traces show the agent choosing a similarly named but wrong tool on 11% of calls. About four tools account for 70% of all calls. Which change addresses both findings?",
+  "options": [
+   "Cache the tool definitions with a breakpoint on the last tool so that they are cheaper on repeat requests.",
+   "Shorten every tool description to a single phrase so that the 180 definitions take up less context.",
+   "Split the agent into six subagents by server and let an orchestrator pick a subagent for each request.",
+   "Add a tool search tool, mark most tools `defer_loading: true`, and keep the few most-used tools loaded."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Tool search keeps definitions out of the context window until needed and keeps selection accuracy high, which degrades once many tools are loaded; the guidance is to leave the three to five most-used tools non-deferred. Caching lowers the price of the definitions but not their presence in context or the confusion between them, shorter descriptions make selection worse, and an orchestrator layer adds cost to solve a catalogue problem.",
+  "ref": {
+   "title": "Tool search tool",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "a-042",
+  "scenario": 6,
+  "domain": 1,
+  "task": "1.4",
+  "type": "single",
+  "stem": "After enabling tool search with deferred loading, an agent's context use fell sharply, but task success dropped from 91% to 79%. Traces show searches such as 'refund customer order' returning no match; the relevant tool is named `op_17` and its description reads 'Executes operation 17'. Which change should the team make first?",
+  "options": [
+   "Give the tools descriptive names and descriptions in the terms that tasks are phrased in.",
+   "Remove `defer_loading` from all tools so that the model can see the whole catalogue again.",
+   "Set `defer_loading: true` on the tool search tool as well so that it is only loaded when needed.",
+   "Raise the model's output limit so that it can write longer search queries for each lookup."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "Tool search matches against tool names, descriptions, argument names and argument descriptions, so opaque names and empty descriptions give it nothing to find; clear, descriptive metadata is the documented fix. Loading everything again gives up the context saving, the search tool itself must never be deferred, and longer queries cannot match text that is not there.",
+  "ref": {
+   "title": "Tool search tool",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "a-043",
+  "scenario": 3,
+  "domain": 1,
+  "task": "1.4",
+  "type": "single",
+  "stem": "A finance agent calls `get_expenses` once per employee for 200 employees to find who exceeded a travel budget. Each result of a few hundred rows enters the conversation, the run consumes most of the context window, and it often fails before producing the final list. Only the names of those over budget are needed. Which technique fits best?",
+  "options": [
+   "Enable tool result clearing so that older `get_expenses` results are removed once the context grows.",
+   "Add a tool search tool so that `get_expenses` is loaded only when the agent decides to call it.",
+   "Make `get_expenses` callable from code execution so that a script returns only the summary.",
+   "Enable compaction so that the conversation is summarised each time the results fill the window."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "With programmatic tool calling, Claude writes code that calls the tool in a loop inside the code execution container and filters the data there, so intermediate results never enter the model's context and only the final output does. Clearing and compaction act after the results have already been paid for and risk discarding rows before they are compared, and tool search reduces definitions, not results.",
+  "ref": {
+   "title": "Programmatic tool calling",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/programmatic-tool-calling"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "a-044",
+  "scenario": 4,
+  "domain": 1,
+  "task": "1.4",
+  "type": "single",
+  "stem": "A research agent uses tool result clearing with a low trigger and the default settings. Usage logs show clearing activating on most turns and removing only a few thousand tokens each time, while `cache_creation_input_tokens` is high on almost every request and input cost has risen by a third since clearing was enabled. Which adjustment is most appropriate?",
+  "options": [
+   "Set `clear_tool_inputs` to true so that tool call parameters are removed along with the results.",
+   "Set `clear_at_least` so that clearing is skipped unless it frees a worthwhile number of tokens.",
+   "Lower `keep` to one tool use so that each activation leaves less tool output in the context.",
+   "Add an explicit cache breakpoint after every tool result so that more of the prefix is cached."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Clearing tool results changes the prompt prefix and invalidates the cache from that point, so each activation incurs a cache write; `clear_at_least` exists to make sure a minimum is cleared each time, and the strategy is skipped when it cannot clear that much. Clearing inputs or keeping fewer results still breaks the cache on most turns, and more breakpoints cannot preserve a prefix that keeps changing.",
+  "ref": {
+   "title": "Context editing",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/context-editing"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "a-045",
+  "scenario": 4,
+  "domain": 1,
+  "task": "1.4",
+  "type": "multi",
+  "stem": "An account-analysis agent runs for hundreds of tool calls with tool result clearing enabled. Traces show that after each clearing it calls `get_customer_profile` again and repeats earlier searches whose conclusions it still needs, adding about 25% more tool calls per task. Which two changes best fix this? (Select TWO.)",
+  "options": [
+   "Add `get_customer_profile` to `exclude_tools` so that its results are never cleared.",
+   "Lower the clearing trigger so that results are removed earlier in the conversation.",
+   "Set `clear_tool_inputs` to true so that the earlier tool calls are removed along with their results.",
+   "Pair clearing with the memory tool so that the agent saves key findings before they are cleared.",
+   "Disable prompt caching so that clearing no longer has any effect on input cost."
+  ],
+  "answer": [
+   0,
+   3
+  ],
+  "explanation": "`exclude_tools` protects results that stay relevant for the whole task, and with the memory tool enabled Claude is warned as the clearing threshold approaches so that it can write important findings to memory and look them up later. An earlier trigger or clearing the inputs removes more of what the agent needs, and caching is unrelated to why it repeats work.",
+  "ref": {
+   "title": "Context editing",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/context-editing"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "a-046",
+  "scenario": 4,
+  "domain": 1,
+  "task": "1.4",
+  "type": "single",
+  "stem": "A long-running migration agent uses compaction at a token threshold. After each compaction it loses track of which tables it has already migrated and the naming decisions it made, and redoes work; the default summary keeps the overall goal but not these specifics. Which change is the most direct fix?",
+  "options": [
+   "Lower the trigger so that compaction happens more often and each summary covers a shorter stretch of work.",
+   "Raise the trigger to the largest value the context window allows so that compaction rarely happens.",
+   "Turn off compaction and drop the oldest messages from the client when the window is nearly full.",
+   "Supply custom summarisation `instructions` that state what to keep, replacing the default prompt."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "The `instructions` parameter lets the team name what the summary must carry forward, and because it completely replaces the default prompt it has to be written as a full summarisation prompt. Changing the trigger alters how often the same lossy summary is produced, not what it contains, and client-side truncation discards the same details with no summary at all.",
+  "ref": {
+   "title": "Compaction at a token threshold",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/compaction-threshold"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "a-047",
+  "scenario": 7,
+  "domain": 1,
+  "task": "1.4",
+  "type": "single",
+  "stem": "An unattended Agent SDK coding agent is given its operating rules, such as 'run tests with the CI flag' and 'never edit generated files', in the initial prompt. Logs show the rules are followed until the first `compact_boundary` message and are violated in 40% of sessions afterwards. Which change best makes the rules durable?",
+  "options": [
+   "Repeat the rules at the end of the initial prompt so that the compactor gives them more weight.",
+   "Put the rules in CLAUDE.md so that they are re-injected into context on every request.",
+   "Set `maxTurns` low enough that sessions end before automatic compaction can occur.",
+   "Register a `PreCompact` hook that archives the full transcript to storage before each compaction."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Compaction replaces older messages with a summary, so instructions given early in the conversation may not survive; CLAUDE.md content is re-injected on every request, which is why persistent rules belong there. Repetition inside a message that is about to be summarised gives no guarantee, short sessions cap useful work, and archiving the transcript preserves a record without putting the rules back into context.",
+  "ref": {
+   "title": "How the agent loop works",
+   "url": "https://code.claude.com/docs/en/agent-sdk/agent-loop"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "a-048",
+  "scenario": 5,
+  "domain": 1,
+  "task": "1.4",
+  "type": "single",
+  "stem": "A platform team reviews an agent that approaches its context limit on long tasks. The token breakdown is: tool definitions 3%, tool results 6%, conversational turns with reasoning and decisions 88%, and 85% of input tokens are already read from cache. The gist of older turns matters; their exact wording does not. Which context policy fits this profile?",
+  "options": [
+   "Server-side compaction, which replaces older turns with a summary of the conversation so far.",
+   "Tool result clearing, which removes old `tool_result` blocks once the context passes a trigger.",
+   "A longer cache duration, so that more of the conversation is read from cache on each request.",
+   "Tool search with deferred loading, so that fewer tool definitions are loaded into context."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "Each technique targets a different source of context pressure, and here the pressure is the conversation itself, which compaction addresses by summarising older turns. Tool results and definitions are a small share, so clearing or tool search would free little, and cached prefixes still occupy the context window: caching changes what the tokens cost, not whether they count.",
+  "ref": {
+   "title": "Compaction overview",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/compaction"
+  },
+  "check": "corrected",
+  "ref2": {
+   "title": "Manage tool context",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/manage-tool-context"
+  },
+  "note": "The cited page does not cover compaction; the reference now points to the compaction overview, with the tool-context page kept as a second reference."
+ },
+ {
+  "id": "a-049",
+  "scenario": 1,
+  "domain": 1,
+  "task": "1.4",
+  "type": "single",
+  "stem": "A voice-style support assistant on the Messages API cannot pause mid-conversation while a summary is written, must keep the customer's last few turns word for word, and wants to compact at moments its own logic chooses, such as after a ticket is resolved. Which compaction approach matches these requirements?",
+  "options": [
+   "Compaction at a token threshold, since the API then decides when to compact inside an ordinary request.",
+   "Client-side truncation that drops the oldest half of the messages whenever a ticket is resolved.",
+   "Tool result clearing with a low trigger, since it removes content without writing a summary.",
+   "Compaction on demand, run in the background and configured to keep recent turns."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "On-demand compaction is the choice when the application needs to control when compaction occurs, cannot pause while a summary is written, or must keep recent turns verbatim; it can run in the background and summarise only the older turns. Threshold compaction runs inside the request that reaches the trigger, truncation loses the earlier context outright, and clearing tool results does not reduce conversational turns.",
+  "ref": {
+   "title": "Compaction overview",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/compaction"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "a-050",
+  "scenario": 1,
+  "domain": 1,
+  "task": "1.4",
+  "type": "multi",
+  "stem": "A multi-tenant support agent uses the memory tool. The handler maps `/memories` to one shared directory for all customers. In testing, a preference saved in one customer's conversation appeared in another customer's, and a request to view `/memories/../config/keys.txt` returned the file's contents. Which two changes should the team make to the handler? (Select TWO.)",
+  "options": [
+   "Tell the model in the system prompt to read only the memory files that belong to the current customer.",
+   "Map the `/memories` prefix to storage scoped to each tenant or user.",
+   "Move the memory files into the system prompt so that the model no longer needs file operations.",
+   "Reject any path that does not resolve to a location inside the memory root.",
+   "Rely on the model's tendency to refuse to store sensitive information in memory files."
+  ],
+  "answer": [
+   1,
+   3
+  ],
+  "explanation": "The memory tool is client-side: the application executes each operation, so isolation and safety are the handler's job. `/memories` is a prefix the handler maps onto real storage such as a per-user directory, and the handler must validate that every path stays under that root to block traversal. Prompt instructions and model reluctance are not enforcement, and loading all memory into the system prompt gives up on-demand recall.",
+  "ref": {
+   "title": "Memory tool",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "a-051",
+  "scenario": 2,
+  "domain": 1,
+  "task": "1.4",
+  "type": "single",
+  "stem": "A contract-analysis agent loads all 40 documents of a deal into context at the start of every task 'in case they are needed'. Evaluation shows answer accuracy falling as the number of loaded documents grows, most tasks cite three or four documents, and input cost per task is the team's largest line item. Which context design should replace this?",
+  "options": [
+   "Keep the documents loaded and move to a model with a larger context window to restore accuracy.",
+   "Keep the documents loaded and add prompt caching so that the repeated input is cheaper.",
+   "Give the agent lightweight references and a search tool, and let it load documents on demand.",
+   "Summarise all 40 documents into one page at the start and discard the originals for the task."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Accuracy and recall degrade as context grows, so curating what enters the window matters as much as its size. A just-in-time design keeps lightweight identifiers and uses tools to pull in only the material a step needs. A larger window or caching leaves the irrelevant documents competing for attention, and a one-page summary cannot support contract-level answers.",
+  "ref": {
+   "title": "Effective context engineering for AI agents",
+   "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+  },
+  "check": "confirmed"
+ }
+]

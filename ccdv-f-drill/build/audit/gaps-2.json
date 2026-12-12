@@ -1,0 +1,37 @@
+{
+ "2.1": [
+  "Tool use message structure: returning a tool_result block with the matching tool_use_id in the next user turn",
+  "tool_choice options (auto, any, a named tool, none) and parallel tool calls",
+  "Handling stop_reason values tool_use, end_turn and pause_turn in the application loop",
+  "Message structure rules: user and assistant turns, content block arrays, an assistant turn placed last",
+  "Vision: sending image content blocks (base64, URL or file), supported formats and image limits",
+  "Thinking: enabling it in a request and passing thinking blocks back unchanged during a tool-use loop",
+  "Structured output request setup: the JSON schema output format and strict tool schemas (only failure cases are covered)",
+  "Choosing between realtime and batch processing for a workload (latency need, result retrieval, 24 hour window)",
+  "Prompt caching with tool use and multi-turn conversations: breakpoint placement in messages"
+ ],
+ "2.2": [
+  "How instructions are interpreted by placement: system prompt versus user turn versus tool result content",
+  "Surface differences for Claude Code and Managed Agents: how CLAUDE.md and appended system prompts reach the model",
+  "What content crosses the application boundary: which user data, files and tool results are sent to the API, and minimising it",
+  "Schema decisions: judging whether a request or output schema design meets stated requirements",
+  "Session decisions: where conversation state lives, resuming or forking a session, session id handling against requirements"
+ ],
+ "2.3": [
+  "CLAUDE.md files as configuration artifacts: which file applies in a given repository or CI context",
+  "settings.json: reading project, user, local and managed settings to determine the effective configuration",
+  "Prompt versioning: storing prompts in version control, tying a prompt version to a release, rollback",
+  "CI integration with headless Claude Code: non-interactive runs, permissions and allowed tools in a pipeline",
+  "Assessing how one configuration change affects each environment (development, staging, production, CI)",
+  "Plugin dependencies beyond version ranges: marketplace sources and enabling plugins through settings"
+ ],
+ "2.4": [
+  "Terminal-event semantics: treating content_block_stop as the end of the message instead of message_stop (the sample question pattern)",
+  "Streaming events that must be tolerated: ping events and unknown event types",
+  "Fallback logic: falling back to another model or route on overload, and when a fallback is wrong",
+  "Invalid request errors (400, 413): reading the error body and correcting the request instead of retrying",
+  "Timeout errors as their own class: SDK timeout settings and retry behaviour for long requests",
+  "Files API multi-format ingestion: choosing the right content block per file type (PDF, image, text, CSV or spreadsheet)",
+  "Files API failures: missing beta header, unsupported file type, file not found or deleted, size limits"
+ ]
+}

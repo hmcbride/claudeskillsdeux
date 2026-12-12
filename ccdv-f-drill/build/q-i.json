@@ -1,0 +1,311 @@
+[
+ {
+  "id": "i-001",
+  "scenario": 5,
+  "domain": 1,
+  "task": "1.2",
+  "type": "single",
+  "stem": "A compliance agent built on the Claude Agent SDK edits configuration files. Its system prompt says to call the `record_change` tool after every edit. One week of traces shows 212 `Edit` or `Write` calls but only 187 `record_change` calls, with the gaps clustered in long runs. Which change most directly fixes the defect?",
+  "options": [
+   "Move the logging rule to the top of the system prompt, marked as mandatory, with an example of a correct call.",
+   "Add a reviewing subagent that reads the transcript when a run ends and calls `record_change` for missed edits.",
+   "Register a `PostToolUse` hook with a `Write|Edit` matcher whose callback writes the audit record itself.",
+   "Lower `max_turns` so that runs stay short enough for the model to keep the logging instruction in view."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "An instruction in the prompt leaves the logging to the model's discretion, which is why some edits go unrecorded. A `PostToolUse` hook is run by the SDK after every matching tool call, so the record is written whether or not the model remembers. A stronger prompt and shorter runs only reduce the miss rate, and a reviewing subagent is itself a model deciding what to log.",
+  "ref": {
+   "title": "Intercept and control agent behavior with hooks",
+   "url": "https://code.claude.com/docs/en/agent-sdk/hooks"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "i-002",
+  "scenario": 6,
+  "domain": 1,
+  "task": "1.2",
+  "type": "single",
+  "stem": "An Agent SDK service must stop its agent changing anything under `billing/`. It registers `HookMatcher(matcher=\"billing/*\", hooks=[deny_billing])` under `PreToolUse`. A trace shows `Edit` calls on `billing/rates.py` succeeding, and the log line at the top of `deny_billing` never appears. Which change fixes the configuration?",
+  "options": [
+   "Change the matcher to the regular expression `^billing/.*`, anchored so that it tests the whole file path.",
+   "Use the matcher `Write|Edit` and check `tool_input.file_path` inside the callback before denying.",
+   "Set `on_failure=\"block\"` on the matcher, so that a callback which does not run blocks the tool call.",
+   "Register the same matcher under `PostToolUse`, where the edited file path appears in the tool result."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "For tool events the matcher is tested against the tool name, never against file paths or other arguments, so `billing/*` matches no tool and the callback never fires. The matcher should name the editing tools and the callback should inspect `tool_input.file_path`. A different pattern is still compared with the tool name, the failure option only applies to a callback that runs and fails, and `PostToolUse` fires after the edit has happened.",
+  "ref": {
+   "title": "Intercept and control agent behavior with hooks",
+   "url": "https://code.claude.com/docs/en/agent-sdk/hooks"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "i-003",
+  "scenario": 2,
+  "domain": 1,
+  "task": "1.2",
+  "type": "single",
+  "stem": "An Agent SDK support agent defines `lookup_ticket` with the `tool` decorator, wraps it with `create_sdk_mcp_server`, and passes that server under the key `tickets` in `mcp_servers`. Its options set `allowed_tools=[\"lookup_ticket\"]` and no permission mode. In unattended runs the trace shows every call to `mcp__tickets__lookup_ticket` denied as needing approval. Which change most directly fixes this without widening what the agent may run?",
+  "options": [
+   "Set `permission_mode` to `bypassPermissions`, so that no tool call waits on an approval.",
+   "Rename the server key to `lookup_ticket`, so that the key and the allowed entry are equal.",
+   "Move the tool into a separate stdio MCP server process, which the SDK approves by default.",
+   "List `mcp__tickets__lookup_ticket` in `allowed_tools`, the tool's fully qualified name."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "A tool on an in-process SDK server is addressed as `mcp__{server_name}__{tool_name}`, where the server name is its key in the MCP servers option, so the bare name pre-approves nothing and an unattended run in the default mode denies the call. Listing the fully qualified name approves exactly that tool. Bypassing permissions approves far more than is needed, renaming the key still leaves the entry unmatched, and an external server's tools need the same naming and approval.",
+  "ref": {
+   "title": "Give Claude custom tools",
+   "url": "https://code.claude.com/docs/en/agent-sdk/custom-tools"
+  },
+  "ref2": {
+   "title": "Choose a permission mode",
+   "url": "https://code.claude.com/docs/en/permission-modes"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "i-004",
+  "scenario": 7,
+  "domain": 1,
+  "task": "1.2",
+  "type": "single",
+  "stem": "A code-review service on the Agent SDK passes `setting_sources=[]` so that nothing in a developer's home directory affects it. Reviews now ignore the conventions in the repository's `CLAUDE.md`, and the formatter hook defined in the project's `.claude/settings.json` no longer runs. Which change restores both while still excluding personal settings?",
+  "options": [
+   "Set `system_prompt` to the `claude_code` preset, which brings in the project's CLAUDE.md and its hooks.",
+   "Copy the `CLAUDE.md` text into the preset's `append` field and leave the setting sources list empty.",
+   "Set `setting_sources=[\"project\"]`, which loads the project's CLAUDE.md, rules, settings and hooks.",
+   "Remove the `setting_sources` option, so that the SDK goes back to its default filesystem behaviour."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Setting sources decide which filesystem configuration the SDK loads, and the `project` source covers the project's CLAUDE.md, rules, `settings.json` and its hooks, while leaving out the `user` source keeps home-directory settings away. CLAUDE.md loading is controlled by setting sources, not by the system prompt preset. Appending the text restores the conventions but not the hook, and omitting the option loads user and local settings as well.",
+  "ref": {
+   "title": "Use Claude Code features in the SDK",
+   "url": "https://code.claude.com/docs/en/agent-sdk/claude-code-features"
+  },
+  "ref2": {
+   "title": "Modifying system prompts",
+   "url": "https://code.claude.com/docs/en/agent-sdk/modifying-system-prompts"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "i-005",
+  "scenario": 2,
+  "domain": 1,
+  "task": "1.2",
+  "type": "multi",
+  "stem": "A custom Messages API harness runs a `fetch_invoice` tool. When the billing service times out, the Python exception propagates, the worker dies and the conversation is lost; the last stored message is an assistant turn with an unanswered `tool_use` block. Which two changes make the loop handle this failure correctly? (Select TWO.)",
+  "options": [
+   "Catch the exception and send a plain user text message describing the timeout, in place of a tool result.",
+   "Catch the exception and send a `tool_result` for that `tool_use_id` with `is_error` set to true.",
+   "Drop the assistant turn that holds the `tool_use` block from history and resend the previous user message.",
+   "Limit how many times the loop lets Claude retry the same failing call before it stops and reports.",
+   "Return an empty string as a successful `tool_result`, so Claude can carry on without the invoice data."
+  ],
+  "answer": [
+   1,
+   3
+  ],
+  "explanation": "A failed client tool should be reported with a `tool_result` carrying `is_error: true`, which keeps the loop alive and lets Claude retry, try something else or explain the failure. Because Claude may call the tool again, the loop also needs a cap on retries. A text message in place of the result leaves the `tool_use` block unanswered and the request is rejected, dropping the turn hides the failure from the model, and an empty success makes a failure look like valid data.",
+  "ref": {
+   "title": "Handle tool calls",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "i-006",
+  "scenario": 5,
+  "domain": 1,
+  "task": "1.3",
+  "type": "single",
+  "stem": "An Agent SDK agent is asked to migrate seven handlers to a new logging API; the test suite fails for any handler not yet migrated. The trace reads: turn 3 `Edit handlers/a.py`; turn 5 `Edit handlers/b.py`; turn 7 `Edit handlers/c.py`; turn 8 text 'The remaining handlers follow the same pattern. Migration complete.' The run ends normally, with 8 of 50 turns used and the context about one fifth full. Which missing pattern most directly corrects this?",
+  "options": [
+   "A higher turn limit: raise `max_turns`, so that the agent has room to reach the four remaining handlers.",
+   "Context management: enable compaction, so that the original task stays in view until the last handler.",
+   "Subagent isolation: give each handler to its own subagent, so that no one context has to hold all seven.",
+   "A completion check: a `Stop` hook that runs the tests and blocks stopping, with failures as the reason."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "The trace shows the agent choosing to stop with four handlers untouched, well inside its turn limit and context window, so nothing verified the model's own claim that the work was complete. A `Stop` hook that runs the tests and blocks the stop feeds the failures back, and the agent keeps working until the check passes. More turns and compaction address limits the run never reached, and subagents would still leave the orchestrator free to declare success early.",
+  "ref": {
+   "title": "Automate actions with hooks",
+   "url": "https://code.claude.com/docs/en/hooks-guide"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "i-007",
+  "scenario": 7,
+  "domain": 1,
+  "task": "1.3",
+  "type": "single",
+  "stem": "In Claude Code an orchestrator launches the same custom subagent three times in parallel to add endpoints. The trace reads: 12:01 sub-A reads `src/routes.ts`; 12:01 sub-B reads `src/routes.ts`; 12:03 sub-A writes it with `/users` added; 12:04 sub-B writes it with `/orders` added. Both report success, and the final file has `/orders` but not `/users`. Which change most directly corrects this while keeping the work parallel?",
+  "options": [
+   "Run the subagents as forks of the main conversation, so each starts with the full history so far.",
+   "Set `isolation: worktree` on the subagent, so each works in its own checkout that is merged after.",
+   "Raise the subagent's `maxTurns`, so one whose write is lost has room to re-read the file and retry.",
+   "Enable persistent `memory` on the subagent, so each instance records which routes it has added."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Subagents have separate contexts but start in the same working directory, so parallel writes to one file overwrite each other. Worktree isolation gives each subagent its own copy of the repository, which is how the docs say to stop parallel edits conflicting, and the overlap then surfaces at merge time instead of being lost. Forks share conversation history rather than files, extra turns do not tell a subagent its write was replaced, and memory is not a lock on shared files.",
+  "ref": {
+   "title": "Run parallel sessions with worktrees",
+   "url": "https://code.claude.com/docs/en/worktrees"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "i-008",
+  "scenario": 7,
+  "domain": 3,
+  "task": "3.1",
+  "type": "single",
+  "stem": "A developer starts a refactor from the Claude mobile app as a cloud session, which pushes its work to a branch. Back at the laptop, `claude --resume` in a checkout of the same repository lists only older local conversations. They want to carry on that conversation in the terminal. What should they run?",
+  "options": [
+   "`claude --continue`, which reopens the most recent session for the current directory.",
+   "`claude remote-control`, which connects this terminal to sessions running in the cloud.",
+   "`claude --teleport`, which pulls the cloud session and its branch into the terminal.",
+   "`claude --cloud` with the same task text, which reattaches to the session in progress."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Sessions started on the web or mobile surfaces run in the cloud, and `--resume` and `--continue` read only this machine's local history, so they never list them. `--teleport` pulls a cloud session into the terminal from a checkout of the same repository. Remote Control works the other way, steering a session that runs on your machine from another device, and `--cloud` with a task description creates a new cloud session.",
+  "ref": {
+   "title": "Use Claude Code in the cloud",
+   "url": "https://code.claude.com/docs/en/claude-code-on-the-web"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "i-009",
+  "scenario": 7,
+  "domain": 3,
+  "task": "3.1",
+  "type": "single",
+  "stem": "In an interactive session Claude edits `api.ts` and `client.ts` with its edit tool, then runs `npm run codegen` through Bash, which rewrites twelve files under `generated/` that Claude never edited itself. The developer opens `/rewind` and restores code and conversation to before that prompt. The two source files revert; the `generated/` files do not. What explains this, and what should the developer do?",
+  "options": [
+   "Checkpoints track Claude's file editing tools, not Bash side effects; revert them with Git.",
+   "Checkpoints lapse once the context is compacted; run `/compact` first and then repeat the rewind.",
+   "Rewind restores only the conversation by default; run `claude --continue` to restore the files.",
+   "Checkpoints cover only files open in the editor; run `/clear` and ask Claude to undo the codegen."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "Checkpointing tracks changes made through Claude's file editing tools, and a file that only a Bash command changed is not tracked, so rewinding leaves it as it is. Version control is the documented way to revert such files. Checkpoints are saved with the conversation and do not depend on compaction or on what an editor has open, and the chosen restore option already covers code.",
+  "ref": {
+   "title": "Checkpointing",
+   "url": "https://code.claude.com/docs/en/checkpointing"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "i-010",
+  "scenario": 7,
+  "domain": 3,
+  "task": "3.1",
+  "type": "single",
+  "stem": "A developer iterating on a feature reviews changes afterwards with `git diff`. In the default mode they approve dozens of file-edit prompts an hour. They want edits inside the working directory to go through unprompted, but still want to be asked before commands such as `npm publish` or `git push`. No container or VM is in use. Which permission mode fits?",
+  "options": [
+   "`plan`: Claude researches and proposes the changes, and edits wait for approval of the plan.",
+   "`bypassPermissions`: prompts are skipped, and deny rules can then block those two commands.",
+   "`dontAsk`: anything that would prompt is denied, so that only pre-approved tools can run.",
+   "`acceptEdits`: file edits are approved automatically, and other shell commands still prompt."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "`acceptEdits` auto-approves file edits and a few common filesystem commands inside the working directory, while other Bash commands still ask, which suits reviewing by diff after the fact. Plan mode holds edits back until a plan is approved. `bypassPermissions` skips nearly all checks and is meant for isolated containers or VMs, and a deny rule would block the commands outright instead of asking. `dontAsk` denies whatever would prompt, which suits locked-down CI.",
+  "ref": {
+   "title": "Choose a permission mode",
+   "url": "https://code.claude.com/docs/en/permission-modes"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "i-011",
+  "scenario": 7,
+  "domain": 3,
+  "task": "3.1",
+  "type": "single",
+  "stem": "Claude Code keeps ignoring a convention that the team believes is in the project's root `CLAUDE.md`. Before rewording it, a developer wants to confirm that the file was actually loaded into this session at launch. Which built-in command shows that?",
+  "options": [
+   "`/init`, which reports each CLAUDE.md file it finds while it scans the repository.",
+   "`/permissions`, which lists the instruction files allowed to load in each scope.",
+   "`/context all`, then check the files listed under the memory files heading.",
+   "`/compact`, then read the summary for the instruction files that it preserved."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "`/context all` breaks down what is in the context window, including a list of the memory files loaded at launch; a file missing from that list is one Claude cannot see. `/init` generates or improves a CLAUDE.md from the codebase, `/permissions` manages allow, ask and deny rules for tools, and `/compact` summarises the conversation to free context. None of those three reports which instruction files loaded.",
+  "ref": {
+   "title": "How Claude remembers your project",
+   "url": "https://code.claude.com/docs/en/memory"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "i-012",
+  "scenario": 7,
+  "domain": 3,
+  "task": "3.2",
+  "type": "single",
+  "stem": "A team packages its release tooling as a plugin. With `claude --plugin-dir ./release-tools` the plugin loads under its manifest name, but its `notes` skill is not offered. The layout is `release-tools/.claude-plugin/plugin.json` and `release-tools/.claude-plugin/skills/notes/SKILL.md`. Which change fixes the plugin?",
+  "options": [
+   "Add a `marketplace.json` beside `plugin.json`, so that the skill is registered for installation.",
+   "Rename `SKILL.md` to `notes.md`, so that the file name matches the name the skill is invoked by.",
+   "Set a `version` in `plugin.json`, so that Claude Code refreshes its cached copy of the components.",
+   "Move `skills/` up to the plugin root, leaving only `plugin.json` inside `.claude-plugin/`."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Only the manifest belongs inside `.claude-plugin/`; components such as `skills/`, `agents/` and `hooks/` go at the plugin root, and components saved inside the manifest folder do not load. A marketplace file lists plugins for installation and is not read by `--plugin-dir`. A skill is a folder holding a file named `SKILL.md`, and a version string pins what users receive without changing where components are found.",
+  "ref": {
+   "title": "Create a Claude Code plugin",
+   "url": "https://code.claude.com/docs/en/plugins/create"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "i-013",
+  "scenario": 7,
+  "domain": 3,
+  "task": "3.2",
+  "type": "single",
+  "stem": "A project's `.claude/settings.json` defines a `PreToolUse` hook with the matcher `Bash` that runs `guard.sh`. For a command containing `git push --force`, the script prints 'Blocked: force push' to stderr and runs `exit 1`. A developer sees a `PreToolUse:Bash hook failed` notice with that text, and the push goes ahead. Which change makes the hook block the command?",
+  "options": [
+   "Move the hook to `PostToolUse`, where a failing script can reverse what the tool has done.",
+   "Exit with code 2 in that branch, which blocks the call and passes stderr text to Claude.",
+   "Change the matcher to `git push*`, so that the hook is matched against the command text.",
+   "Print the message to stdout instead, because output on stderr is treated as a hook crash."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "For a command hook, exit code 2 is the blocking signal: on `PreToolUse` it stops the tool call and the stderr text becomes feedback for Claude. Any other non-zero code is a non-blocking error, so the notice appears and the action proceeds. The matcher is compared with the tool name, so `Bash` is already right and the script must inspect the command itself. `PostToolUse` runs after the push, and moving the text to stdout does not turn exit 1 into a block.",
+  "ref": {
+   "title": "Automate actions with hooks",
+   "url": "https://code.claude.com/docs/en/hooks-guide"
+  },
+  "check": "confirmed"
+ }
+]

@@ -1,0 +1,72 @@
+[
+ {
+  "id": "g-024",
+  "task": "4.1",
+  "reason": "Peripheral: about attributing a plugin eval score to a skill by running a no-plugin baseline, which is plugin tooling and not the evaluation design the guide describes."
+ },
+ {
+  "id": "g-025",
+  "task": "4.1",
+  "reason": "Near-duplicate of c-039 (deterministic code grading where the output allows it), set in plugin eval tooling that is peripheral to the skill."
+ },
+ {
+  "id": "h-001",
+  "task": "5.1",
+  "reason": "Near-duplicate of d-001 (measure with the token counting endpoint) and d-008 (token counts differ between model generations)."
+ },
+ {
+  "id": "d-006",
+  "task": "5.1",
+  "reason": "Peripheral and judgement-only: supplying the current date is not one of the mechanics the guide names, and d-003 already covers missing knowledge."
+ },
+ {
+  "id": "d-005",
+  "task": "5.1",
+  "reason": "Peripheral: 'the model does not learn from conversations' is statelessness, not tokens, context windows, sampling, thinking or effort."
+ },
+ {
+  "id": "d-015",
+  "task": "5.2",
+  "reason": "Near-duplicate of d-011 and h-003: the answer is again to run the candidate models over an eval set and compare."
+ },
+ {
+  "id": "d-018",
+  "task": "5.2",
+  "reason": "Judgement-only and near-duplicate of d-013 and d-017, which already cover routing and escalation between tiers."
+ },
+ {
+  "id": "d-036",
+  "task": "5.3",
+  "reason": "Judgement-only and peripheral: per-customer spend reporting and caps are usage accounting, not diagnosing a cost driver or optimising it."
+ },
+ {
+  "id": "d-035",
+  "task": "5.3",
+  "reason": "Peripheral: trimming or summarising history is context management (domain 6), and d-034 already covers cutting re-sent input in a loop."
+ },
+ {
+  "id": "b-036",
+  "task": "7.2",
+  "reason": "Near-duplicate of d-046 and h-015: the answer is again a PreToolUse hook that blocks a matching command."
+ },
+ {
+  "id": "d-051",
+  "task": "7.2",
+  "reason": "Near-duplicate of d-058 (enforce authorisation in the MCP server from the verified identity); both sit closer to MCP authorisation than to this skill."
+ },
+ {
+  "id": "d-050",
+  "task": "7.2",
+  "reason": "Peripheral: audit logging through a hook records commands but does not stop a destructive action, which is what the skill describes."
+ },
+ {
+  "id": "b-014",
+  "task": "7.3",
+  "reason": "Near-duplicate of d-056: a key committed to a repository, answered by rotating it and loading it from a secret store or environment variable."
+ },
+ {
+  "id": "d-057",
+  "task": "7.3",
+  "reason": "Peripheral: a database password placed in the system prompt is tool-credential design, not handling of Anthropic API keys, and is not the only question on any named item."
+ }
+]

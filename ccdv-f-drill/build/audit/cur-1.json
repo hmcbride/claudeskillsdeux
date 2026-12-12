@@ -1,0 +1,1155 @@
+[
+ {
+  "id": "b-021",
+  "task": "3.1",
+  "type": "single",
+  "check": "confirmed",
+  "stem": "One developer prefers terse commit messages and a particular way of running tests; the rest of the team does not. Claude Code should follow this for that developer in every repository. Where does the instruction belong?",
+  "options": [
+   "In the repository's root `CLAUDE.md`, which is committed and shared with the whole team.",
+   "In `.claude/settings.json` in the repository, as an entry in the permissions allow list.",
+   "In `~/.claude/CLAUDE.md`, the user-level memory file that applies to all their projects.",
+   "In a managed policy file that the organisation's administrators deploy to every machine."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "User-level memory is loaded for that person in every project and is not shared with anyone else. The project file would impose the preference on the team, settings files hold configuration and permissions rather than working instructions, and managed policy is for organisation-wide rules."
+ },
+ {
+  "id": "b-022",
+  "task": "3.1",
+  "type": "single",
+  "check": "confirmed",
+  "stem": "A project `CLAUDE.md` has grown long because it repeats the API style guide and the testing guide that already live in `docs/`. How can it use those files without copying them?",
+  "options": [
+   "Reference each one with an `@docs/...` import, which pulls its content into memory.",
+   "Add both of the file paths to the `permissions.allow` list in `.claude/settings.json`.",
+   "Paste a link to each file's page on the code host, which Claude Code fetches at start-up.",
+   "Move each guide into its own subfolder as a `CLAUDE.md`, so all load at session start."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "`CLAUDE.md` supports `@path` imports, so the guides stay in one place and are included by reference. An allow rule only permits reading and loads nothing, links are not fetched at start-up, and a `CLAUDE.md` in a subfolder is picked up when Claude works in that folder rather than at the start of every session."
+ },
+ {
+  "id": "b-023",
+  "task": "3.1",
+  "type": "multi",
+  "check": "confirmed",
+  "stem": "A team's `CLAUDE.md` runs to many hundreds of lines, and Claude Code often ignores instructions in it. Which two changes help most? (Select TWO.)",
+  "options": [
+   "Repeat each important instruction several times in capitals, so that it stands out more.",
+   "Move all of the content into `.claude/settings.json`, where instructions are enforced.",
+   "Cut it to short, specific instructions and delete what Claude already does unprompted.",
+   "Move topic-specific guidance into path-scoped rule files that load only where relevant.",
+   "Copy the same file into every subdirectory, so it is loaded again wherever Claude works."
+  ],
+  "answer": [
+   2,
+   3
+  ],
+  "explanation": "Memory files compete for attention with everything else in context, so shorter and more specific files are followed more reliably, and rules in `.claude/rules/` with a `paths` pattern load only when matching files are in play. Shouting and duplication add more text to dilute, and settings files hold configuration and permissions, not prose instructions."
+ },
+ {
+  "id": "b-024",
+  "task": "3.1",
+  "type": "single",
+  "check": "confirmed",
+  "stem": "A developer wants to allow a few extra commands on their own machine in one project, without changing what teammates get from the committed settings. Where should the change go?",
+  "options": [
+   "In `.claude/settings.json` in the project, which is committed and shared with the team.",
+   "In `.claude/settings.local.json` in the project, which is personal and not committed.",
+   "In the project's root `CLAUDE.md`, written as an instruction to allow those commands.",
+   "In the managed settings file, which takes precedence over all other settings files."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "The local settings file is for personal, per-project overrides and is kept out of version control. The shared project file would change everyone's permissions, `CLAUDE.md` gives guidance but does not grant permissions, and managed settings are deployed by administrators for the whole organisation."
+ },
+ {
+  "id": "b-025",
+  "task": "3.1",
+  "type": "single",
+  "check": "corrected",
+  "stem": "A team wants Claude Code never to read `.env` files in the repository, for every developer, even when someone approves prompts carelessly. What should they do?",
+  "options": [
+   "Add a `Read` deny rule for `.env` files to `permissions.deny` in project settings.",
+   "Add a line to the root `CLAUDE.md` asking Claude not to open any of the `.env` files.",
+   "Add the `.env` files to `.gitignore`, since Claude Code cannot read ignored files.",
+   "Add allow rules for every other kind of file, so that `.env` is left off the list."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "A deny rule is enforced by the permission system and takes precedence over allow rules and approvals, and committing it in project settings applies it to the whole team. A memory instruction is guidance that can be missed, ignored files remain readable on disk, and leaving a file off the allow list does not block it, because reads inside the working directory need no approval at all."
+ },
+ {
+  "id": "b-026",
+  "task": "3.1",
+  "type": "single",
+  "check": "confirmed",
+  "stem": "A security team must guarantee that no developer can switch on a bypass-permissions mode or remove certain deny rules, whatever is in a repository or a home directory. What should they use?",
+  "options": [
+   "Project settings committed to each repository, which reviewers check on every pull request.",
+   "A user-level `CLAUDE.md` installed on each laptop, which states the rules in plain language.",
+   "Managed settings deployed by administrators, which user and project files cannot override.",
+   "A local settings file in each checkout, since local settings outrank the shared project file."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Managed settings sit at the top of the settings precedence order and cannot be overridden by user, project or local files, which is what an enforceable organisation policy needs. Project and local settings can be edited by any developer, and a memory file is advice to the model rather than an enforced control."
+ },
+ {
+  "id": "b-027",
+  "task": "3.2",
+  "type": "single",
+  "check": "confirmed",
+  "stem": "A team has a twelve-step procedure for producing release notes, needed about once a fortnight. It currently sits in `CLAUDE.md` and is loaded into every session. What fits better?",
+  "options": [
+   "A subagent with its own model setting, so that a more capable model runs the procedure.",
+   "A skill with a clear description, so the full procedure loads only when it is needed.",
+   "A hook that prints the procedure into context before every tool call Claude Code makes.",
+   "A permission rule allowing the release commands, so the steps need not be written down."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Only a skill's name and description are in context until it is needed, and then its full instructions load, which suits a detailed procedure that is used occasionally. A subagent is about isolating context rather than loading on demand, a hook on every tool call adds more noise than the memory file did, and permissions do not describe a procedure."
+ },
+ {
+  "id": "b-028",
+  "task": "3.2",
+  "type": "single",
+  "check": "confirmed",
+  "stem": "A team's skill for generating database fixtures works when invoked by name, but Claude never uses it on its own when someone asks to 'make some test data'. What is the most likely fix?",
+  "options": [
+   "Move the skill's body into `CLAUDE.md`, so that its steps are loaded into every session.",
+   "Add more worked examples to the skill's body, so that its steps are easier to follow.",
+   "Grant the skill more tools in its frontmatter, so that it is able to start on its own.",
+   "Rewrite the skill's description to say what it does and when to use it, in users' words."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Claude decides whether to load a skill from its description, so the description has to cover the task and the phrases people actually use. The body is only read after the skill is chosen, so improving it does not help discovery; moving it into memory gives up on-demand loading, and tool grants do not affect selection."
+ },
+ {
+  "id": "b-029",
+  "task": "3.2",
+  "type": "single",
+  "check": "corrected",
+  "stem": "Developers often ask Claude Code to 'fix issue N' following the same six instructions, typing them out each time with a different issue number. What should the team create?",
+  "options": [
+   "A subagent for each open issue, each defined in a file in `.claude/agents/`.",
+   "A path-scoped rule that loads the six instructions for every file in the repo.",
+   "A project skill, run as a slash command, whose body uses `$ARGUMENTS`.",
+   "A hook that runs after each edit and reminds Claude of the six instructions."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "A reusable prompt that a person triggers on purpose and that takes a parameter is what a skill invoked as a slash command with `$ARGUMENTS` is for; custom commands have been merged into skills, and older command files still work. A subagent per issue does not scale and is not parameterised, a rule matching every file loads the instructions when they are irrelevant, and a hook fires on events rather than on a developer's request."
+ },
+ {
+  "id": "b-030",
+  "task": "3.2",
+  "type": "single",
+  "check": "confirmed",
+  "stem": "During a long refactoring session, Claude must sometimes dig through thousands of lines of test logs to find the cause of one failure, and the logs crowd the main context. What mechanism fits?",
+  "options": [
+   "A subagent, which reads the logs in its own context and returns only a short finding.",
+   "A slash command, which runs the same log search inside the main conversation's context.",
+   "A `CLAUDE.md` instruction, which tells Claude to remember less of each log it reads.",
+   "A permission deny rule, which stops Claude from reading the log files in the first place."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "A subagent works in a separate context window and hands back a summary, so the bulky logs never enter the main conversation. A slash command runs in the main context, an instruction cannot make text that has been read take up less room, and denying access to the logs prevents the diagnosis altogether."
+ },
+ {
+  "id": "b-031",
+  "task": "3.2",
+  "type": "single",
+  "check": "confirmed",
+  "stem": "A team defines a code-review subagent that should comment on changes but must never modify files. How should it be configured?",
+  "options": [
+   "State in the subagent's prompt that it is a reviewer and should avoid changing any files.",
+   "Give the subagent a smaller model, since a smaller model is less inclined to edit files.",
+   "Let it inherit every tool and rely on the main agent to undo any edits that it makes.",
+   "List only read and search tools in the subagent's `tools` field, omitting edit and write."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Restricting the `tools` field removes the ability to edit, which is a guarantee rather than a request. A prompt instruction can be ignored, the choice of model has nothing to do with what the subagent is able to do, and undoing edits afterwards is error-prone clean-up for a problem that need not arise."
+ },
+ {
+  "id": "b-032",
+  "task": "3.2",
+  "type": "multi",
+  "check": "confirmed",
+  "stem": "A team is packaging three things for Claude Code: a deploy procedure with side effects, a research task that reads many files, and a house style note. Which two choices are sound? (Select TWO.)",
+  "options": [
+   "Put the deploy procedure in `CLAUDE.md`, so that Claude deploys whenever it seems useful.",
+   "Make deploy a skill with `disable-model-invocation: true`, so only a person can start it.",
+   "Run the research task as a hook, so that it starts by itself before every tool call.",
+   "Make the style note a subagent, so the style is applied in a separate context window.",
+   "Give the research task to a subagent, so its file reading stays out of the main context."
+  ],
+  "answer": [
+   1,
+   4
+  ],
+  "explanation": "A procedure with side effects should run only when a person asks, which that frontmatter setting ensures, and heavy reading is what a subagent's separate context is for. Deploy steps in memory invite unrequested deploys, hooks are for short deterministic commands on events, and a style note has to be in the main context, where the writing happens."
+ },
+ {
+  "id": "b-033",
+  "task": "3.1",
+  "type": "single",
+  "check": "confirmed",
+  "stem": "A CI step runs Claude Code non-interactively, and a script must read the final answer and the session id from its output. Which invocation fits?",
+  "options": [
+   "`claude -p` with `--output-format json`, then parse the result and session id.",
+   "`claude -p` with the default text output, then search the text for a session id line.",
+   "`claude` in interactive mode, with its terminal output redirected into a log file.",
+   "`claude --continue` with no prompt, then read the answer from the transcript file."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "Print mode with JSON output returns a single structured object containing the result, the session id and usage metadata, which a script can parse reliably. Plain text output carries only the answer, the interactive interface is not meant to be scraped, and reading transcript files depends on internal details."
+ },
+ {
+  "id": "b-034",
+  "task": "3.1",
+  "type": "single",
+  "check": "confirmed",
+  "stem": "A pipeline runs Claude Code in two steps on a shared runner: analyse, then fix using the analysis. Sometimes the second step picks up an unrelated job's conversation. What should you change?",
+  "options": [
+   "Use `--continue` in the second step, which selects the right pipeline's session.",
+   "Repeat the analysis prompt in the second step, so that no earlier session is needed.",
+   "Capture the first step's session id and pass it to `--resume` in the second step.",
+   "Raise `--max-turns` in the first step, so the fix is finished within that step."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "`--resume` with an explicit session id is unambiguous, while `--continue` takes the most recent conversation in the directory, which on a shared runner may belong to another job. Redoing the analysis costs time and may reach different conclusions, and a higher turn limit does not join two separate steps."
+ },
+ {
+  "id": "b-035",
+  "task": "3.1",
+  "type": "single",
+  "check": "confirmed",
+  "stem": "A headless Claude Code job in CI is asked to fix lint errors but finishes without editing anything, reporting that it was not given permission to edit files. Nobody is present to approve prompts. What should you do?",
+  "options": [
+   "Pass `--dangerously-skip-permissions`, so that every tool is allowed on the CI runner.",
+   "Pass `--allowedTools` naming just the edit and lint tools that this job needs to use.",
+   "Add a line to `CLAUDE.md` saying that file edits are approved in advance for CI runs.",
+   "Switch to `--output-format stream-json`, so that the permission prompts are answered."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "In print mode nobody can answer a permission prompt, so the tools the job needs must be allowed up front, and naming only those keeps the job at least privilege. Skipping all permission checks grants far more than the task requires, memory files cannot grant permissions, and the output format has no bearing on them."
+ },
+ {
+  "id": "b-037",
+  "task": "3.1",
+  "type": "multi",
+  "check": "confirmed",
+  "stem": "A long headless Claude Code job in CI shows nothing until it ends, and it once ran for an hour in a loop. Which two flags address these problems? (Select TWO.)",
+  "options": [
+   "`--continue`, which reloads the most recent session in the directory.",
+   "`--output-format stream-json`, which emits events as the run proceeds.",
+   "`--output-format text`, which prints only the final plain-text answer.",
+   "`--allowedTools`, which pre-approves the named tools for the session.",
+   "`--max-turns`, which stops the run after a set number of agent turns."
+  ],
+  "answer": [
+   1,
+   4
+  ],
+  "explanation": "Streaming JSON output gives the pipeline events to show while the job runs, and a turn limit bounds a run that is not converging. Continuing a session, printing plain text at the end and pre-approving tools are all valid options, but none of them gives progress or a cap on run length."
+ },
+ {
+  "id": "b-038",
+  "task": "3.2",
+  "type": "single",
+  "check": "confirmed",
+  "stem": "Every file that Claude Code edits in an automated job must be run through the formatter. An instruction in the prompt is followed most of the time but is sometimes skipped. What should you do?",
+  "options": [
+   "Add a PostToolUse hook matching the edit tools that runs the formatter on each change.",
+   "Add a PreToolUse hook matching the edit tools that runs the formatter before each change.",
+   "Add a stronger instruction to `CLAUDE.md` saying that formatting is mandatory after edits.",
+   "Add a final prompt step asking Claude to format every file that it remembers editing."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "Hooks run deterministically on their events, so a PostToolUse hook on edits formats every changed file without relying on the model to remember. A PreToolUse hook runs before the new content is written, a firmer instruction is still only an instruction, and a closing step depends on the model's recall of what it touched."
+ },
+ {
+  "id": "c-001",
+  "task": "1.1",
+  "type": "single",
+  "check": "judgement",
+  "stem": "Every supplier invoice goes through the same three steps: extract the fields, check them against the purchase order, write a summary. A colleague proposes an autonomous agent with tools for each step. What should you build?",
+  "options": [
+   "An autonomous agent, since it can decide the order of the steps for each invoice.",
+   "A fixed prompt chain, with your code checking each step's output before the next.",
+   "A router that classifies each invoice and then picks one of the three step prompts.",
+   "Several agents that each attempt the invoice, with a vote to choose the best result."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "The steps are known in advance and never change, so a prompt chain with programmatic checks is cheaper, faster and easier to audit. An agent adds cost and unpredictability for no gain. A router picks one path, but here every invoice needs all three steps. Voting multiplies cost without addressing anything the task needs."
+ },
+ {
+  "id": "c-002",
+  "task": "1.1",
+  "type": "single",
+  "check": "judgement",
+  "stem": "A support chat handles billing, technical and sales questions. One large prompt covering all three keeps getting worse at each as you tune it for another. What design fits best?",
+  "options": [
+   "Give one agent every tool and let it work out which kind of question it is facing.",
+   "Chain the three prompts so every question passes through billing, technical and sales.",
+   "Classify each question first, then route it to a prompt specialised for that category.",
+   "Run all three specialised prompts in parallel and merge the answers into one reply."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Distinct categories that are better handled separately are the classic case for routing: a cheap classification step, then a focused prompt per category. A single agent keeps the conflicting instructions in one prompt. Chaining or running all three makes every question pay for work that is irrelevant to it."
+ },
+ {
+  "id": "c-003",
+  "task": "1.1",
+  "type": "single",
+  "check": "judgement",
+  "stem": "A team wants Claude to fix failing tests in unfamiliar repositories. The files to read, the number of edits and the commands to run differ for every task and cannot be listed in advance. Which design fits?",
+  "options": [
+   "A fixed chain of read, edit and test prompts that runs once in that order each time.",
+   "A router that sends each task to one of a few pre-written repair prompt templates.",
+   "A single call containing the whole repository, asking for the full fix in one reply.",
+   "An agent loop where Claude picks tools step by step and reacts to each test result."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "When the path cannot be predicted and each step depends on what the last one revealed, an agent that chooses its own tool calls is the right fit. A fixed chain or router assumes the steps are known. A single call gives Claude no way to run the tests and respond to what they show."
+ },
+ {
+  "id": "c-004",
+  "task": "1.1",
+  "type": "single",
+  "check": "judgement",
+  "stem": "A job translates each product page into twelve languages. The translations do not depend on each other, and running them one after another through an agent takes far too long. What should you do?",
+  "options": [
+   "Issue the twelve translation calls in parallel from code and collect the results.",
+   "Ask the agent in its prompt to work faster and to skip checking its own output.",
+   "Chain the calls so each translation is produced from the previous language's text.",
+   "Move the agent to the most capable model so each translation step finishes sooner."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "Independent subtasks are a parallelisation workflow: fan the calls out in code and gather the results, with no agent needed. Chaining through earlier translations adds a false dependency and compounds errors. Prompting for speed or switching to a larger model does not remove the sequential bottleneck."
+ },
+ {
+  "id": "c-005",
+  "task": "1.1",
+  "type": "single",
+  "check": "judgement",
+  "stem": "A one-shot prompt writes product descriptions. About one in five breaks a written style guide whose rules are clear and checkable. Reviewers say a second pass with feedback reliably fixes them. Which pattern fits?",
+  "options": [
+   "A fully autonomous agent with web search that researches each product before writing.",
+   "An evaluator loop: a second call checks against the guide, then the writer revises.",
+   "A router that sends each product to a different writer prompt based on its category.",
+   "Five parallel drafts of every description, with one picked at random to be published."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Clear evaluation criteria plus measurable gains from feedback are exactly when an evaluator-optimiser loop pays off, ideally with a cap on rounds. An autonomous research agent solves a problem the team does not have. Routing by category and random picking do not check anything against the style guide."
+ },
+ {
+  "id": "c-006",
+  "task": "1.1",
+  "type": "single",
+  "check": "judgement",
+  "stem": "A service summarises and labels arbitrary web pages submitted by users. It is built as an agent with email, file and browsing tools, and a hostile page recently made it try to send an email. The task itself needs no actions. What should you change?",
+  "options": [
+   "Keep the agent but add a line to its system prompt telling it to ignore such pages.",
+   "Keep the agent and switch it to the most capable model so that it resists the attack.",
+   "Replace it with a fixed summarise-and-label call that has no tools available at all.",
+   "Keep the agent and ask it to rate how suspicious each page is before it uses a tool."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "The task is a fixed transformation, so an agent with action tools only adds attack surface; a tool-free call cannot be steered into acting. Prompt instructions, a stronger model and self-assessment all lower the odds but leave the dangerous tools reachable by injected text."
+ },
+ {
+  "id": "c-007",
+  "task": "1.1",
+  "type": "single",
+  "check": "judgement",
+  "stem": "A start-up needs a bot that answers customer questions from a single 30-page policy document. The first design proposal is an orchestrator with four specialist subagents. What should you recommend?",
+  "options": [
+   "Build the multi-agent design now, because it will be needed later as usage grows.",
+   "Build one agent with a search tool over the document, limited to twenty turns a chat.",
+   "Start with one call that includes the document; add more only if evals need it.",
+   "Build a chain that first summarises the document and then answers from the summary."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "The simplest design that works should come first: a document of that size fits in a single prompt, and evals will show whether anything more is needed. Multi-agent and search-loop designs add cost, latency and failure modes with no demonstrated need. Answering from a summary throws away detail the questions may depend on."
+ },
+ {
+  "id": "c-008",
+  "task": "1.1",
+  "type": "single",
+  "check": "judgement",
+  "stem": "A research assistant runs exactly three searches per question and then writes its answer. Evals show easy questions waste two searches while hard ones need to follow leads well beyond three. What change fits?",
+  "options": [
+   "Raise the fixed number of searches to ten so that the hard questions are covered.",
+   "Let Claude decide in a loop when to search again and when it has enough to answer.",
+   "Lower the fixed number of searches to one so that the easy questions cost less.",
+   "Keep three searches but run them in parallel so that each question finishes sooner."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "When the right number of steps depends on what each step finds, the control flow belongs to the model: an agentic loop lets it stop early or dig further. Any fixed count is wrong for one end of the range. Parallelising the same three searches changes latency, not coverage."
+ },
+ {
+  "id": "c-009",
+  "task": "1.1",
+  "type": "multi",
+  "check": "judgement",
+  "stem": "A platform team is deciding between a coded workflow and an autonomous agent for a new feature. Which two observations favour the coded workflow? (Select TWO.)",
+  "options": [
+   "The steps are the same for every input and can be written down before work starts.",
+   "The feature must explore systems whose structure is not known until it is running.",
+   "The number of tool calls needed varies widely and depends on what earlier calls find.",
+   "Each run must fit a tight, predictable latency and cost budget and be easy to audit.",
+   "The model has to recover from surprising tool results by changing its plan mid-task."
+  ],
+  "answer": [
+   0,
+   3
+  ],
+  "explanation": "Workflows suit tasks whose steps are known in advance and where predictability, cost control and auditability matter. Unknown environments, a variable number of steps and replanning after surprises are the conditions where an agent's flexibility earns its extra cost and latency."
+ },
+ {
+  "id": "c-010",
+  "task": "1.1",
+  "type": "single",
+  "check": "judgement",
+  "stem": "A large refactor touches an unknown set of files: which files need changing, and how, only becomes clear once the code has been inspected for each request. The work on each file is then largely independent. Which pattern fits?",
+  "options": [
+   "A fixed parallel fan-out that always sends the same ten files to ten separate workers.",
+   "A single prompt chain that walks through every file in the repository in name order.",
+   "A router that classifies the request and sends it to a single file-specific prompt.",
+   "An orchestrator that inspects the code, then hands the subtasks it finds to workers."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "When the subtasks cannot be predefined and are decided from the input, an orchestrator-workers pattern fits: a lead breaks the work down at run time and hands out the pieces. Fixed fan-out and a full-repository chain assume the split is known beforehand. A router selects one path, but this job needs many."
+ },
+ {
+  "id": "c-011",
+  "task": "1.2",
+  "type": "single",
+  "check": "confirmed",
+  "stem": "A tool-use loop treats any response containing a text block as the final answer. Users sometimes see \"Let me look that up\" and nothing more, and the tool never runs. What should you change?",
+  "options": [
+   "Branch on `stop_reason`: run the tools on `tool_use`, and finish only on `end_turn`.",
+   "Tell Claude in the system prompt never to write any text before it calls a tool.",
+   "Set `tool_choice` to a named tool so that every response is a tool call with no text.",
+   "Raise `max_tokens` so that Claude has room to finish its answer after the first text."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "A response can carry text and `tool_use` blocks together, so the presence of text says nothing about completion; `stop_reason` does. Prompting against preamble is unreliable and hides the real bug. Forcing a tool stops Claude ever giving a final answer, and the reply was not cut off by `max_tokens`."
+ },
+ {
+  "id": "c-016",
+  "task": "1.2",
+  "type": "single",
+  "check": "confirmed",
+  "stem": "In testing, an agent occasionally calls the same failing tool with the same arguments dozens of times until the run is killed by hand. Which safeguard belongs in the harness?",
+  "options": [
+   "A lower `max_tokens` on every request so that each individual turn costs much less.",
+   "A stop sequence matching the tool's name so generation halts when it is mentioned.",
+   "A turn limit in the loop code that ends the run and reports that it did not finish.",
+   "A higher temperature so that Claude is less likely to repeat an identical tool call."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Loop termination has to be guaranteed by the code that owns the loop, so a turn cap with a clear incomplete status is the reliable safeguard. `max_tokens` limits one response, not the number of iterations. A stop sequence on the tool name would break legitimate calls, and sampling changes do not bound anything."
+ },
+ {
+  "id": "c-019",
+  "task": "1.2",
+  "type": "multi",
+  "check": "confirmed",
+  "stem": "A team is writing the exit conditions for an agentic loop built on the Messages API. Which two conditions should end the loop? (Select TWO.)",
+  "options": [
+   "The latest response contains at least one text block alongside its other content.",
+   "The latest response has a `stop_reason` of `end_turn` and asks for no further tools.",
+   "A tool has just returned a result marked `is_error`, whatever the error happened to be.",
+   "The loop has reached the maximum number of iterations that the harness allows a run.",
+   "The latest response used fewer output tokens than the response that came before it."
+  ],
+  "answer": [
+   1,
+   3
+  ],
+  "explanation": "The loop ends normally when Claude stops with `end_turn`, and defensively when the harness's own iteration cap is hit. Text can accompany tool calls, so it is not a completion signal. A tool error should go back to Claude so it can adapt, and token counts say nothing about whether the task is done."
+ },
+ {
+  "id": "c-021",
+  "task": "1.3",
+  "type": "single",
+  "check": "corrected",
+  "stem": "After a long debugging session the main agent delegates with the prompt \"fix the issue we found\". The subagent spends its whole run rediscovering the problem. What is the most likely cause?",
+  "options": [
+   "The subagent runs on a smaller model that cannot follow the earlier part of the session.",
+   "The subagent's tool list is too short for it to read the files touched in the session.",
+   "The subagent's context was compacted, and the summary dropped the debugging detail.",
+   "The subagent starts with a fresh context and sees only the prompt the parent wrote."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Unless it is started as a fork, a subagent does not inherit the parent's conversation; its only briefing is the delegation prompt, so that prompt must state the finding, the files and what done looks like. Model size and tool lists can matter, but neither explains missing knowledge of the session. Nothing was compacted, because the history was never there."
+ },
+ {
+  "id": "c-022",
+  "task": "1.3",
+  "type": "single",
+  "check": "confirmed",
+  "stem": "An agent explores a large codebase to answer one question. The dozens of file reads fill its context, and it then performs poorly on the rest of the task. What should you do?",
+  "options": [
+   "Raise `max_tokens` so that the agent has more room left over for the rest of the task.",
+   "Delegate the exploration to a subagent, which hands back only a short summary of it.",
+   "Tell the agent to read each file twice so that the important details are reinforced.",
+   "Paste the whole codebase into the system prompt so that no file reads are needed."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "A subagent does the noisy reading in its own context window and returns only its conclusion, which keeps the parent's context clean. `max_tokens` limits output, not how much input context is consumed. Rereading and preloading the whole codebase both make the context problem worse."
+ },
+ {
+  "id": "c-023",
+  "task": "1.2",
+  "type": "single",
+  "check": "confirmed",
+  "stem": "A team defines a `security-reviewer` subagent with a detailed prompt, but the main agent almost never delegates to it, even on changes to authentication code. What should you fix first?",
+  "options": [
+   "Give the subagent a more capable model so that the main agent prefers to hand off to it.",
+   "Add more tools to the subagent so that it becomes relevant to a wider range of tasks.",
+   "Rewrite its description to say plainly what it does and when it ought to be invoked.",
+   "Lengthen the subagent's own system prompt with more examples of security problems."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "The main agent decides whether to delegate from the subagent's description, so a vague one means it is never picked. The subagent's model, tools and internal prompt only matter once it has been invoked. A description that names the trigger, such as changes to authentication code, is the direct fix."
+ },
+ {
+  "id": "c-024",
+  "task": "1.2",
+  "type": "single",
+  "check": "confirmed",
+  "stem": "A subagent reviews untrusted pull requests and should only ever read code. At present it inherits every tool the main agent has, including shell and file editing. What should you do?",
+  "options": [
+   "Write in its prompt that it is a reviewer and must never modify files or run commands.",
+   "List only read-only tools in the subagent's definition so that it has nothing else.",
+   "Run it on a smaller model, which is less likely to attempt complicated shell commands.",
+   "Have the main agent check the subagent's final report for signs that files were changed."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Restricting the tools in the subagent definition enforces least privilege: an injected instruction cannot use a tool that is not there. Prompt wording is guidance that hostile content can override. A smaller model is not a security control, and checking afterwards only finds damage that has already been done."
+ },
+ {
+  "id": "c-025",
+  "task": "1.2",
+  "type": "single",
+  "check": "confirmed",
+  "stem": "An orchestrator on the most capable model delegates simple lookups, such as finding which files mention a function name, to subagents that inherit its model. Spend is dominated by these lookups. What should you change?",
+  "options": [
+   "Set a smaller, faster model in the definition of the subagents that do the lookups.",
+   "Move the orchestrator to the smallest model and leave the subagents as they are now.",
+   "Remove the subagents so that the orchestrator performs every lookup in its own context.",
+   "Ask the subagents in their prompts to keep their reasoning short to save on tokens."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "A subagent definition can name its own model, so routine lookups can run on a cheaper one while the orchestrator keeps the capability it needs for planning. Downgrading the orchestrator risks the hard part of the job. Removing subagents floods the main context, and asking for brevity saves little."
+ },
+ {
+  "id": "c-026",
+  "task": "1.3",
+  "type": "single",
+  "check": "confirmed",
+  "stem": "A research agent investigates three unrelated competitors one after another in its own context. Runs are slow, and details from the first competitor leak into the write-up of the third. What should you change?",
+  "options": [
+   "Raise the turn limit so that the agent has more time to keep the three threads apart.",
+   "Add a rule to the system prompt telling the agent not to mix up the three competitors.",
+   "Run the same single agent three times and paste the three full transcripts together.",
+   "Have the orchestrator launch one subagent per competitor in parallel, then combine."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Independent strands suit parallel subagents: each works in an isolated context, they run at the same time, and the orchestrator combines their summaries. A higher turn limit or a prompt rule keeps everything in one crowded context. Stitching full transcripts together reintroduces the volume that caused the mixing."
+ },
+ {
+  "id": "c-027",
+  "task": "1.1",
+  "type": "single",
+  "check": "confirmed",
+  "stem": "A team wants an agent that reads and edits files and runs shell commands on the company's own servers. They would rather not write and maintain the agent loop or those tools themselves. What should they use?",
+  "options": [
+   "The Messages API with a hand-written loop and a custom tool for each file operation.",
+   "The Message Batches API, submitting each step of the agent's work as a batch entry.",
+   "The Claude Agent SDK, which supplies the loop and built-in file and shell tools.",
+   "A single Messages API call with every file pasted in and edits returned as plain text."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "The Agent SDK packages the Claude Code harness as a library: the loop, context management and built-in file and shell tools, running wherever you host it. A hand-written loop is exactly the work the team wants to avoid. Batches are asynchronous and unsuited to an interactive loop, and one call cannot run commands."
+ },
+ {
+  "id": "c-028",
+  "task": "1.2",
+  "type": "multi",
+  "check": "corrected",
+  "stem": "A developer is explaining subagents to the team. Which two statements are accurate? (Select TWO.)",
+  "options": [
+   "A subagent works in its own context window, separate from the main conversation.",
+   "Every subagent automatically receives the parent's whole conversation history at launch.",
+   "A subagent must always run on the same model as the agent that delegated to it.",
+   "Every tool result a subagent produces is appended to the parent's message history.",
+   "The parent receives the subagent's final result, not the transcript of its work."
+  ],
+  "answer": [
+   0,
+   4
+  ],
+  "explanation": "Subagents run in an isolated context and hand back only their final result, which is what makes them useful for keeping the parent's context small. A standard subagent starts fresh without the parent's history, so the delegation prompt must carry what it needs. Their model can be set per subagent, and their intermediate tool results stay in their own context."
+ },
+ {
+  "id": "c-029",
+  "task": "1.2",
+  "type": "single",
+  "check": "confirmed",
+  "stem": "A nightly job built on the Claude Agent SDK should carry on from the previous night's conversation, but each run starts with no knowledge of the earlier work. What should the job do?",
+  "options": [
+   "Paste a summary of last night's final answer into the new run's system prompt text.",
+   "Increase the turn limit so that a single run can stay alive from one night to the next.",
+   "Define a subagent whose task is to remember what was done on the previous nights.",
+   "Store the session id from each run and pass it back to resume that session next time."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "The SDK reports a session id, and passing it back resumes that session with its history intact. A pasted summary loses detail and has to be maintained by hand. A turn limit does not keep a process alive overnight, and a subagent starts from a fresh context, so it remembers nothing by itself."
+ },
+ {
+  "id": "c-030",
+  "task": "1.3",
+  "type": "single",
+  "check": "confirmed",
+  "stem": "An assistant works with the same customers over many separate sessions. Each new session starts with no knowledge of preferences the customer stated last week. What design addresses this?",
+  "options": [
+   "Raise `max_tokens` so that each session's replies can restate all of the preferences.",
+   "Persist key facts to storage outside the context and load them at session start.",
+   "Enable prompt caching on the system prompt so that earlier sessions are remembered.",
+   "Lower the temperature so that the assistant behaves the same way in every session."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "The API is stateless and a context window does not outlive its session, so durable facts must be written to external memory and read back. Prompt caching reduces the cost of repeated prefixes; it does not store what users said. `max_tokens` and temperature affect a single response, not recall across sessions."
+ },
+ {
+  "id": "c-031",
+  "task": "1.3",
+  "type": "single",
+  "check": "confirmed",
+  "stem": "An agent runs for hours on one task. As the conversation nears the context window limit, requests begin to fail. The early turns matter only in outline. What should you add?",
+  "options": [
+   "A bigger `max_tokens`, so that there is more room in the window for the long history.",
+   "A stop sequence, so that Claude ends each turn sooner and the history grows less fast.",
+   "A retry with backoff, so that the failing requests are sent again until they succeed.",
+   "Compaction, so that older turns are replaced by a summary while the task continues."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Compaction summarises earlier context so the conversation can continue within the window while keeping the gist. `max_tokens` reserves output space and does not enlarge the window. A stop sequence barely slows growth, and retrying an oversized request fails in the same way every time."
+ },
+ {
+  "id": "c-032",
+  "task": "1.3",
+  "type": "single",
+  "check": "confirmed",
+  "stem": "A service enables server-side compaction, but stores only the text of each assistant reply in its history. Long conversations still grow until they hit the context limit. What is the most likely cause?",
+  "options": [
+   "Compaction only applies to the system prompt, so the message history is never reduced.",
+   "Compaction needs prompt caching to be switched off before it is able to take effect.",
+   "The compaction block in the response was dropped, so full history is sent each time.",
+   "The compaction summary is too long, so it takes up more room than the turns it replaces."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "With server-side compaction the response carries a compaction block that must be passed back, so the whole `content` list has to be appended, not just its text. Dropping the block silently loses the compacted state. Compaction acts on conversation history and does not require caching to be off."
+ },
+ {
+  "id": "c-033",
+  "task": "1.3",
+  "type": "single",
+  "check": "confirmed",
+  "stem": "In a long agent run, most of the context is taken up by the output of file reads and searches from many turns ago that are no longer relevant. Recent turns must stay exact. What is the best fit?",
+  "options": [
+   "Clear stale tool results from the history and keep the most recent ones untouched.",
+   "Restart the run from the first message whenever the context is more than half full.",
+   "Summarise the newest turns first, since they are the largest items in the history.",
+   "Drop the system prompt from later requests, since Claude has already read it once."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "Old tool results are bulky and easy to fetch again, so clearing them frees space while recent turns stay verbatim. Restarting throws away progress. Summarising the newest turns removes precisely the detail that must stay exact, and the system prompt must be sent on every request because the API is stateless."
+ },
+ {
+  "id": "c-034",
+  "task": "1.1",
+  "type": "single",
+  "check": "confirmed",
+  "stem": "A small team wants a long-running agent with a sandbox for code execution, but has nobody to operate containers, the agent loop or session storage. Data residency rules permit hosted processing. What should they choose?",
+  "options": [
+   "The Claude Agent SDK on their own servers, with a sandbox they build and operate.",
+   "A hosted managed agent service, where the provider runs the loop and the sandbox.",
+   "A hand-written Messages API loop that runs on a developer laptop left switched on.",
+   "The Message Batches API, with each agent turn submitted as a separate batch job."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "When the team cannot operate the infrastructure and hosting is allowed, a managed agent offering removes the loop, sandbox and session plumbing from their workload. The Agent SDK and a hand-written loop both leave deployment and operations with the team. Batches are asynchronous and do not suit a multi-turn agent."
+ },
+ {
+  "id": "c-035",
+  "task": "1.1",
+  "type": "single",
+  "check": "judgement",
+  "stem": "An agent must act on internal systems that cannot be reached from outside the company network, and policy forbids running its tools on third-party infrastructure. Which deployment fits?",
+  "options": [
+   "A hosted agent with its sandbox on the provider's side, given VPN credentials in its prompt.",
+   "A hosted agent whose tool results are typed in by staff who run each command by hand.",
+   "A public MCP server placed in front of the internal systems for a hosted agent to call.",
+   "A self-hosted agent loop inside the network, so that tools execute on company servers."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Self-hosting the loop, for example with the Agent SDK or a Messages API loop, keeps tool execution inside the network as the policy requires. Putting credentials in a prompt leaks secrets and still runs tools elsewhere. Exposing internal systems publicly weakens security, and manual relaying does not scale."
+ },
+ {
+  "id": "c-036",
+  "task": "1.3",
+  "type": "single",
+  "check": "confirmed",
+  "stem": "A migration takes several days and spans many context windows. After each fresh start, the agent redoes finished work or loses track of what remains. What practice helps most?",
+  "options": [
+   "Ask the agent to try to remember its progress more carefully before each window ends.",
+   "Have the agent keep a progress file and commit work, then read both at each start.",
+   "Give each new context window the full raw transcript of all the windows before it.",
+   "Run every window at a higher effort level so that the agent reconstructs its own plan."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "State that must survive a context reset has to live outside the context: a progress or to-do file plus version control gives each new window a reliable starting point. A model cannot remember across windows however it is asked. Replaying full transcripts refills the window, and more effort does not recover lost state."
+ },
+ {
+  "id": "c-037",
+  "task": "1.3",
+  "type": "multi",
+  "check": "judgement",
+  "stem": "A team is designing file-based memory for a long-running assistant. Which two practices keep the memory useful over time? (Select TWO.)",
+  "options": [
+   "Append the complete transcript of every session to one memory file that keeps growing.",
+   "Keep entries short and current, updating or deleting facts when they stop being true.",
+   "Store service passwords in memory so that the assistant can sign in again without help.",
+   "Rewrite the memory with a new timestamp on every turn and embed it in the system prompt.",
+   "Load only the memory files relevant to the task in hand, not everything on every turn."
+  ],
+  "answer": [
+   1,
+   4
+  ],
+  "explanation": "Memory stays useful when it is curated, with concise entries that are corrected as facts change, and when it is loaded selectively so it does not crowd the context. Full transcripts bury the signal. Secrets do not belong in content sent to a model, and rewriting the system prompt every turn defeats prompt caching."
+ },
+ {
+  "id": "c-038",
+  "task": "1.3",
+  "type": "single",
+  "check": "confirmed",
+  "stem": "A team adds Anthropic's memory tool to its agent. Claude issues commands to create and view memory files, but nothing is there in the next session. What is the most likely cause?",
+  "options": [
+   "Memory files are only kept when prompt caching is also enabled for the same request.",
+   "Memory files are deleted at the end of a session unless Claude marks them as permanent.",
+   "The memory tool is client-side, so the application must store the files itself.",
+   "The memory tool only works with a hosted sandbox, and the agent is running without one."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "The memory tool is executed by your application: Claude requests file operations and your code must perform and persist them in storage you control. Nothing links it to prompt caching, and there is no permanence flag. A storage backend that was never implemented explains memory vanishing between sessions."
+ },
+ {
+  "id": "f-001",
+  "task": "1.1",
+  "type": "single",
+  "check": "confirmed",
+  "stem": "A prototype agent built on a self-hosted harness executes model-written shell commands directly on the application server, which also holds production credentials. The team has no capacity to build and operate isolation itself. What should the team do?",
+  "options": [
+   "Keep the harness and add a system prompt rule forbidding commands that read secrets.",
+   "Move to a managed agent runtime that runs each session inside an isolated sandbox.",
+   "Keep the harness and have a second model review each command before it is executed.",
+   "Keep the harness and filter each command against a regex list of dangerous patterns."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "With a self-hosted harness the team owns isolation, and model-written commands running beside production credentials is the real exposure. A managed, sandboxed runtime supplies that isolation without the team having to operate it. A prompt rule, a reviewing model and a regex filter all reduce the odds of a bad command but leave it running on the same host when one gets through."
+ },
+ {
+  "id": "f-002",
+  "task": "1.1",
+  "type": "single",
+  "check": "judgement",
+  "stem": "A bank uses Claude to help assess loan applications. Regulators require every case to pass through the same approved steps in the same order, with a record of what each step decided, and a wrong decision is costly. Which design fits?",
+  "options": [
+   "An autonomous agent with a tool per step, told in its prompt to follow the approved order.",
+   "An autonomous agent that plans its own steps, with its full transcript kept for auditors.",
+   "A single large prompt that performs all of the steps at once and returns one final decision.",
+   "A fixed workflow: coded steps with a Claude call at each one, and each step's result logged."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Low error tolerance and an audit requirement both favour a fixed workflow, because the code guarantees the order of steps and each step leaves its own record. An agent told to follow the order may still deviate, and a transcript of a self-planned run does not show that the approved process was followed. One large prompt gives no per-step record at all."
+ },
+ {
+  "id": "f-003",
+  "task": "1.1",
+  "type": "single",
+  "check": "judgement",
+  "stem": "An internal tool drafts answers to engineers' questions about a large codebase. Its rigid five-step pipeline fails whenever a question needs a different search path. The engineer reads each draft before using it, so an occasional poor one costs little, and nothing has to be audited. What should the team do?",
+  "options": [
+   "Replace the pipeline with an agent that chooses its own searches, within a turn limit.",
+   "Keep the pipeline and add a new fixed branch for each kind of question that has failed.",
+   "Keep the pipeline and require a second engineer to sign off each draft before it is used.",
+   "Keep the pipeline and move every step to the most capable model with a larger budget."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "The path differs per question, mistakes are cheap and a person already checks the output, which is where an agent's flexibility is worth its unpredictability. Adding branches chases an open-ended set of cases. A second sign-off adds cost without fixing the failures, and a stronger model still cannot leave the fixed path."
+ },
+ {
+  "id": "f-004",
+  "task": "1.3",
+  "type": "single",
+  "check": "judgement",
+  "stem": "A trace of a report-writing agent shows a writer step and a reviewer step exchanging drafts fourteen times. In each round the reviewer raises a new minor point, and the run ends only when the token budget is exhausted. What is missing?",
+  "options": [
+   "A subagent boundary: the reviewer should run in its own context and return a summary.",
+   "A routing step: each draft should first be classified and sent to a specialist reviewer.",
+   "A termination condition: clear acceptance criteria for the reviewer and a cap on rounds.",
+   "A parallel fan-out: several reviewers should assess each draft at once and vote on it."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "The trace shows an evaluator-optimiser loop with no way to finish: the reviewer has no definition of good enough and nothing limits the rounds. Clear acceptance criteria plus a maximum number of rounds ends the loop. Isolating the reviewer, routing drafts or adding more reviewers changes who reviews, not when the reviewing stops."
+ },
+ {
+  "id": "f-005",
+  "task": "3.2",
+  "type": "single",
+  "check": "confirmed",
+  "stem": "A repository has a convention that handlers under `src/api/` must use the shared error wrapper. It is two sentences long, should apply whenever Claude Code works on those files, and is irrelevant elsewhere. Where should it go?",
+  "options": [
+   "A Skill with a description about API handlers, so Claude loads it when it seems relevant.",
+   "A slash command that developers run each time before asking for changes to a handler.",
+   "A subagent for API work whose system prompt contains the convention and nothing else.",
+   "A rules file scoped by path to `src/api/`, so it loads when those files are in play."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "A short convention that must always apply to one part of the tree is what a path-scoped rules file is for: it loads with those files and stays out of context otherwise. A Skill is meant for a longer procedure and depends on Claude judging it relevant. A slash command relies on people remembering to run it, and a subagent is for isolating work, not for holding a standing convention."
+ },
+ {
+  "id": "f-006",
+  "task": "3.2",
+  "type": "single",
+  "check": "confirmed",
+  "stem": "A platform team maintains three Skills, a review subagent, two hooks and an MCP server configuration for Claude Code. Twelve repositories each hold hand-copied versions that have drifted apart. How should the team share them?",
+  "options": [
+   "Keep the copies and add a CI check that fails when any file differs from the master copy.",
+   "Package them as one versioned plugin that each developer installs from a team marketplace.",
+   "Move all of the content into one large `CLAUDE.md` in a shared repository that others import.",
+   "Ask each developer to keep the files in a user-level `.claude` directory and update by hand."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "A plugin bundles Skills, subagents, hooks and MCP configuration into one versioned unit that can be installed and updated from a marketplace, which removes the copies that drift. A CI check detects drift but keeps twelve copies to maintain. `CLAUDE.md` holds instructions, not hooks or subagents, and hand-managed user directories drift in the same way."
+ },
+ {
+  "id": "g-001",
+  "task": "1.1",
+  "type": "single",
+  "check": "confirmed",
+  "stem": "A team moves its Claude Managed Agents sessions from a cloud environment to a self-hosted sandbox because customer records must not leave its network. One of its tools returns full customer records to the model. What should the team understand?",
+  "options": [
+   "Nothing leaves the network now, because the worker runs the model as well as the tools.",
+   "Tool results stay local unless the agent uses web search, which runs on Anthropic's side.",
+   "Files and processes stay on the worker, but tool results still reach Anthropic's service.",
+   "Only the system prompt leaves the network, because tool results stay on the worker host."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "A self-hosted sandbox moves where bash, file and custom tools run, so the sandbox's files and processes stay on the worker. Claude still runs on Anthropic's side, and the conversation history and whatever a tool returns go to the Managed Agents service so the model can read them. The worker does not run the model, and tool results are not held back, with or without web search."
+ },
+ {
+  "id": "g-002",
+  "task": "1.1",
+  "type": "single",
+  "check": "confirmed",
+  "stem": "In Claude Code, a migration across about 400 files is driven by one main conversation that spawns a subagent per file and decides each next step itself. Every result returns to its context, which fills long before the work is done. What fits better?",
+  "options": [
+   "A dynamic workflow: a script holds the loop and results, and agents do the file work.",
+   "A skill: write the migration steps down so the main conversation follows them each time.",
+   "A larger subagent pool: raise the concurrency limit so that all the files run at once.",
+   "A single long session: drop the subagents and compact whenever the context fills up."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "With subagents or a skill, Claude remains the orchestrator and every result lands in a context window, which suits a few delegated tasks per turn. A dynamic workflow moves the plan into a script that the runtime executes, keeps intermediate results in script variables and scales to dozens or hundreds of agents. More concurrency or more compaction does not change where the results accumulate."
+ },
+ {
+  "id": "g-003",
+  "task": "1.1",
+  "type": "single",
+  "check": "confirmed",
+  "stem": "A self-hosted Agent SDK product serves a support agent that customers return to a few times a week, with long idle gaps. Keeping a container alive per customer is too costly, yet each visit must pick up the earlier conversation. Which hosting pattern fits?",
+  "options": [
+   "One long-running container per customer, sized to hold every open session in memory.",
+   "A single shared container in which all customers' agents run in one working directory.",
+   "Ephemeral containers that load each session from a shared store and save it back.",
+   "Ephemeral containers per visit, with the transcript kept on each container's local disk."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "The hybrid pattern uses short-lived containers that hydrate from a session store on start and persist updates back, which suits sessions that span many interactions but sit idle between them. Long-running containers pay for the idle time. Local disk is lost when a container is destroyed, so the store is required, and a shared working directory would let agents overwrite each other's files."
+ },
+ {
+  "id": "g-004",
+  "task": "1.2",
+  "type": "single",
+  "check": "confirmed",
+  "stem": "An Agent SDK application guards `Bash` calls with a `PreToolUse` callback that queries a policy service. During an outage the callback raised an exception, and the trace shows the calls were not blocked. What should you change?",
+  "options": [
+   "Move the policy check into the system prompt, so that Claude applies it itself.",
+   "Set `onFailure` to `block` on the matcher, so a failing callback blocks the call.",
+   "Return an asynchronous output from the callback, so that the agent waits for it first.",
+   "Catch the exception in the callback and return an empty object as its decision."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "By default a callback that throws lets the action go ahead to the normal permission flow, so a crashing guard fails open. Setting the failure option to block on the matcher makes a failed callback block the tool call. An asynchronous output tells the agent not to wait and cannot block, returning an empty object means no decision, and a prompt instruction is not deterministic."
+ },
+ {
+  "id": "g-005",
+  "task": "1.2",
+  "type": "single",
+  "check": "confirmed",
+  "stem": "An Agent SDK service is meant to be read-only. It sets `allowed_tools` to `Read`, `Glob` and `Grep`, yet a trace from a run in `bypassPermissions` mode shows the agent editing files. What explains this?",
+  "options": [
+   "`allowed_tools` only pre-approves tools; unlisted tools remain available to it.",
+   "`allowed_tools` takes effect only after the session has been resumed once.",
+   "`allowed_tools` applies to subagents only; the main agent needs its own list.",
+   "`allowed_tools` is ignored unless the `claude_code` system prompt preset is set."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "The allowed tools list auto-approves the tools it names; it does not remove the others, and calls to unlisted tools fall through to the permission mode, which here approves everything. To make the agent read-only, block the editing and shell tools with `disallowed_tools` and choose a stricter permission mode. The list is not tied to the system prompt preset, to subagents or to resuming."
+ },
+ {
+  "id": "g-006",
+  "task": "1.3",
+  "type": "single",
+  "check": "confirmed",
+  "stem": "An orchestrator delegates a licence audit to a subagent. The subagent's own transcript shows a complete table of 40 findings, but the user-facing answer says only that 'several issues' were found. Where is the detail lost, and what fixes it?",
+  "options": [
+   "The subagent's context is truncated; raise its turn limit so it finishes the table.",
+   "The report never reaches the parent; resume the subagent and ask for it once more.",
+   "The parent's context was compacted; put the findings table into the project memory.",
+   "The parent summarises the report; instruct it to pass subagent output on verbatim."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "The parent receives the subagent's final report but may summarise it in its own response. To keep the output intact, say so in the prompt or system prompt given to the main agent. The trace shows the subagent finished its table, so its turn limit is not the problem, and nothing indicates that the report failed to arrive or that compaction took place."
+ },
+ {
+  "id": "g-007",
+  "task": "1.3",
+  "type": "single",
+  "check": "confirmed",
+  "stem": "A trace of one Agent SDK query shows subagents spawning their own subagents several layers deep, and the bill for a single prompt is many times the estimate. The system prompt already says 'delegate sparingly'. What is missing?",
+  "options": [
+   "Context isolation: have every subagent return a short summary to the main agent.",
+   "Enforced limits: cap subagent nesting depth and set a spend budget for the query.",
+   "Stronger wording: restate the delegation rule in capitals at the top of the prompt.",
+   "A smaller model for the subagents, so that each layer of delegation costs less."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Claude decides for itself when and how many subagents to spawn, and an instruction only steers that choice. The runtime enforces limits on nesting depth, concurrency and total spend however Claude decides to delegate, so those are what bound a run. Firmer wording is still only steering, summaries are already how subagents report, and a cheaper model lowers the unit cost without stopping the tree from growing."
+ },
+ {
+  "id": "g-008",
+  "task": "1.3",
+  "type": "single",
+  "check": "confirmed",
+  "stem": "A nightly Agent SDK job logs an empty summary on some runs. The trace for those runs ends with a result message whose subtype is `error_max_turns`, and the code reads the `result` field without checking anything. What is the fault?",
+  "options": [
+   "The session was compacted; read the summary from the compact boundary message.",
+   "The loop hit its turn limit; `result` exists only on success, so check subtype.",
+   "The model refused the task; read the refusal text from the `stop_reason` field.",
+   "The subagent ran in the background; wait for its report before reading `result`."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "The subtype of the result message is the primary signal of how the loop ended, and the final text is present only on the success variant. Here the run stopped at its turn limit before finishing, so the code should branch on the subtype, then raise the limit or resume the session. A refusal would show in the stop reason, and neither compaction nor a background subagent produces this subtype."
+ },
+ {
+  "id": "g-009",
+  "task": "1.3",
+  "type": "single",
+  "check": "confirmed",
+  "stem": "An agent uses server-side tool result clearing. Usage logs show a cache write on almost every request and few cache reads, and the trace shows a small amount of tool output being cleared on each turn. What should you change?",
+  "options": [
+   "Turn on thinking block clearing as well, so that less content needs to be cached.",
+   "Send the edited history back from the client, so that both sides hold the same prefix.",
+   "Set a minimum amount to clear each time, so that each cache reset is worth its cost.",
+   "Move the cache breakpoint to the last message, so that cleared results stay cached."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Clearing tool results changes the prompt prefix, which invalidates the cache from that point and causes a fresh cache write. Clearing a little on every turn means paying that cost constantly, so configure a minimum amount to clear so each invalidation frees enough to be worthwhile. Moving the breakpoint does not stop the prefix changing, clearing thinking adds more invalidation, and the client is meant to keep its full unedited history."
+ },
+ {
+  "id": "g-020",
+  "task": "3.1",
+  "type": "single",
+  "check": "confirmed",
+  "stem": "A CI job starts Claude Code with `--mcp-config` and `--allowedTools`. A later step continues the same session with `claude -p --resume` and only the session id. In that step the MCP tools are missing and tool calls are denied. What should you change?",
+  "options": [
+   "Raise the MCP startup timeout, because resumed sessions connect servers slowly.",
+   "Add `--fork-session`, because a fork copies the tool configuration to the new id.",
+   "Use `--continue` in place of the id, because it reloads the launch configuration.",
+   "Pass the same flags again on resume, because the session does not restore them."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "A resumed session restores the conversation and some saved state, but not launch flags such as the MCP configuration, plugin directories, extra settings or the tool access flags, so they must be passed again. Continuing the most recent session behaves the same way in this respect. Forking copies the transcript, not the flags, and a timeout is not involved because the servers were never configured in the second step."
+ },
+ {
+  "id": "g-021",
+  "task": "3.1",
+  "type": "single",
+  "check": "confirmed",
+  "stem": "A CI job runs `claude -p` to summarise pull requests, including ones from outside contributors. A reviewer notes that a pull request could add a hook to the project's `.claude/settings.json`, and it would run in CI with no trust prompt. The job needs none of the project's hooks, skills or MCP servers. What should you do?",
+  "options": [
+   "Run with `--max-turns 1`, which ends the session before any project hook can fire.",
+   "Run with `--bare`, which skips their discovery, and pass any needed context by flag.",
+   "Run with `--permission-mode plan`, which stops hooks and MCP servers from being loaded.",
+   "Run with `--output-format json`, which returns the hook output without running it."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Without bare mode, a non-interactive run loads the project's hooks and connects its MCP servers even in a folder that was never trusted, with no dialog. Bare mode skips auto-discovery of hooks, skills, commands, subagents, MCP servers and `CLAUDE.md`, and anything the job needs can be supplied explicitly with flags. Permission modes govern tool approval and do not stop hooks loading, and neither the output format nor a turn limit prevents a hook from running."
+ },
+ {
+  "id": "g-022",
+  "task": "3.2",
+  "type": "single",
+  "check": "confirmed",
+  "stem": "A team's `api-conventions` skill holds only style guidance such as 'use these error formats'. Someone adds `context: fork` to keep it out of the main context, and now invoking the skill returns almost nothing useful. What is the cause?",
+  "options": [
+   "A forked skill needs `disable-model-invocation`, or its output is thrown away.",
+   "A forked skill runs on a smaller model, which summarised the guidance too briefly.",
+   "A forked skill runs as a subagent's task; guidelines alone give it nothing to do.",
+   "A forked skill cannot read files, so it could not open the conventions it cites."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "With `context: fork` the skill's content becomes the prompt for a new subagent that does not see the conversation. That only makes sense for skills with explicit task instructions; a skill that is just guidelines hands the subagent no actionable task, so it returns without meaningful output. Reference guidance should load into the main conversation instead. The other explanations describe restrictions that forked skills do not have."
+ },
+ {
+  "id": "g-023",
+  "task": "3.2",
+  "type": "single",
+  "check": "confirmed",
+  "stem": "A team wants Claude Code to keep working until every task the user asked for is done. Deciding that needs judgement about the conversation, not a fixed rule, and no files need inspecting. A reminder in `CLAUDE.md` is sometimes ignored. Which mechanism fits?",
+  "options": [
+   "A path-scoped rules file: the completion rule loads when matching files are read.",
+   "A command `PreToolUse` hook: a script blocks each tool call until the tasks are done.",
+   "A skill with the checklist: Claude loads it when it believes the work is complete.",
+   "A prompt-based `Stop` hook: a model judges completion and feeds back what remains."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Hooks run when their event fires whether or not Claude remembers an instruction, and a prompt-based hook suits decisions that need judgement from the hook's input alone. On the stop event, a not-ok verdict returns the reason to Claude so that it keeps working. A hook before each tool call fires at the wrong moment, and a skill or rules file is guidance that Claude can still skip."
+ }
+]

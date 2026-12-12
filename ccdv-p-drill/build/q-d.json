@@ -1,0 +1,1222 @@
+[
+ {
+  "id": "d-001",
+  "scenario": 1,
+  "domain": 4,
+  "task": "4.2",
+  "type": "single",
+  "stem": "A support agent's prompt version 41 went live at 14:00 behind the team's prompt-version flag. By 15:30 the escalation rate for the largest tenant has doubled and sampled transcripts show the agent quoting the wrong refund window. Nobody yet knows which of the six edits in version 41 is responsible, and version 40 is still available. Which action should the on-call engineer take first?",
+  "options": [
+   "Keep version 41 live and bisect its six edits in staging until the faulty one is found, then ship a corrected version 42 to all tenants.",
+   "Switch the flag back to version 40, confirm escalations recover, then diagnose version 41 from saved traces.",
+   "Add a line to version 41 that restates the correct refund window and redeploy it to all tenants straight away.",
+   "Raise the model's effort level for the largest tenant so that the agent reasons more carefully about refund policy."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "A known-good version exists and the regression lines up with the release, so mitigation by rollback comes before root cause analysis; the traces already captured let the team diagnose without users paying for it. Bisecting live or hot-patching an untested prompt extends or risks widening the impact, and changing effort treats a symptom of a cause nobody has identified.",
+  "ref": {
+   "title": "A postmortem of three recent issues",
+   "url": "https://www.anthropic.com/engineering/a-postmortem-of-three-recent-issues"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "d-002",
+  "scenario": 5,
+  "domain": 4,
+  "task": "4.2",
+  "type": "single",
+  "stem": "A gateway team pins every app to a fixed model ID and has shipped no prompt, tool or retrieval change for three weeks. Since Tuesday one app's nightly regression suite, run through the production gateway, has fallen from 97% to 91% and users report odd formatting in a minority of answers. An engineer proposes treating it as a silent weights update and re-tuning all prompts. Which response fits the evidence best?",
+  "options": [
+   "Re-tune the prompts of every app against the current behaviour, since a pinned model ID can be re-pointed to newer weights at any time.",
+   "Move every app to the newest model immediately, because behaviour on an older ID is expected to degrade as it ages.",
+   "Record failing examples with request IDs, quantify the change with the suite, and raise a likely serving-side change with support.",
+   "Disregard the suite result as noise, because with no change on either side the behaviour of a pinned ID cannot move."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "The documentation states that the weights behind a model ID are fixed but that serving infrastructure can change and occasionally shifts observable behaviour, so the weights theory is wrong and so is the claim that nothing can move. The useful response is to quantify the regression, keep request IDs for the affected calls (support uses them to trace a request) and escalate, not to re-tune prompts around a fault that may be reverted or to migrate under pressure without evaluation.",
+  "ref": {
+   "title": "Model IDs and versioning",
+   "url": "https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions"
+  },
+  "check": "confirmed",
+  "ref2": {
+   "title": "Errors",
+   "url": "https://platform.claude.com/docs/en/api/errors"
+  }
+ },
+ {
+  "id": "d-003",
+  "scenario": 5,
+  "domain": 4,
+  "task": "4.2",
+  "type": "single",
+  "stem": "After a model migration, users of two apps saw blank answers for nine hours before anyone was paged. The gateway's alerts are built on HTTP 4xx and 5xx rates and on latency, all of which stayed flat; traces show the affected calls returned HTTP 200 with `stop_reason: \"refusal\"` and empty `content`. Which monitoring change should the postmortem recommend?",
+  "options": [
+   "Lower the 5xx alert threshold and shorten its evaluation window so that smaller error bursts page the on-call engineer.",
+   "Alert when average output tokens per response fall below a fixed floor for any app behind the gateway.",
+   "Add a synthetic probe that sends a known-benign prompt every minute and pages when it returns an HTTP error.",
+   "Emit an event per refusal and per fallback-served response, and alert on the refusal rate and the gap."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "A refusal is a successful HTTP 200 response, so monitoring built on error rates never sees it; the documentation recommends instrumenting refusals as their own signal and alerting on the gap between refusals and fallback-served responses. Tighter 5xx alerts and an error-based probe watch a signal that did not move, and an output-token floor is an indirect proxy that fires on legitimately short answers.",
+  "ref": {
+   "title": "Refusals and fallback",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "d-004",
+  "scenario": 3,
+  "domain": 4,
+  "task": "4.2",
+  "type": "single",
+  "stem": "A document pipeline on a partner-operated cloud platform began failing every request on one tenant's route on Monday; the route used a model ID set in a tenant override two years ago, and that model had been retired on the platform. The team says no retirement email arrived. Which preventive action belongs at the top of the postmortem?",
+  "options": [
+   "Add retries with exponential backoff on the failing route so that the pipeline rides through the next retirement.",
+   "Inventory the model IDs each route uses, and track the retirement schedule the hosting platform publishes.",
+   "Ask the provider to extend the retired model for this tenant and add the request to the on-call runbook.",
+   "Configure every route to use the oldest model still listed as active, so that retirements stay as far away as possible."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Requests to a retired model fail permanently, so retries cannot help, and the documentation notes that partner-operated platforms set their own retirement schedules and that teams on cloud platforms should check which dates apply instead of relying on an email. The durable fix is to know which model IDs are in use (the override was invisible) and to watch the schedule that actually governs them; choosing the oldest active model brings the next retirement closer, not further away.",
+  "ref": {
+   "title": "Model deprecations",
+   "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "d-005",
+  "scenario": 2,
+  "domain": 4,
+  "task": "4.2",
+  "type": "multi",
+  "stem": "A knowledge assistant told customers for two days that a discontinued plan was still on sale, because a prompt edit weakened the instruction to prefer the newest policy document. The prompt has been reverted. The team now wants to convert the incident into lasting protection. Which actions do that most directly? (Select TWO.)",
+  "options": [
+   "Add the affected queries, plus cases where the older document is correct, to the regression suite; check the faulty prompt fails.",
+   "Add an online check on sampled answers that flags citations of superseded documents, with an alert on its rate.",
+   "Append a capitalised warning about discontinued plans to the top and bottom of the system prompt so that the model cannot miss it.",
+   "Raise the pass threshold of the existing regression suite by a few points across all task categories.",
+   "Require two approvers on every prompt change in place of one, while leaving unchanged the checks that the release gate runs."
+  ],
+  "answer": [
+   0,
+   1
+  ],
+  "explanation": "The learning loop has two halves: a regression evaluation built from the real failures (balanced with cases where the opposite behaviour is correct, and proven to fail on the bad version) and monitoring that would have detected the problem in production. A louder prompt instruction is an untested fix for one phrasing, a higher threshold on a suite that lacked these cases still passes the faulty prompt, and a second approver adds process without adding any evidence.",
+  "ref": {
+   "title": "Demystifying evals for AI agents",
+   "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "d-006",
+  "scenario": 1,
+  "domain": 4,
+  "task": "4.2",
+  "type": "single",
+  "stem": "A retrieval change degraded answers only for conversations with attachments over 50 pages. Trace cohorts show 3 of 40 tenants account for 96% of affected sessions, a rollback is in progress, and the root cause is not yet confirmed. Account managers ask what to tell customers. Which communication is most appropriate now?",
+  "options": [
+   "Wait until the root cause is confirmed, then send all 40 tenants a full written explanation of the fault and the fix.",
+   "Post a general notice to all tenants that the service is degraded, without details, until the investigation finishes.",
+   "Tell the three affected tenants what is affected, since when, the mitigation under way and when to expect the next update.",
+   "Tell the three tenants that the fault lies with the model provider, since the retrieval change itself passed all of its pre-release tests."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Incident communication should be timely, scoped by evidence and honest about what is and is not known: the cohort data identifies who is affected and how, and a mitigation is already under way. Waiting for root cause leaves affected customers uninformed, a vague notice to everyone alarms 37 unaffected tenants while telling the three nothing useful, and attributing blame before the cause is confirmed is a claim the evidence does not support.",
+  "ref": {
+   "title": "A postmortem of three recent issues",
+   "url": "https://www.anthropic.com/engineering/a-postmortem-of-three-recent-issues"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "d-007",
+  "scenario": 5,
+  "domain": 4,
+  "task": "4.2",
+  "type": "single",
+  "stem": "At 09:10 every app behind a shared gateway starts logging `overloaded_error` responses with status 529; no app deployed anything overnight and the organisation's rate-limit headroom is normal. Interactive apps are timing out while a nightly backfill job is still submitting requests at full speed. Which mitigation should the platform on-call apply first?",
+  "options": [
+   "Throttle the backfill, retry interactive calls with bounded backoff that honours the retry headers, and enable degraded-mode responses.",
+   "Roll back the most recent prompt release of each app in turn, watching the error rate after each one, to find which release triggered the failures.",
+   "Request a higher rate limit for the organisation, since the errors show that it has run out of request capacity.",
+   "Remove the retry limit on interactive calls so that every request keeps trying until it eventually succeeds."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "A 529 `overloaded_error` means the API is temporarily overloaded, which is distinct from a 429 rate limit on the organisation, so a limit increase and prompt rollbacks address causes the evidence rules out. The sound mitigation is to shed deferrable load, retry with backoff and a retry limit while following `x-should-retry` and `retry-after`, and degrade gracefully; unlimited retries add load during an overload and lengthen user-facing waits.",
+  "ref": {
+   "title": "Errors",
+   "url": "https://platform.claude.com/docs/en/api/errors"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "d-008",
+  "scenario": 2,
+  "domain": 4,
+  "task": "4.2",
+  "type": "single",
+  "stem": "On the same afternoon a team rebuilt its retrieval index with a new chunk size and shipped a prompt revision. Complaints about wrong answers followed, but many users see no problem and engineers disagree about which change is at fault. Each trace records `index_version` and `prompt_version`, and a gradual rollout left all four combinations in production. Restoring the old index would take several hours. Which triage step is most useful first?",
+  "options": [
+   "Roll back both changes at once and close the incident when complaints stop, since either change may be the cause.",
+   "Compare failure rates across the four version combinations to see which change, or combination, tracks the failures.",
+   "Ask the engineers who made each change to review their own diff and report whether it could produce wrong answers.",
+   "Read the ten most recent complaint transcripts in full and decide from their content which of the two changes is the more likely cause."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "With both versions recorded on every trace and all combinations live, a cohort comparison isolates the responsible change, or an interaction between the two, from existing data within minutes and tells the team exactly what to roll back. Rolling back both takes hours for the index, discards a sound change and closes the incident with the cause unknown, self-review of diffs is opinion, and ten transcripts cannot separate two overlapping changes that affect only some users.",
+  "ref": {
+   "title": "A postmortem of three recent issues",
+   "url": "https://www.anthropic.com/engineering/a-postmortem-of-three-recent-issues"
+  },
+  "check": "corrected",
+  "note": "Rolling back both changes first was a defensible answer (mitigate before diagnosing); the stem now states that restoring the index takes hours, so the cohort comparison is clearly the better first step."
+ },
+ {
+  "id": "d-009",
+  "scenario": 5,
+  "domain": 4,
+  "task": "4.2",
+  "type": "single",
+  "stem": "A draft postmortem for a nine-day quality regression gives the root cause as 'the engineer did not run the evaluation suite before releasing the prompt' and the action as 'remind engineers to run evaluations'. The timeline shows the release tool accepted the change without a suite result, and that the only production alerts were on error rate and latency. Which revision makes the postmortem most useful?",
+  "options": [
+   "Name the engineer and their manager in the root cause section so that accountability for the missed evaluation step is clear to every reader.",
+   "Keep the root cause as written, and add a second action requiring engineers to sign a pre-release checklist.",
+   "Recast the root cause as random model variation, since no code defect was found in the prompt change itself.",
+   "Record that the release path accepted an ungated change and that detection relied on users; enforce the gate and add a quality monitor."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "A useful postmortem finds the system conditions that let the failure happen and persist: here an unenforced gate and a nine-day detection gap because nothing monitored output quality. Naming individuals or adding reminders and checklists leaves the same path open for the next person, and attributing the regression to model variation contradicts a timeline that ties it to a specific release.",
+  "ref": {
+   "title": "A postmortem of three recent issues",
+   "url": "https://www.anthropic.com/engineering/a-postmortem-of-three-recent-issues"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "d-010",
+  "scenario": 4,
+  "domain": 4,
+  "task": "4.2",
+  "type": "single",
+  "stem": "A research agent produced reports with fabricated citations for a week; the team traced it to a subagent prompt change and shipped a fix yesterday. Since then no new complaints have arrived, and a manager wants to close the incident. Complaints during the incident came from only 2% of affected users. Which evidence should the team require before closing?",
+  "options": [
+   "A further week with no complaints, since an absence of reports over the same length of time as the incident itself is sufficient evidence of recovery.",
+   "A written confirmation from the engineer who made the fix that the subagent prompt now matches the pre-incident version.",
+   "The incident's failing queries pass citation checks across several trials, and the sampled production citation-error rate is at baseline.",
+   "One manual run of the query from the original complaint that returns a report with correct citations throughout."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Complaints are sparse and self-selected (2% of affected users reported), so silence is weak evidence, and one manual run says little about a non-deterministic agent. Closure should rest on the incident cases replayed as an evaluation across multiple trials, plus the production metric for the affected behaviour returning to baseline; a matching prompt file confirms what was deployed, not how the system now behaves.",
+  "ref": {
+   "title": "Demystifying evals for AI agents",
+   "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "d-011",
+  "scenario": 6,
+  "domain": 4,
+  "task": "4.2",
+  "type": "single",
+  "stem": "An account agent can read billing data and call `issue_credit`. At 11:20 finance reports that 37 customers received the same credit twice in the past hour; traces show the agent re-issuing the credit after a tool timeout whose first call had in fact succeeded. Read-only questions are being answered normally. Which mitigation should be applied first?",
+  "options": [
+   "Take the whole agent offline until the timeout handling has been rewritten, tested and redeployed.",
+   "Add a system prompt instruction telling the agent never to call `issue_credit` more than once in any single conversation.",
+   "Double the timeout on `issue_credit` so that the first call has longer to return before the agent decides to retry it.",
+   "Disable `issue_credit` or route it to human approval, keep read-only functions up, and reconcile the duplicates."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "The harm comes from one irreversible action path, so the proportionate mitigation is to stop or gate that tool with a deterministic control while the rest of the service continues, then repair the damage already done. A prompt instruction does not reliably prevent a retry after a timeout, a longer timeout narrows the window without closing it, and a full shutdown removes working read-only service that the evidence shows is unaffected.",
+  "ref": {
+   "title": "Configure permissions (Agent SDK)",
+   "url": "https://code.claude.com/docs/en/agent-sdk/permissions"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "d-012",
+  "scenario": 1,
+  "domain": 4,
+  "task": "4.2",
+  "type": "single",
+  "stem": "During a quality incident, engineers could not reproduce what users described: content capture is disabled for privacy, traces hold only token counts and latency, and reports arrived as free-text emails days later. The investigation took two weeks. Which postmortem action best shortens the next investigation without weakening the privacy posture?",
+  "options": [
+   "Enable full prompt and response capture for all tenants, retained for 90 days, so that any interaction in a future report can be looked up.",
+   "Add a consented in-product report that attaches the interaction, and record prompt version, model ID and request ID on every trace.",
+   "Ask account managers to request screenshots from customers whenever a quality complaint is raised by email.",
+   "Raise the trace sampling rate from 10% to 100% so that every request's token counts and latency are retained."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "The gap was the lack of examinable failing interactions and of metadata linking a report to a specific version and request. A consented report path supplies the content for exactly the interactions users flag, and non-content metadata on every trace lets the team connect reports to changes; blanket content capture abandons the privacy constraint, screenshots are slow and incomplete, and more traces with only counts and latency add volume without the missing information.",
+  "ref": {
+   "title": "A postmortem of three recent issues",
+   "url": "https://www.anthropic.com/engineering/a-postmortem-of-three-recent-issues"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "d-013",
+  "scenario": 5,
+  "domain": 4,
+  "task": "4.2",
+  "type": "multi",
+  "stem": "A platform on-call engineer is paged because the judge-scored quality metric for one app dropped from 0.91 to 0.78 over the last three hours. The engineer has ten minutes before the first incident update is due. Which pieces of evidence should be gathered first to scope the incident? (Select TWO.)",
+  "options": [
+   "The time the drop began, set against the change log of prompt, tool, index, flag and model ID changes for the app and gateway.",
+   "A full run of the capability evaluation suite against the current production configuration, to obtain a fresh offline score for comparison.",
+   "A breakdown of the drop by tenant, prompt version, model ID and route, to see whether it is general or confined to a segment.",
+   "A survey sent to the app's users asking whether they have noticed lower quality during the day.",
+   "A draft of the postmortem's contributing factors, so that the document is ready once the incident closes."
+  ],
+  "answer": [
+   0,
+   2
+  ],
+  "explanation": "Triage starts with when and where: aligning the onset with recent changes identifies candidate causes and rollback targets, and segmenting the drop shows blast radius and whether one tenant, version or route carries it. A capability suite run takes longer than the window and measures offline behaviour, a user survey is slow and noisy, and postmortem drafting belongs after mitigation.",
+  "ref": {
+   "title": "A postmortem of three recent issues",
+   "url": "https://www.anthropic.com/engineering/a-postmortem-of-three-recent-issues"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "d-014",
+  "scenario": 3,
+  "domain": 4,
+  "task": "4.2",
+  "type": "single",
+  "stem": "A serving-configuration change to a document pipeline went to a 5% canary for one hour, passed its checks on error rate, latency and throughput, and was promoted. Two days later a customer found stray characters from an unrelated script inside otherwise correct English summaries, in about 1% of outputs. Which change to the release process addresses the gap the incident exposed?",
+  "options": [
+   "Extend the canary from one hour to twenty-four hours, keeping the same three promotion checks on error rate, latency and throughput.",
+   "Add output-content checks to the canary, such as unexpected-script detectors and a scored output sample.",
+   "Promote future changes directly to 100%, since the canary did not catch the problem and only delays releases.",
+   "Require the canary to run at 25% of traffic so that rare faults produce more errors in the hour."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "The canary measured operational health, and a fault that corrupts content while returning successful responses is invisible to error rate, latency and throughput at any duration or traffic share. Adding detection tests on the outputs themselves, as Anthropic did after a similar corruption incident, makes the canary sensitive to this failure class; abandoning the canary removes the protection it does give against operational faults.",
+  "ref": {
+   "title": "A postmortem of three recent issues",
+   "url": "https://www.anthropic.com/engineering/a-postmortem-of-three-recent-issues"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "d-015",
+  "scenario": 7,
+  "domain": 4,
+  "task": "4.2",
+  "type": "single",
+  "stem": "Developers using a coding-agent fleet say that for about two weeks the agents have 'felt worse', with more syntax slips in generated patches. The fleet's weekly benchmark is unchanged at 82% and thumbs-down feedback is up only slightly, so the platform lead proposes closing the report as normal variation. Reading failing runs shows the agent usually repairs the slip on a later turn. Which next step is most appropriate?",
+  "options": [
+   "Close the report, because a stable score on the weekly benchmark is the agreed source of truth for the quality of the fleet.",
+   "Lower the benchmark's pass threshold so that the dashboard reflects the reported decline.",
+   "Build a targeted check from the reported sessions, such as first-attempt syntax validity, that can detect the decline.",
+   "Wait two more weeks to see whether thumbs-down feedback rises far enough to make the decline statistically clear."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "An end-to-end benchmark can stay flat while quality degrades because the agent recovers from isolated mistakes, which is the detection gap Anthropic's own postmortem describes: the evaluations in use did not capture what users reported. The response is a more sensitive evaluation built from the reported examples; trusting the insensitive benchmark, adjusting its threshold, or waiting for sparse feedback all leave the degradation unmeasured.",
+  "ref": {
+   "title": "A postmortem of three recent issues",
+   "url": "https://www.anthropic.com/engineering/a-postmortem-of-three-recent-issues"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "d-016",
+  "scenario": 1,
+  "domain": 5,
+  "task": "5.1",
+  "type": "single",
+  "stem": "A support agent's evaluation suite of 180 tasks has scored between 98% and 100% for six months. A candidate model scores 99%, the same as the current one, yet pilot users say the candidate handles long, multi-issue tickets noticeably better. The team must decide how to evaluate the next three model candidates. Which change is most appropriate?",
+  "options": [
+   "Keep the suite as the release criterion, since a 99% score shows the two models are equivalent for this product.",
+   "Run the existing suite five times per candidate and compare the averaged scores to the second decimal place.",
+   "Remove the tasks every model passes, so that the remaining handful decides the comparison between candidates.",
+   "Keep the suite as a regression check, and add harder capability tasks built from long multi-issue tickets."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "A suite near 100% is saturated: it still detects regressions but gives no signal for improvement, so real capability gains appear as no change. The documented practice is to let saturated capability tasks graduate into the regression suite and to build new, harder tasks that start at a low pass rate; more trials only measure the ceiling more precisely, and deleting passed tasks throws away regression coverage without adding difficulty.",
+  "ref": {
+   "title": "Demystifying evals for AI agents",
+   "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "d-017",
+  "scenario": 5,
+  "domain": 5,
+  "task": "5.1",
+  "type": "single",
+  "stem": "A CI gate runs each of 120 agent tasks once and blocks a release if the pass rate falls below 95%. Over the last month the gate blocked 6 of 22 releases; in four of those cases re-running the unchanged commit passed. Engineers have started re-running until green. Which change best restores the gate's value?",
+  "options": [
+   "Lower the blocking threshold to 90% so that ordinary run-to-run variation no longer blocks releases.",
+   "Measure variation between identical runs, run several trials per task, and gate on per-task pass rates.",
+   "Mark the tasks that flip between runs as flaky and exclude them from the gate permanently.",
+   "Make the gate advisory, and rely on each engineer to judge whether a failure looks like a real regression or noise."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Agent behaviour varies between runs, so a single trial per task cannot separate a regression from noise; running multiple trials and knowing the variation between identical runs gives a gate whose failures mean something. A lower threshold hides real regressions of the same size as the noise, excluding flipping tasks removes the cases where reliability is weakest, and an advisory gate formalises the re-run-until-green habit.",
+  "ref": {
+   "title": "Demystifying evals for AI agents",
+   "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+  },
+  "check": "confirmed",
+  "ref2": {
+   "title": "Test and tune code review with /eval-builder",
+   "url": "https://code.claude.com/docs/en/eval-builder"
+  }
+ },
+ {
+  "id": "d-018",
+  "scenario": 2,
+  "domain": 5,
+  "task": "5.1",
+  "type": "single",
+  "stem": "A team tunes its answer prompt against a golden set of 200 question and answer pairs. Over eight iterations the golden-set score rose from 84% to 99%, while the judge-scored quality of sampled production answers stayed at about 85%. A review finds that 30 golden examples were pasted into the prompt as few-shot examples and that every iteration was chosen by its golden-set score. Which change addresses the cause?",
+  "options": [
+   "Add more few-shot examples from the golden set so that the prompt covers the remaining failing questions.",
+   "Replace the golden set's exact-match grader with an LLM judge so that paraphrased answers are scored fairly.",
+   "Keep a held-out split that is never used in prompts or to choose between iterations, and report on it.",
+   "Increase the golden set to 2,000 pairs by generating paraphrases of the existing 200 questions."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "The score has been contaminated twice: examples leaked into the prompt, and repeated selection on the same set overfitted the prompt to it, so the number no longer predicts behaviour on unseen inputs. A held-out portion used only as a final check restores an honest estimate, which is the same reason `/eval-builder` reserves part of a test set and reports only totals for it. More leaked examples deepen the problem, and paraphrases of contaminated items or a different grader do not create unseen data.",
+  "ref": {
+   "title": "Test and tune code review with /eval-builder",
+   "url": "https://code.claude.com/docs/en/eval-builder"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "d-019",
+  "scenario": 1,
+  "domain": 5,
+  "task": "5.1",
+  "type": "single",
+  "stem": "An escalation evaluation contains 150 conversations, all of which should be handed to a human. After two weeks of prompt tuning the agent scores 100% on it, and in production the human queue has tripled because the agent now escalates routine password resets. Which change to the evaluation would have exposed this before release?",
+  "options": [
+   "Add an equal number of conversations that should be resolved without escalation, and score both.",
+   "Add 150 more conversations that should be escalated, taken from a wider range of tenants and languages.",
+   "Replace the pass or fail grader with a 1 to 5 judge score for how well the handover message is written.",
+   "Run each of the 150 conversations five times and require all five trials to escalate."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "A one-sided evaluation produces one-sided optimisation: with only should-escalate cases, an agent that escalates everything scores perfectly. Balanced problem sets that test both where the behaviour should occur and where it should not make over-triggering visible; more positive cases, more trials or a handover-quality score all still reward escalating every conversation.",
+  "ref": {
+   "title": "Demystifying evals for AI agents",
+   "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "d-020",
+  "scenario": 6,
+  "domain": 5,
+  "task": "5.1",
+  "type": "single",
+  "stem": "An agent evaluation passes a task only if the transcript contains `lookup_account`, `check_eligibility` and `apply_change` in exactly that order. A candidate model fails 31% of tasks; reading the transcripts shows that in most failures it fetched eligibility and account data in one parallel step and the final account state was correct. `check_eligibility` is a compliance requirement before any change. Which grader design is most appropriate?",
+  "options": [
+   "Keep the exact-sequence grader, because any deviation from the designed path is a behavioural regression.",
+   "Drop all tool-call checks and grade only whether the agent's final message says the change was applied.",
+   "Add the new ordering as a second accepted sequence, and extend the list whenever another valid path appears.",
+   "Grade the final account state, and keep one check that `check_eligibility` ran before `apply_change`."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Grading an exact tool sequence is brittle because agents find valid approaches the designers did not anticipate; the guidance is to grade what the agent produced, verified from the environment's state. A specific tool-call check is still justified where a step is a hard requirement, as the compliance check is here. Enumerating accepted sequences stays brittle, and trusting the final message checks a claim, not the outcome.",
+  "ref": {
+   "title": "Demystifying evals for AI agents",
+   "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "d-021",
+  "scenario": 7,
+  "domain": 5,
+  "task": "5.1",
+  "type": "multi",
+  "stem": "In a coding-agent capability suite, one task has a 0% pass rate across 60 trials on a current frontier model, while similar tasks pass at 70% to 90%. The task asks the agent to 'write a migration script'; its grader runs `scripts/migrate_v2.py` and checks the resulting schema. The team is about to report the task as a capability gap. Which steps should come first? (Select TWO.)",
+  "options": [
+   "Increase the turn limit and the effort level for this task, step by step, until at least one of the sixty trials passes the grader.",
+   "Read failing transcripts to see whether valid work was rejected for something the task never stated, such as a file path.",
+   "Remove the task from the suite, since a task that no model passes adds no information to the capability score.",
+   "Write a reference solution and confirm that it passes the grader, proving the task is solvable.",
+   "Add the task to the regression suite so that any future pass is flagged as an anomaly."
+  ],
+  "answer": [
+   1,
+   3
+  ],
+  "explanation": "With frontier models, a 0% pass rate over many trials most often signals a broken task or grader, and here the grader expects a file path the task description never gives. Reading transcripts shows whether valid work is being rejected, and a reference solution that passes all graders proves the task is solvable and the graders are configured correctly. Extra budget, deletion or moving the task elsewhere all skip the question of whether the measurement is valid.",
+  "ref": {
+   "title": "Demystifying evals for AI agents",
+   "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "d-022",
+  "scenario": 7,
+  "domain": 5,
+  "task": "5.1",
+  "type": "single",
+  "stem": "A coding-agent evaluation runs 40 tasks, three trials each, in one long-lived repository checkout to save setup time. Scores rose 12 points after the harness was parallelised. Transcripts show agents in later trials running `git log` and reading commits left by earlier trials of the same task, and several trials failing together when the shared disk filled. Which change makes the results trustworthy?",
+  "options": [
+   "Start every trial from a clean, isolated environment with no state left by other trials.",
+   "Add a system prompt instruction telling the agent not to inspect the repository's history.",
+   "Run the trials sequentially again, in a fixed order, so that results are reproducible between runs.",
+   "Report the best of the three trials per task so that the disk-related failures do not lower the score."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "Shared state between trials can inflate scores, as when an agent reads earlier solutions from git history, and can cause correlated failures that reflect infrastructure and not agent performance. Isolating each trial in a clean environment removes both effects; an instruction leaves the leak in place, sequential ordering makes the contamination reproducible, and best-of-three hides the failures while keeping the inflated passes.",
+  "ref": {
+   "title": "Demystifying evals for AI agents",
+   "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "d-023",
+  "scenario": 2,
+  "domain": 5,
+  "task": "5.1",
+  "type": "multi",
+  "stem": "A team plans to change the chunking strategy of a knowledge assistant over 400,000 documents. Its release gate has one metric, a judge score for 'answer helpfulness' on 300 questions, which was unchanged in a trial run although reviewers found answers citing passages that did not contain the stated fact. Which metrics should be added to the gate for this change? (Select TWO.)",
+  "options": [
+   "Median response latency and output tokens per answer across the 300 questions, compared with the current chunking.",
+   "Whether the passages labelled as relevant for each question appear in the retrieved top results.",
+   "N-gram overlap between each generated answer and a single reference answer written by a reviewer.",
+   "Whether each claim in an answer is supported by the passages retrieved for it.",
+   "The mean similarity score that the vector index returns for the top-ranked result of each question."
+  ],
+  "answer": [
+   1,
+   3
+  ],
+  "explanation": "A chunking change acts on the retrieval stage and on what the generator can ground its claims in, so the gate needs a stage-level retrieval metric against labelled relevant passages and a groundedness check that claims are supported by retrieved sources. Helpfulness alone missed both; latency and token counts measure cost, n-gram overlap penalises valid wording, and raw similarity scores are not comparable across chunkings and say nothing about relevance labels.",
+  "ref": {
+   "title": "Demystifying evals for AI agents",
+   "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "d-024",
+  "scenario": 6,
+  "domain": 5,
+  "task": "5.1",
+  "type": "single",
+  "stem": "Before a model migration, a team's offline suite scored the candidate at 94% against 91% for the current model. The suite calls the model with a short evaluation prompt and three mocked tools; production uses a long system prompt, 22 tools and context compaction. After release, task completion in production fell by five points. Which change to the evaluation system addresses the cause?",
+  "options": [
+   "Raise the release threshold for model migrations from 91% to 96% to leave a larger safety margin.",
+   "Double the number of tasks in the suite so that the offline score has a narrower confidence interval.",
+   "Run the suite through the production agent harness: the same system prompt, tools and context policy.",
+   "Replace the suite with a public agent benchmark so that scores can be compared with published results for each model."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Evaluating an agent means evaluating the model and the harness together, and the guidance is that the agent in the evaluation should function roughly as it does in production. The suite measured a different system, so a higher threshold or more tasks only gives a more precise answer to the wrong question, and a public benchmark is further still from the product's own prompt, tools and task distribution.",
+  "ref": {
+   "title": "Demystifying evals for AI agents",
+   "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "d-025",
+  "scenario": 1,
+  "domain": 5,
+  "task": "5.1",
+  "type": "single",
+  "stem": "A support agent's suite of 220 tasks was written at launch 14 months ago. Since then the product has added invoicing and a partner-reseller tenant type. Last quarter 58% of escalated failures involved invoicing or reseller accounts, and the suite has no tasks for either; it still passes at 97%. Which action best restores the suite's validity?",
+  "options": [
+   "Add tasks for the missing areas from escalations and tickets, prioritised by user impact, and assign a suite owner.",
+   "Generate 500 synthetic variations of the existing 220 tasks so that the suite is larger and harder for a prompt to overfit.",
+   "Raise the passing threshold from 95% to 99% so that the suite becomes more demanding of each release.",
+   "Run the existing suite on every commit, not only on release candidates, to catch regressions sooner."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "The suite has a coverage gap: it no longer mirrors the real task distribution, so a high score creates false confidence. Converting user-reported failures into tasks, prioritised by impact, and giving the suite clear ownership keeps it a living artefact; variations of old tasks, a stricter threshold or more frequent runs all measure the launch-era product more intensively without touching the uncovered areas.",
+  "ref": {
+   "title": "Demystifying evals for AI agents",
+   "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "d-026",
+  "scenario": 7,
+  "domain": 5,
+  "task": "5.1",
+  "type": "single",
+  "stem": "A plugin team gates every commit on `claude plugin eval` over 60 cases, most scored by `llm` graders, with the no-plugin baseline enabled. A run takes 50 minutes and noticeable spend, so developers push with the check skipped and the suite now runs about once a week. Which redesign keeps a meaningful gate on every change?",
+  "options": [
+   "Cut the suite to the ten cases that fail most often, and keep the judge graders and the no-plugin baseline on every commit for those ten.",
+   "Keep the full suite on every commit but reduce each case to a single run to shorten the wall-clock time.",
+   "Move the whole suite to a weekly scheduled job with a published report, and remove the per-commit check that developers were skipping anyway.",
+   "Run transcript-computed graders with `--ablation none` on every commit, and the full judged suite with the baseline on release candidates."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "The documentation advises giving quick every-change suites only graders that do not call a judge and using `--ablation none` where the delta is not needed, which keeps a fast, cheap, deterministic gate on each commit while the full judged comparison runs where its cost is justified. A ten-case suite discards coverage, single runs of a non-deterministic agent make results noisy, and a weekly job gives up the per-change gate altogether.",
+  "ref": {
+   "title": "Test plugins with evals",
+   "url": "https://code.claude.com/docs/en/plugin-evals"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "d-027",
+  "scenario": 5,
+  "domain": 5,
+  "task": "5.1",
+  "type": "single",
+  "stem": "A prompt change raises an app's capability suite from 61% to 66% and lowers its regression suite from 99% to 93%. The author argues that the net effect is positive and asks the platform team to approve the release. The regression suite has 150 tasks that the app has passed reliably for months. Which decision is most appropriate?",
+  "options": [
+   "Approve the release, because the capability gain of five points is close to the regression loss of six.",
+   "Block the release, and read the newly failing regression transcripts to establish whether the failures are real or a grading fault.",
+   "Approve the release to 10% of traffic and let production monitoring decide whether the regression matters.",
+   "Remove the nine newly failing tasks from the regression suite, since the new prompt is intentionally designed to behave differently on them."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "The two suites answer different questions: a regression suite should sit near 100%, and a drop means behaviour the product relied on has broken, which a capability gain elsewhere does not offset. Reading the transcripts shows whether each failure is a real mistake or a grader rejecting a valid new behaviour, and only that justifies changing either the prompt or the task. Shipping to users first, or deleting the failing tasks, removes the gate at the moment it has fired.",
+  "ref": {
+   "title": "Demystifying evals for AI agents",
+   "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "d-028",
+  "scenario": 1,
+  "domain": 5,
+  "task": "5.2",
+  "type": "single",
+  "stem": "A team validates a pass or fail judge on 500 human-labelled support answers, of which 450 are labelled pass. The judge agrees with the human label on 91% of items, and the team proposes giving it gating authority. A breakdown shows it marked 481 items as pass, and caught only 12 of the 50 human-labelled failures. Which conclusion should the team draw?",
+  "options": [
+   "The judge is ready, since 91% agreement exceeds the usual bar for agreement between two human raters.",
+   "The judge is too strict, and its rubric should be loosened until its pass rate matches the human rate.",
+   "The judge misses most failures, so agreement must be reported per class and failure recall improved first.",
+   "The labelled set is too small to conclude anything, and at least 5,000 more items must be labelled before deciding."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "With 90% of items passing, a judge that says pass almost every time reaches about 90% raw agreement while detecting only 24% of failures, and detecting failures is the purpose of a gate. Calibration against human labels has to be read per class (or with a chance-corrected statistic), not as a single agreement figure. The judge is lenient, not strict, and 50 labelled failures are already enough to show the weakness.",
+  "ref": {
+   "title": "Demystifying evals for AI agents",
+   "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+  },
+  "check": "corrected",
+  "note": "The stem's figures were inconsistent (458 judge passes with 12 of 50 failures caught gives 86% agreement, not 91%); the judge pass count is now 481, which gives 91%."
+ },
+ {
+  "id": "d-029",
+  "scenario": 4,
+  "domain": 5,
+  "task": "5.2",
+  "type": "single",
+  "stem": "A judge scores research reports with the instruction 'Rate the overall quality from 1 to 10'. Scores cluster at 7 and 8; when the same report is judged three times it has received 6, 8 and 9, and the scores correlate weakly with expert ratings. Experts say they look at factual accuracy, citation accuracy and coverage. Which redesign is most likely to improve the judge?",
+  "options": [
+   "Widen the scale to 1 to 100 so that the judge can express finer differences between reports.",
+   "Ask the judge to rate each report three times within one response, and to give the average of its three numbers as the final score.",
+   "Add the sentence 'Be strict and consistent in your scoring' to the judge's instruction.",
+   "Score factual accuracy, citations and coverage separately with concrete pass and fail criteria, one isolated judge per dimension."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Vague rubrics produce inconsistent judgements; the guidance is to write clear, structured rubrics per dimension and to grade each dimension with an isolated judge, with concrete pass and fail criteria. A wider scale adds resolution the judge cannot use reliably, averaging inside one response does not give independent judgements, and an exhortation to be consistent does not tell the judge what to look for.",
+  "ref": {
+   "title": "Demystifying evals for AI agents",
+   "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+  },
+  "check": "confirmed",
+  "ref2": {
+   "title": "Define success criteria and build evaluations",
+   "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+  }
+ },
+ {
+  "id": "d-030",
+  "scenario": 5,
+  "domain": 5,
+  "task": "5.2",
+  "type": "single",
+  "stem": "A platform's shared judge ran on a model that was retired last month, and the judge was moved to its replacement with the judge prompt unchanged. Since the switch, the reported pass rate of every app has risen by five to seven points although no app changed. Two teams have already cited the improvement in release reviews. Which action should the platform team take?",
+  "options": [
+   "Accept the new scores, since a newer and more capable judge model is the more accurate measure of quality.",
+   "Re-score the human-labelled calibration set with the new judge, reset agreement and thresholds, and mark a break in the trend.",
+   "Subtract six points from every score produced since the switch so that the trend lines remain continuous.",
+   "Add an instruction asking the new judge to grade more harshly, and adjust it until pass rates return to the level seen before the switch."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "A judge is a measuring instrument, and changing its model changes the instrument: a uniform jump with no application change is judge drift, not improvement. Each model ID is a fixed snapshot and updates arrive under a new ID, so a judge change is always an explicit event that should trigger recalibration against human labels and a new baseline. A constant offset or a 'be harsher' instruction forces the numbers to match without knowing which verdicts changed or whether they are now right.",
+  "ref": {
+   "title": "Model IDs and versioning",
+   "url": "https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions"
+  },
+  "check": "judgement",
+  "ref2": {
+   "title": "Demystifying evals for AI agents",
+   "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+  }
+ },
+ {
+  "id": "d-031",
+  "scenario": 2,
+  "domain": 5,
+  "task": "5.2",
+  "type": "single",
+  "stem": "A judge grades the factual correctness of a knowledge assistant's answers but receives only the question and the answer. Audits show it marks confident answers about internal policy as correct, including several that contradict the policy documents, and it never abstains. Which change best improves the reliability of its verdicts?",
+  "options": [
+   "Give the judge the reference passages for each question, and let it return 'Unknown' when they do not settle it.",
+   "Instruct the judge to assume an answer is incorrect whenever the answer is written in a confident tone.",
+   "Use the same model for the judge as for the assistant, so that both share the same underlying knowledge of the company's policies.",
+   "Ask the judge to give a confidence percentage with each verdict and discard verdicts below 80%."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "The judge cannot know internal policy, so without reference material it is guessing, and with no abstain option it must guess every time. The guidance is to give an LLM grader a way out, such as returning 'Unknown' when it lacks the information, and reference-based grading supplies the ground truth it needs. Penalising tone, sharing the assistant's model or self-reported confidence leave the judge without the facts.",
+  "ref": {
+   "title": "Demystifying evals for AI agents",
+   "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "d-032",
+  "scenario": 1,
+  "domain": 5,
+  "task": "5.2",
+  "type": "single",
+  "stem": "On 400 human-labelled answer pairs, a pairwise judge agrees with human raters 88% of the time when the two answers differ in length by less than 20%, and 54% of the time when one answer is more than twice as long as the other; in that group it picks the longer answer in 83% of pairs, while humans pick it in 41%. Which action addresses the finding most directly?",
+  "options": [
+   "Truncate both answers to the length of the shorter one before they are shown to the judge.",
+   "Report the overall agreement figure across all 400 pairs, since it is above the team's 75% bar.",
+   "State in the rubric how length should count, add examples where the shorter answer wins, and re-measure by length band.",
+   "Swap the order of the two answers at random for each pair, so that the longer answer appears first only about half of the time."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "The stratified result shows a length bias: the judge rewards verbosity where humans do not. The fix is to make the criterion explicit in the rubric, anchor it with labelled counter-examples and then check the same stratum against human labels again. Truncation destroys the content being judged, an overall figure hides the failing stratum, and order randomisation addresses a position effect that the evidence does not show.",
+  "ref": {
+   "title": "Demystifying evals for AI agents",
+   "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "d-033",
+  "scenario": 2,
+  "domain": 5,
+  "task": "5.2",
+  "type": "single",
+  "stem": "A team's judge agrees with its 'human label' on 63% of 300 groundedness items and the team plans to rewrite the judge prompt. Each item was labelled by one of two annotators; on the 80 items both happened to label, the two annotators agree with each other on 61%. Which action should come first?",
+  "options": [
+   "Rewrite the judge prompt with more examples until its agreement with the existing labels exceeds 85%.",
+   "Move the judge to a more capable model, because agreement at this level indicates insufficient reasoning ability.",
+   "Tighten the labelling guideline until annotators agree independently, relabel, then measure the judge again.",
+   "Keep only the labels of the annotator the judge agrees with more often, and discard the other annotator's."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "If two people applying the criteria agree only 61% of the time, the labels are too noisy to serve as a reference, and no judge can agree with them much more than they agree with each other. A good criterion is one on which two domain experts would independently reach the same verdict, so the guideline has to be fixed and inter-rater reliability established first. Tuning the judge to noisy labels, changing its model or choosing the annotator the judge prefers all optimise against an invalid target.",
+  "ref": {
+   "title": "Demystifying evals for AI agents",
+   "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "d-034",
+  "scenario": 5,
+  "domain": 5,
+  "task": "5.2",
+  "type": "multi",
+  "stem": "A release gate uses a pairwise judge. Its input template reads 'Response A (current production prompt)' and 'Response B (candidate prompt v12)', always in that order. Against human raters who saw unlabelled pairs, the judge prefers the candidate in 71% of pairs and the humans in 48%. Which changes remove sources of bias from the judge's input? (Select TWO.)",
+  "options": [
+   "Add an instruction telling the judge to be impartial between the production and the candidate response.",
+   "Remove the labels that reveal which response is production and which is the candidate.",
+   "Raise the judge's effort level so that it compares the two responses more thoroughly.",
+   "Randomise which response is shown first for each pair, and record the order with the verdict.",
+   "Add the production prompt and the candidate prompt to the judge's input for context."
+  ],
+  "answer": [
+   1,
+   3
+  ],
+  "explanation": "The input leaks two things unrelated to quality: which response is the candidate, inviting a preference for the new one, and a fixed position, which confounds any position effect with the candidate. Blinding the labels and randomising order remove both and let the team measure what remains against human labels. An impartiality instruction and more effort leave the cues in place, and showing the prompts adds more identifying information.",
+  "ref": {
+   "title": "Demystifying evals for AI agents",
+   "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "d-035",
+  "scenario": 3,
+  "domain": 5,
+  "task": "5.2",
+  "type": "single",
+  "stem": "A judge prompt for an extraction pipeline says 'Write your complete step-by-step reasoning inside <thinking> tags, then output PASS or FAIL'. After the judge was moved to a newer Claude model, 9% of judge calls return `stop_reason: \"refusal\"` with `stop_details.category` of `reasoning_extraction`, and the pipeline records each of these as FAIL, lowering the reported pass rate. Which change is most appropriate?",
+  "options": [
+   "Retry each refused judge call on the same model up to five times, and keep the first PASS or FAIL verdict that is returned.",
+   "Use adaptive thinking for the reasoning, ask for a verdict with a short explanation, and log refusals as grader errors.",
+   "Keep the prompt and count the refused calls as PASS, since the judge found nothing wrong with those items.",
+   "Remove all reasoning from the judge and ask for a single PASS or FAIL token with no explanation."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "The `reasoning_extraction` category is triggered by prompts that ask the model to reproduce its reasoning in the output, such as a `<thinking>` section; the documentation says to change the prompt, keep reasoning in thinking blocks and ask for a short explanation instead, and to change the prompt instead of retrying, because this category has no recommended fallback model. A refusal is not a verdict on the item, so scoring it as pass or fail corrupts the metric, and dropping reasoning altogether gives up the accuracy benefit of a judge that reasons before it scores.",
+  "ref": {
+   "title": "Refusals and fallback",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback"
+  },
+  "check": "corrected",
+  "ref2": {
+   "title": "Define success criteria and build evaluations",
+   "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+  },
+  "note": "The explanation drew a same-model-retry conclusion the page does not state; it now gives the page's wording (change the prompt instead of retrying, no recommended fallback model)."
+ },
+ {
+  "id": "d-036",
+  "scenario": 7,
+  "domain": 5,
+  "task": "5.2",
+  "type": "single",
+  "stem": "A plugin eval case asks the agent to refactor a module over a session of about 70 messages; the key evidence, a test run, falls around message 35. An `llm` grader over the `trace` source fails the case in most runs with explanations such as 'no evidence that tests were run', although a `regex` grader over the same trace finds the test command. Which change is most appropriate?",
+  "options": [
+   "Raise the case's `--threshold` so that the `llm` grader's verdict carries less weight in the case score.",
+   "Rewrite the rubric to tell the judge that tests were probably run even when it cannot see them.",
+   "Check the test run with a `regex` or `tool_used` grader, and keep the `llm` grader for short outputs.",
+   "Increase the number of runs per case from three to nine so that the judge's verdicts average out."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Per the documentation, a `regex` grader sees every message in the trace while an `llm` judge sees only the first 12 and the last 12, so evidence in the middle of a long session is invisible to the judge. The recommended pattern is deterministic graders for whole-trace or long-output checks and `llm` graders for short outputs with concrete criteria. More runs repeat the same blind spot, a rubric that tells the judge to assume success is no longer a check, and `--threshold` sets the passing score for a case, not a grader's weight.",
+  "ref": {
+   "title": "Test plugins with evals",
+   "url": "https://code.claude.com/docs/en/plugin-evals"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "d-037",
+  "scenario": 7,
+  "domain": 5,
+  "task": "5.2",
+  "type": "single",
+  "stem": "In a plugin eval report, one case shows a negative delta against the no-plugin baseline even though its `tool_used: Skill` grader passes in every with-plugin run. The failing `llm` grader's explanations say the answer 'does not match the expected format', while the answers are factually right and use a table where the rubric describes a list. The judge is the small default background model. Which step should the team take first?",
+  "options": [
+   "Suspect the judge first: re-run with a stronger `--judge-model` and tighten the rubric so formatting does not decide.",
+   "Treat the plugin as harmful for this case, and remove the Skill that the passing `tool_used` grader shows was loaded in each run.",
+   "Delete the `llm` grader from the case, since the `tool_used` grader already proves the plugin worked.",
+   "Lower `--threshold` for the suite until the case passes with the current judge and rubric."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "The documentation covers this pattern directly: when the Skill grader passes but the delta is negative, suspect the judge before the plugin, because a small judge model can mark a correct answer wrong over formatting; re-run with a stronger judge model and make the rubric concrete about what matters. Removing the Skill acts on an unverified verdict, deleting the grader drops the only check on answer quality, and a lower threshold hides the miscalibration.",
+  "ref": {
+   "title": "Test plugins with evals",
+   "url": "https://code.claude.com/docs/en/plugin-evals"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "d-038",
+  "scenario": 5,
+  "domain": 5,
+  "task": "5.2",
+  "type": "single",
+  "stem": "A team's judge config sets `temperature: 0` so that verdicts are repeatable. After moving the judge to a newer Claude model, every judge call fails validation because the model does not accept that parameter. With the parameter removed, the same item receives a different verdict on about 8% of repeat calls, mostly on borderline items. Which design best restores a stable gate signal?",
+  "options": [
+   "Keep the judge on the older model indefinitely, since that model accepts the parameter and its verdicts were repeatable.",
+   "Cache the first verdict for each item and reuse it on every later evaluation run.",
+   "Take a majority of several independent judge votes per item, and send items with split votes for rubric review.",
+   "Instruct the judge in its prompt to always return the same verdict for the same input."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "The migration guide says to omit `temperature` on newer models and notes that a value of 0 never guaranteed identical outputs, so repeatability has to come from the evaluation design; a majority over several votes (the plugin eval `llm` grader uses two of three) damps single-call variation, and the split itself identifies borderline items where the rubric is unclear. Staying on an older model only postpones the problem until it is retired, a cached verdict freezes one random draw and goes stale when outputs change, and a prompt instruction cannot make sampling deterministic.",
+  "ref": {
+   "title": "Claude Opus 5.5 migration guide",
+   "url": "https://platform.claude.com/docs/en/models/opus-5-5/migration-guide"
+  },
+  "check": "corrected",
+  "ref2": {
+   "title": "Test plugins with evals",
+   "url": "https://code.claude.com/docs/en/plugin-evals"
+  },
+  "note": "The explanation said newer models reject 'non-default' sampling parameters, which the migration guide does not say; it now follows the page (omit `temperature`; 0 never guaranteed identical outputs)."
+ },
+ {
+  "id": "d-039",
+  "scenario": 6,
+  "domain": 5,
+  "task": "5.2",
+  "type": "multi",
+  "stem": "A team is assembling a human-labelled set to calibrate a judge that will score an agent's handling of account-change requests. The draft set is 100 clear-cut successes chosen by the engineer who wrote the rubric and labelled by that engineer alone; the judge agrees with all 100. Which changes would make the calibration set fit for purpose? (Select TWO.)",
+  "options": [
+   "Sample items from production across request types, deliberately including failures and borderline cases.",
+   "Add the 100 items to the judge prompt as worked examples so that the judge learns the verdicts expected of it.",
+   "Use the judge's own verdicts as labels for a further 900 items to reach a larger sample quickly.",
+   "Have at least two domain experts label each item independently, and reconcile their disagreements.",
+   "Restrict the set to conversations shorter than five turns so that labelling is fast and unambiguous."
+  ],
+  "answer": [
+   0,
+   3
+  ],
+  "explanation": "A calibration set must be able to reveal the judge's errors: that needs failures and borderline cases representative of production, and labels trustworthy enough to act as the reference, which means independent expert labelling with disagreements resolved. Agreement on 100 easy passes says nothing about failure detection. Placing the items in the judge prompt contaminates them, judge-generated labels measure the judge against itself, and short conversations only bias the sample toward easy cases.",
+  "ref": {
+   "title": "Demystifying evals for AI agents",
+   "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "d-040",
+  "scenario": 1,
+  "domain": 5,
+  "task": "5.3",
+  "type": "single",
+  "stem": "An online judge scores a uniform 1% sample of a support agent's conversations, about 4,000 a week. Refund disputes make up 0.3% of traffic and carry most of the financial risk; last week's sample contained 11 of them, and a spike in mishandled disputes was found only through a tenant complaint. Which change to the sampling design is most appropriate?",
+  "options": [
+   "Raise the uniform sampling rate from 1% to 3% so that roughly three times as many disputes are scored each week.",
+   "Sample only conversations that received a thumbs-down, since those are the likeliest to contain a failure.",
+   "Score every conversation with a smaller, cheaper judge model and drop sampling altogether.",
+   "Keep a random baseline sample, and oversample high-risk intents and signals such as disputes and escalations."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Uniform sampling spends almost all of its budget on common, low-risk traffic, so a rare high-risk segment is measured with a handful of items. Stratified sampling that oversamples by risk and by failure signals, alongside a random baseline for unbiased overall estimates, gives usable numbers where they matter. A higher uniform rate still yields only a few dozen disputes, feedback-only sampling is sparse and self-selected, and scoring everything with a weaker judge trades sample size for unvalidated verdicts.",
+  "ref": {
+   "title": "Demystifying evals for AI agents",
+   "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "d-041",
+  "scenario": 1,
+  "domain": 5,
+  "task": "5.3",
+  "type": "single",
+  "stem": "A team A/B tests a new system prompt for a multi-turn support agent by assigning each API request at random to prompt A or prompt B. Results show no difference in resolution rate, but transcripts reveal conversations in which the agent's tone and stated policy switch between turns. Which change makes the experiment valid?",
+  "options": [
+   "Assign the variant per conversation or per user, and keep it fixed for that unit.",
+   "Keep per-request assignment and triple the experiment's duration to gain statistical power.",
+   "Keep per-request assignment but judge each individual response, not the conversation outcome.",
+   "Run prompt A for one week and prompt B the next, then compare the two weekly resolution rates."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "The outcome being measured, resolution, belongs to a conversation, so the unit of randomisation must be the conversation or the user; per-request assignment exposes every conversation to both prompts, blurring the comparison and degrading the experience. More duration cannot fix a contaminated design, per-response judging abandons the outcome that matters, and sequential weeks confound the prompt with whatever else changed between them.",
+  "ref": {
+   "title": "Demystifying evals for AI agents",
+   "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "d-042",
+  "scenario": 5,
+  "domain": 5,
+  "task": "5.3",
+  "type": "single",
+  "stem": "A team starts an A/B test of a new prompt with task completion as the primary metric and a planned two-week run. After 36 hours the dashboard shows the variant ahead by 2.1 points, the team has checked it eleven times, and a product manager wants to ship now. Traffic has a strong weekday and weekend pattern, and cost per task has not been examined. Which course is most appropriate?",
+  "options": [
+   "Ship the variant now, since an early lead of this size on the primary metric rarely reverses.",
+   "Stop the test and re-run it with 90% of traffic on the variant, so that the variant's result is confirmed in less time.",
+   "Run to the planned duration, then decide on the pre-declared primary metric and guardrails such as cost per task.",
+   "Switch the primary metric to thumbs-up rate, which shows a larger gap in the variant's favour."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Repeatedly checking and stopping at the first favourable reading inflates false positives, and 36 hours does not cover the weekly traffic cycle; live experiments take days or weeks to reach significance. The decision rule, duration, primary metric and guardrails should be fixed in advance and followed. A lopsided split slows the control arm's estimate, and changing the primary metric after seeing results is selecting the metric that agrees.",
+  "ref": {
+   "title": "Demystifying evals for AI agents",
+   "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "d-043",
+  "scenario": 1,
+  "domain": 5,
+  "task": "5.3",
+  "type": "single",
+  "stem": "A product team uses thumbs-up rate as the sole quality KPI for a support agent. Feedback is left on 0.6% of conversations, 80% of it negative and concentrated in billing topics. The KPI rose last month, after the feedback buttons were moved below the fold and feedback volume halved. Which use of the feedback signal is most appropriate?",
+  "options": [
+   "Keep thumbs-up rate as the KPI, and require a rating before each conversation can be closed.",
+   "Use feedback as a source of failure examples to triage, and measure quality with judge-scored random samples.",
+   "Weight each thumbs-down ten times as heavily as a thumbs-up in the KPI, to correct for users' reluctance to rate.",
+   "Discard explicit feedback altogether, since a self-selected sample cannot be used for any purpose."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Explicit feedback is sparse, self-selected and skewed toward severe issues, so its rate moves with interface changes and is a poor estimate of overall quality; its value is in surfacing unanticipated problems with real examples. Quality measurement needs a random, representative sample scored consistently by a judge. Forced ratings distort behaviour and annoy users, an arbitrary weight does not fix selection, and discarding feedback throws away a useful discovery channel.",
+  "ref": {
+   "title": "Demystifying evals for AI agents",
+   "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+  },
+  "check": "corrected",
+  "note": "The explanation named outcome metrics that the shortened correct option no longer states; the two now match."
+ },
+ {
+  "id": "d-044",
+  "scenario": 3,
+  "domain": 5,
+  "task": "5.3",
+  "type": "single",
+  "stem": "A pipeline extracts 14 fields from 200,000 invoices a day into an accounting system. Its only online quality metric is a judge's 1 to 5 'overall extraction quality' score on a 0.5% sample, which has held at 4.6 while the finance team reports a rise in wrong tax amounts. Which online metric design suits this task better?",
+  "options": [
+   "Per-field accuracy on a sample checked against verified values, plus schema and arithmetic checks on every document.",
+   "A second judge that rates each extraction for fluency and completeness on a 1 to 10 scale.",
+   "The share of documents for which the model's response ended with `stop_reason` of `end_turn`.",
+   "A weekly survey asking the finance team to rate their satisfaction with the extracted data on a five-point scale, by field."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "Extraction has objectively correct answers per field, so the matched metrics are field-level accuracy against verified ground truth and deterministic checks (valid schema, totals that reconcile) that can run on all traffic cheaply. A holistic judge score averages away a fault in one field, a normal stop reason shows only that generation completed, and a satisfaction survey is slow and cannot localise the error.",
+  "ref": {
+   "title": "Define success criteria and build evaluations",
+   "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "d-045",
+  "scenario": 6,
+  "domain": 5,
+  "task": "5.3",
+  "type": "single",
+  "stem": "An agent handles subscription changes through tools. Its production dashboard tracks a judge-scored politeness rating (4.8 of 5) and average turns per conversation (down 15% this quarter). An audit finds that in 7% of conversations the agent told the user that the plan had been changed while the billing system shows no change. Which primary online metric should the team adopt?",
+  "options": [
+   "The share of conversations in which the agent's final message confirms that the request was completed.",
+   "The average number of tool calls per conversation, with an alert when it falls below the usual level.",
+   "A judge-scored rating of how clearly the agent explained the change to the user.",
+   "The share of requests whose intended change is present in the billing system afterwards."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "For an agent that takes actions, success is the outcome: the final state of the environment, not what the transcript says. A state check against the billing system measures task completion directly and would have exposed the 7%; the agent's own confirmation is the very claim that was false, tool-call counts are a loose proxy, and clarity ratings measure the conversation, not the result.",
+  "ref": {
+   "title": "Demystifying evals for AI agents",
+   "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "d-046",
+  "scenario": 2,
+  "domain": 5,
+  "task": "5.3",
+  "type": "single",
+  "stem": "A knowledge assistant's online evaluation scores 'answer relevance to the question' on sampled traffic and has been stable at 93%. Users in regulated teams report answers containing statements that the cited documents do not make. Retrieved passages are stored with each trace. Which metric should be added to the online evaluation?",
+  "options": [
+   "The proportion of sampled answers that include at least one citation marker pointing to a retrieved document.",
+   "The share of claims in sampled answers that the retrieved passages support, plus the rate of abstentions.",
+   "The mean number of retrieved passages placed in the context for each answer, tracked per tenant.",
+   "A judge-scored rating of each answer's tone and readability for an audience working in a regulated industry."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "An answer can be highly relevant and still unsupported, so a retrieval-grounded task needs a groundedness metric: are the claims backed by the sources that were retrieved. Tracking abstentions alongside it shows whether the assistant declines when the sources are insufficient, the behaviour the hallucination guidance encourages, without doing so too often. A citation marker proves nothing about support, and passage counts and tone do not measure the reported failure.",
+  "ref": {
+   "title": "Demystifying evals for AI agents",
+   "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+  },
+  "check": "judgement",
+  "ref2": {
+   "title": "Reduce hallucinations",
+   "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+  }
+ },
+ {
+  "id": "d-047",
+  "scenario": 1,
+  "domain": 5,
+  "task": "5.3",
+  "type": "single",
+  "stem": "An assistant drafts reply emails that human support agents can edit before sending. The team wants an online quality metric for the drafts to compare two prompt variants. No reference replies exist, and human agents rarely use the thumbs buttons. The system records whether each draft was sent and the final sent text. Which metric fits this task best?",
+  "options": [
+   "N-gram overlap between each draft and the most similar reply in last year's ticket archive.",
+   "Average draft length in tokens, on the assumption that fuller drafts save the agents more typing.",
+   "The share of drafts sent and how heavily each was edited first, compared between variants.",
+   "The latency from ticket arrival to draft generation, compared between the two variants."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Open-ended generation has no single correct output, so the strongest live signal is what the people using the drafts do with them: acceptance and edit effort are implicit feedback available for every draft and tied to the product goal. Overlap with archived replies penalises valid wording, length rewards padding, and latency measures speed, not quality.",
+  "ref": {
+   "title": "Demystifying evals for AI agents",
+   "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "d-048",
+  "scenario": 2,
+  "domain": 5,
+  "task": "5.3",
+  "type": "multi",
+  "stem": "An offline suite of 400 questions scores a knowledge assistant at 97% with a calibrated groundedness judge. The same judge and rubric applied to 2,000 sampled production answers give 82%. Offline questions average 12 words and are in English; production questions average 41 words, and 30% are in other languages. Which actions should the team take? (Select TWO.)",
+  "options": [
+   "Lower the production alert threshold to 80% so that the online metric no longer pages the on-call engineer every night.",
+   "Treat the offline figure as the reliable one, since it is measured under controlled conditions.",
+   "Compare the suite's questions with production traffic by length, language and topic to find what is not covered.",
+   "Add the sampled production questions that failed, with verified expected behaviour, to the offline suite.",
+   "Run every offline question ten times and report the mean, to narrow the offline confidence interval."
+  ],
+  "answer": [
+   2,
+   3
+  ],
+  "explanation": "With the judge and rubric held constant, the gap points to the inputs: the suite does not match real usage, and automated evaluations create false confidence when that happens. Characterising the distribution difference shows where coverage is missing, and feeding real failures back into the suite closes the loop. Moving the alert threshold or trusting the unrepresentative number hides the problem, and more trials sharpen an estimate of the wrong population.",
+  "ref": {
+   "title": "Demystifying evals for AI agents",
+   "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "d-049",
+  "scenario": 3,
+  "domain": 5,
+  "task": "5.3",
+  "type": "single",
+  "stem": "A batch pipeline classifies and summarises 80,000 insurance claims a night with no end user in the loop; outputs feed a downstream adjudication system. The team wants to compare a new prompt with the current one on real claims before switching, and must not change what the downstream system receives. Which approach is most appropriate?",
+  "options": [
+   "Switch all claims to the new prompt for one night and compare downstream error reports with the night before.",
+   "Send half of each night's claims through the new prompt and deliver its outputs downstream, as in a standard A/B test with two arms.",
+   "Compare the two prompts on the 50 synthetic claims in the offline suite and switch if the new prompt scores higher.",
+   "Run the new prompt in shadow on a sample of the same claims, compare fields, and have reviewers adjudicate disagreements."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Shadow evaluation exercises the candidate on live inputs while the current prompt continues to produce the delivered output, meeting the constraint; pairing both prompts on the same claims gives a direct comparison and concentrates human review on the disagreements. A full switch or a delivered A/B arm changes what the downstream system receives, and night-to-night or 50 synthetic claims are weak comparisons that miss the real input distribution.",
+  "ref": {
+   "title": "Demystifying evals for AI agents",
+   "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "d-050",
+  "scenario": 5,
+  "domain": 5,
+  "task": "5.3",
+  "type": "single",
+  "stem": "A platform runs several apps for customers whose contracts forbid storing prompt or response content outside the request path, so traces carry only metadata. The platform team is asked for a per-app online quality signal and for alerts on quality drops. Which design meets both requirements?",
+  "options": [
+   "Enable content capture on a 1% sample for all tenants, and score the stored samples in a nightly job that deletes them after scoring.",
+   "Score sampled responses inside the request pipeline, and emit only scores and labels with prompt version and model ID.",
+   "Infer quality from latency and output token counts, which are already present in the metadata.",
+   "Rely on the offline regression suite alone, since production content cannot be inspected."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "The constraint is on persisting content, not on evaluating it: a check that runs while the content is in the request path and records only derived scores, tagged with version metadata, gives a per-app quality series and something to alert on. A stored sample breaches the contracts however small it is, latency and token counts are not quality measures, and an offline suite cannot detect drift or failures specific to production traffic.",
+  "ref": {
+   "title": "A postmortem of three recent issues",
+   "url": "https://www.anthropic.com/engineering/a-postmortem-of-three-recent-issues"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "d-051",
+  "scenario": 5,
+  "domain": 5,
+  "task": "5.3",
+  "type": "single",
+  "stem": "A platform team runs its golden-prompt suite nightly against a staging gateway. An incident review finds that for two weeks one production region served degraded answers because of a routing change that staging did not share; the nightly suite stayed green throughout, and the fault was found through user reports. Which addition to the measurement system addresses the gap?",
+  "options": [
+   "Increase the nightly staging run from 300 to 3,000 golden prompts to raise its sensitivity.",
+   "Run the nightly staging suite hourly, so that any regression is detected within the hour.",
+   "Run a fixed probe set continuously through each production region and path, scored and alerted per path.",
+   "Add a pre-release checklist item requiring engineers to confirm that the staging gateway's configuration matches production."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "The suite was measuring a system that was not the one serving users, so no amount of volume or frequency in staging could see a production-only routing fault. Anthropic's postmortem of a similar routing error commits to running quality evaluations continuously on true production systems for this reason; scoring probes per region and path also localises a partial fault. A checklist asserts parity without measuring it.",
+  "ref": {
+   "title": "A postmortem of three recent issues",
+   "url": "https://www.anthropic.com/engineering/a-postmortem-of-three-recent-issues"
+  },
+  "check": "confirmed"
+ }
+]

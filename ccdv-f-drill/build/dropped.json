@@ -1,0 +1,516 @@
+[
+ {
+  "id": "a-006",
+  "scenario": 1,
+  "domain": 2,
+  "task": "2.1",
+  "type": "single",
+  "stem": "To stay within the context window, a chat backend drops the oldest message whenever history grows too long. Occasionally the next request fails with a 400 about the first message. What should you change?",
+  "options": [
+   "Retry the request with backoff, since a 400 at that point is usually transient.",
+   "Drop the newest messages instead, keeping the start of the conversation intact.",
+   "Trim whole turns so that the remaining history starts with a user message.",
+   "Insert an empty assistant message at the front whenever a message is dropped."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "The conversation must begin with a user turn, and dropping a single message can leave an assistant turn first. Trimming in whole turns keeps the history valid. A 400 is a request error that retrying will not fix, padding with an empty message is invalid, and dropping the newest turns loses the context that matters most."
+ },
+ {
+  "id": "a-007",
+  "scenario": 2,
+  "domain": 2,
+  "task": "2.1",
+  "type": "single",
+  "stem": "A service reads replies with `response.content[0].text`. It worked for months, then began throwing errors as soon as tools were added to the request. What is the most likely cause?",
+  "options": [
+   "Adding tools switches the response body to a different top-level JSON format.",
+   "The SDK needs a different client class before it can parse tool responses.",
+   "Responses that involve tools are returned empty until a tool result is sent.",
+   "`content` is a list of typed blocks, and the first is not always text."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "The response content is a list of blocks such as text and tool use, so code must iterate and check each block's type. The overall response shape does not change with tools, replies are not empty, and the same client handles them."
+ },
+ {
+  "id": "a-008",
+  "scenario": 4,
+  "domain": 2,
+  "task": "2.1",
+  "type": "multi",
+  "stem": "A team sets a low `max_tokens` on a summariser that receives very long documents, hoping to control spend. Which two statements should guide them? (Select TWO.)",
+  "options": [
+   "The request is rejected with a 400 if the reply would exceed the cap.",
+   "It limits input and output together, so long documents are truncated.",
+   "The model sees the cap and writes a shorter but complete summary to fit it.",
+   "It caps generated output only, so the long input costs the same.",
+   "When the cap is hit the reply is cut off with stop reason `max_tokens`."
+  ],
+  "answer": [
+   3,
+   4
+  ],
+  "explanation": "`max_tokens` is a hard ceiling on output tokens: it does nothing to input cost, and reaching it truncates the reply with a `max_tokens` stop reason. The model is not told the cap, so it does not plan a shorter answer. The request is not rejected and the input is not truncated."
+ },
+ {
+  "id": "a-009",
+  "scenario": 2,
+  "domain": 2,
+  "task": "2.1",
+  "type": "single",
+  "stem": "A JSON extraction route ends `messages` with an assistant turn containing `{` to force JSON. After moving to a current model, every request returns a 400. What should you do?",
+  "options": [
+   "Keep the prefill and add `}` as a stop sequence to close the JSON object.",
+   "Keep the prefill but move the conversation history into the system prompt.",
+   "Keep the prefill and raise `max_tokens` so the object can be completed.",
+   "Remove the prefill and use structured outputs with a JSON schema instead."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Current models reject a request whose last message is an assistant prefill, so the format must be controlled another way, and structured outputs guarantee schema-valid JSON. A stop sequence, a restructured prompt or a higher output cap all leave the rejected prefill in place."
+ },
+ {
+  "id": "a-010",
+  "scenario": 1,
+  "domain": 2,
+  "task": "2.1",
+  "type": "single",
+  "stem": "A chat app occasionally shows a blank reply. For those requests the API returned HTTP 200 with `stop_reason` of `refusal`. What should the application do?",
+  "options": [
+   "Check `stop_reason` before reading content and show a suitable message.",
+   "Raise `max_tokens`, because the reply was cut off before any text came.",
+   "Resend the request with the system prompt removed to avoid the block.",
+   "Treat the response as a server error and retry it with backoff delays."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "A refusal arrives as a successful response, so code has to branch on `stop_reason` rather than assume there is text to show. Retrying the same request will usually produce the same outcome, the output cap was not involved, and stripping the system prompt removes the product's own instructions."
+ },
+ {
+  "id": "a-016",
+  "scenario": 2,
+  "domain": 2,
+  "task": "2.2",
+  "type": "single",
+  "stem": "A hand-written stream parser throws an exception on an event type it does not recognise, and it fails most often during long pauses in generation. What should you change?",
+  "options": [
+   "Ignore `ping` and unknown event types rather than treating them as fatal.",
+   "Shorten the read timeout so that long pauses close the connection sooner.",
+   "Disable keep-alives on the HTTP client so that only data events are sent.",
+   "Lower `max_tokens` so that generation never pauses long enough to matter."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "Streams can include `ping` keep-alives and, over time, new event types, so a robust parser skips what it does not handle. A shorter timeout would break healthy streams, HTTP keep-alive settings do not control these events, and lowering the output cap does not remove them."
+ },
+ {
+  "id": "a-017",
+  "scenario": 4,
+  "domain": 2,
+  "task": "2.2",
+  "type": "single",
+  "stem": "A report generator uses a non-streaming request with a very large `max_tokens`. Requests regularly fail on HTTP timeouts after several minutes. What is the best fix?",
+  "options": [
+   "Stream the request and use the SDK helper that returns the final message.",
+   "Keep it non-streaming and move the report prompt into the system prompt.",
+   "Keep it non-streaming and add more automatic retries for timed-out calls.",
+   "Keep it non-streaming and split each report across many small requests."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "Long generations are prone to idle-connection timeouts unless they are streamed, and the SDK can still hand back one assembled message at the end. Retrying repeats the same long wait and pays for it again, splitting the report changes the product to work around transport, and prompt placement is irrelevant."
+ },
+ {
+  "id": "a-018",
+  "scenario": 2,
+  "domain": 2,
+  "task": "2.2",
+  "type": "multi",
+  "stem": "In one streamed response Claude writes some text and then calls two tools. The backend appends every delta to one buffer and ends up with text mixed into broken JSON. Which two changes fix this? (Select TWO.)",
+  "options": [
+   "Read each block's type at `content_block_start` to choose its handling.",
+   "Assume the text block comes first and treat later deltas as tool JSON.",
+   "Keep a separate buffer per content block, keyed by the event's `index`.",
+   "Turn off streaming for requests with tools so blocks arrive complete.",
+   "Buffer the whole stream and split text from JSON after `message_stop`."
+  ],
+  "answer": [
+   0,
+   2
+  ],
+  "explanation": "Every block event carries an index, and `content_block_start` says whether the block is text or tool use, so deltas can be routed to the right buffer and parser. Splitting a merged buffer afterwards is guesswork, assuming a fixed order breaks with two tool calls, and abandoning streaming gives up the feature rather than fixing the parser."
+ },
+ {
+  "id": "a-019",
+  "scenario": 4,
+  "domain": 2,
+  "task": "2.2",
+  "type": "single",
+  "stem": "A metering service needs the exact output token count for each streamed reply. Where should it read it?",
+  "options": [
+   "By counting the `content_block_delta` events, one for each token.",
+   "From a separate usage endpoint that is queried with the message id.",
+   "From the cumulative `usage` on the final `message_delta` event.",
+   "From the `usage` on `message_start`, which is final for the reply."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "The final output token count is reported in the `usage` of the `message_delta` event as a cumulative figure. `message_start` is sent before the output exists, a delta event does not correspond to one token, and there is no per-message usage lookup to call afterwards."
+ },
+ {
+  "id": "a-020",
+  "scenario": 2,
+  "domain": 2,
+  "task": "2.2",
+  "type": "single",
+  "stem": "A stream ends with `stop_reason` of `max_tokens` while a `tool_use` block is still being written, so the accumulated input JSON is incomplete. What should the backend do?",
+  "options": [
+   "Skip the tool call and make the request again with a higher output cap.",
+   "Run the tool with empty arguments and let the tool report what it needs.",
+   "Close the open braces in the JSON and run the tool with what was sent.",
+   "Return an `is_error` tool result so the model resends the same input."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "A tool call cut off by the output cap is not a valid request to act on, so it must not be executed; the turn should be retried with room to finish. Repairing or emptying the arguments runs the tool on input the model never completed, and the truncated assistant turn is not a sound basis for a tool result."
+ },
+ {
+  "id": "a-021",
+  "scenario": 2,
+  "domain": 2,
+  "task": "2.3",
+  "type": "single",
+  "stem": "To save space, an agent loop with thinking enabled keeps only the text and `tool_use` blocks of each assistant turn, and also redacts words inside stored thinking blocks. Follow-up requests with tool results are rejected. What should you do?",
+  "options": [
+   "Convert the thinking blocks to ordinary text blocks before resending.",
+   "Return each assistant turn exactly as received, thinking included.",
+   "Send the tool results in a new conversation without the earlier turns.",
+   "Move the thinking text into the system prompt on the follow-up request."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "During tool use the assistant turn must be passed back unmodified, including its thinking blocks, which are signed and fail validation if edited. Converting or relocating the text breaks that integrity, and a fresh conversation loses the tool call the results belong to."
+ },
+ {
+  "id": "a-023",
+  "scenario": 1,
+  "domain": 2,
+  "task": "2.3",
+  "type": "single",
+  "stem": "A product streams Claude's reasoning to users. After moving to a current model, the thinking blocks arrive with empty text and users see a long pause before the answer. What should you do?",
+  "options": [
+   "Switch to non-streaming requests, which return the full raw reasoning.",
+   "Ask for summarised thinking explicitly with the thinking display setting.",
+   "Add a system prompt instruction to print the reasoning before answering.",
+   "Raise `max_tokens`, since the reasoning is being truncated to zero length."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "On current models the thinking display defaults to omitted, so blocks come back empty unless a summary is requested. The reasoning is not truncated and still happens and is billed; non-streaming does not expose raw reasoning, and asking the model to narrate in the answer is a different, less reliable thing."
+ },
+ {
+  "id": "a-026",
+  "scenario": 6,
+  "domain": 2,
+  "task": "2.3",
+  "type": "single",
+  "stem": "Claude misreads the small print in photographs of whole A3 engineering drawings, although the originals are sharp. What is the most effective change?",
+  "options": [
+   "Send tight crops of the relevant regions so detail survives resizing.",
+   "Send the same full-page photograph twice in the one user message.",
+   "Convert the photograph to a different image file format before sending.",
+   "Raise `max_tokens` so the model can spend longer reading the image."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "Very large images are scaled down before the model sees them, so fine detail on a whole-sheet photo is lost; cropping keeps the important area at a readable resolution. Duplicating the image, raising the output cap or changing file format does not restore pixels lost in resizing."
+ },
+ {
+  "id": "a-029",
+  "scenario": 2,
+  "domain": 2,
+  "task": "2.3",
+  "type": "multi",
+  "stem": "Claude must compare three product photos and say which shows damage, but it often confuses which photo is which. Which two changes follow recommended practice? (Select TWO.)",
+  "options": [
+   "Describe the three photos in the system prompt instead of sending them.",
+   "Place the images before the question text within the user message.",
+   "Send each of the photos twice so that the model weighs them equally.",
+   "Put a short text label such as 'Image 1:' before each of the images.",
+   "Send each photo in its own request and compare the three text answers."
+  ],
+  "answer": [
+   1,
+   3
+  ],
+  "explanation": "Labelling each image gives the model unambiguous names to refer to, and placing images ahead of the question is the recommended ordering. Describing the photos removes the visual evidence, separate requests prevent a direct comparison, and duplicating images only adds cost."
+ },
+ {
+  "id": "a-030",
+  "scenario": 2,
+  "domain": 2,
+  "task": "2.3",
+  "type": "single",
+  "stem": "A backend passes images to Claude as URL sources. It works for images on the public website but fails for images stored on an intranet file server. What is the most likely cause and fix?",
+  "options": [
+   "The API cannot reach private URLs; send those images as base64 data.",
+   "URL sources need thinking enabled; switch thinking on for the route.",
+   "The intranet images are too large; raise `max_tokens` on the request.",
+   "The API key lacks vision scope; create a new key with image access."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "A URL image source is fetched from Anthropic's side, so it has to be reachable from the public internet; private images should be sent inline as base64 or uploaded as files. Output caps and thinking are unrelated, and there is no separate vision permission on a key."
+ },
+ {
+  "id": "a-036",
+  "scenario": 4,
+  "domain": 2,
+  "task": "2.4",
+  "type": "single",
+  "stem": "Each night a team must classify two hundred thousand support tickets, and results are needed by the next morning. They want the lowest cost. What fits best?",
+  "options": [
+   "Run synchronous requests in parallel with the highest concurrency allowed.",
+   "Stream every request so that tokens are billed only as they are produced.",
+   "Send all the tickets in one request to the most capable model available.",
+   "Submit the requests through the Message Batches API for its discount."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Work that can wait hours suits the Batches API, which processes requests asynchronously at a substantial discount. Streaming does not change price, parallel synchronous calls pay the full rate and press on rate limits, and one enormous request is neither feasible nor cheap."
+ },
+ {
+  "id": "a-037",
+  "scenario": 4,
+  "domain": 2,
+  "task": "2.4",
+  "type": "single",
+  "stem": "A batch job writes results back to a database by assuming the first result belongs to the first submitted request. Some rows end up with another row's answer. What should you do?",
+  "options": [
+   "Give each request a unique `custom_id` and match the results on that id.",
+   "Sort the results by completion time before writing them to the database.",
+   "Submit the requests one batch at a time so each batch has a single result.",
+   "Poll the batch more often so that results are read in submission order."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "Batch results are not guaranteed to come back in submission order, and `custom_id` exists to tie each result to its request. Completion time says nothing about identity, single-request batches defeat the purpose, and polling frequency does not affect ordering."
+ },
+ {
+  "id": "a-038",
+  "scenario": 1,
+  "domain": 2,
+  "task": "2.4",
+  "type": "single",
+  "stem": "To cut costs, a product manager proposes sending live customer chat turns through the Message Batches API. What is the right response?",
+  "options": [
+   "Decline: batches are asynchronous and can take hours, so cannot serve live chat.",
+   "Agree: batch requests can be streamed, so users still see text as it is generated.",
+   "Decline: batch requests cannot include a system prompt, which the chat depends on.",
+   "Agree: batch results arrive within seconds whenever a batch holds a single request."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "Batches trade latency for price: processing is asynchronous with no promise of a fast result, so it suits offline work only. Small batches carry no speed guarantee, batch requests are not streamed, and batch requests accept the normal Messages parameters including a system prompt."
+ },
+ {
+  "id": "a-039",
+  "scenario": 4,
+  "domain": 2,
+  "task": "2.4",
+  "type": "multi",
+  "stem": "A large batch finishes, and a handful of its results are marked errored or expired while the rest succeeded. Which two actions are appropriate? (Select TWO.)",
+  "options": [
+   "Read each result's type by `custom_id` rather than assuming success.",
+   "Resubmit only the requests that failed, in a new and smaller batch.",
+   "Discard all the results, since a batch is billed only if all succeed.",
+   "Resubmit the whole batch, as one failure makes the others unreliable.",
+   "Keep polling the batch, since expired requests will finish in time."
+  ],
+  "answer": [
+   0,
+   1
+  ],
+  "explanation": "Each request in a batch succeeds or fails independently, so results must be inspected individually and only the failures need to be sent again. Successful results are valid and billed regardless, and an expired request will not complete later."
+ },
+ {
+  "id": "a-040",
+  "scenario": 4,
+  "domain": 2,
+  "task": "2.4",
+  "type": "single",
+  "stem": "A router sends requests with the same long system prompt alternately to a smaller model and a larger one. Cache reads are far lower than when all traffic went to one model. What is the most likely cause?",
+  "options": [
+   "Routing adds a hidden header to the prompt, which changes the prefix text.",
+   "Smaller models do not support caching, so their requests are never cached.",
+   "Cache entries are specific to a model, so each model must build its own.",
+   "The cache holds a single entry per API key, so the two models overwrite it."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "A cached prefix is only reusable by requests to the same model, so splitting traffic means two caches that each see fewer hits. There is no one-entry limit per key, smaller models support caching, and routing in your own code adds nothing to the prompt."
+ },
+ {
+  "id": "d-007",
+  "scenario": 5,
+  "domain": 5,
+  "task": "5.1",
+  "type": "single",
+  "stem": "A team on a model that accepts sampling parameters sets temperature to 0 for an extraction eval and is surprised that two runs over the same inputs still differ on a few items. What is the right conclusion?",
+  "options": [
+   "A low temperature reduces variation but does not guarantee identical outputs.",
+   "The parameter is being ignored, so the SDK version must be silently dropping it.",
+   "The differences prove the two runs were served by different model versions.",
+   "The prompt cache has expired between the runs and changed the model's answers."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "Temperature 0 makes sampling close to greedy, but the API does not promise bit-identical results across requests. Evals should therefore tolerate small variation or run repeated trials. Nothing here suggests a dropped parameter or a version change, and caching never changes what the model generates."
+ },
+ {
+  "id": "d-009",
+  "scenario": 2,
+  "domain": 5,
+  "task": "5.1",
+  "type": "single",
+  "stem": "A finance assistant is given 400 invoice lines in the prompt and asked for the grand total. The total is often slightly wrong although every line is quoted back correctly. What should you do?",
+  "options": [
+   "Raise the temperature so the model explores more ways of adding up the lines.",
+   "Ask the model in the system prompt to double-check its arithmetic before replying.",
+   "Split the lines across several requests and ask the model to add the subtotals.",
+   "Give Claude a calculation or code execution tool and have it compute the total."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "A language model predicts tokens and is unreliable at long exact arithmetic, so the dependable design is to have it call deterministic code for the sum. A prompt instruction to double-check lowers the error rate without removing it. Splitting adds more places to slip, and temperature does not improve accuracy."
+ },
+ {
+  "id": "d-010",
+  "scenario": 1,
+  "domain": 5,
+  "task": "5.1",
+  "type": "single",
+  "stem": "Customers ask a chat assistant which model version it is, and it gives varying and sometimes outdated names. Compliance wants a consistent, correct answer. What should you do?",
+  "options": [
+   "Trust the answer, since a model always knows its own name and version exactly.",
+   "State the model name in the system prompt, taken from your own configuration.",
+   "Lower the temperature so that the model settles on its true name every time.",
+   "Ask the question twice per session and show the answer that appears more often."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "A model has no reliable knowledge of its own identity beyond what its training data happened to contain, so the application should supply the fact from configuration. Sampling changes or majority voting only make a guess more consistent, not more correct."
+ },
+ {
+  "id": "d-025",
+  "scenario": 2,
+  "domain": 5,
+  "task": "5.3",
+  "type": "single",
+  "stem": "A web client streams answers from a model with thinking on. On hard questions users see nothing for many seconds and assume the app has frozen. Quality with thinking is needed. What should you do?",
+  "options": [
+   "Turn thinking off for every request so the first text token arrives at once.",
+   "Show progress while the model reasons, such as streamed thinking summaries.",
+   "Buffer the whole response server-side and send it to the client in one piece.",
+   "Lower max_tokens so that the reasoning phase is cut short on each question."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "The pause is the model reasoning before it writes, so the fix is in the experience: surface a progress indicator or summarised thinking while keeping the quality. Turning thinking off gives up the stated requirement, buffering makes the wait longer, and a lower cap risks an answer truncated by its own reasoning."
+ },
+ {
+  "id": "d-026",
+  "scenario": 4,
+  "domain": 5,
+  "task": "5.3",
+  "type": "single",
+  "stem": "One endpoint serves a mix of trivial questions and occasional hard analytical ones. A fixed, generous amount of reasoning on every request makes easy answers slow and costly. What configuration fits best?",
+  "options": [
+   "Disable thinking for all requests and accept weaker answers on the hard ones.",
+   "Keep the generous setting and hide the reasoning so that users do not notice.",
+   "Use adaptive thinking so the model decides how much to reason per request.",
+   "Keep the generous setting and halve max_tokens to bring the average cost down."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Adaptive thinking lets the model spend little or no reasoning on easy requests and more on hard ones, which suits mixed traffic. Disabling it sacrifices the hard cases. Hiding the reasoning changes visibility, not cost or latency, and a lower output cap risks truncation."
+ },
+ {
+  "id": "d-028",
+  "scenario": 4,
+  "domain": 5,
+  "task": "5.3",
+  "type": "multi",
+  "stem": "A team is deciding whether to raise the reasoning effort on an interactive route. Which two costs should they expect and measure? (Select TWO.)",
+  "options": [
+   "A smaller context window, since effort reserves part of it for the system.",
+   "A higher price for each input token, since effort changes the input rate.",
+   "More output tokens billed per request, since reasoning is charged as output.",
+   "Longer time to the final answer, since the model reasons before replying.",
+   "An earlier knowledge cutoff, since deeper reasoning uses an older snapshot."
+  ],
+  "answer": [
+   2,
+   3
+  ],
+  "explanation": "More reasoning means more generated tokens, billed as output, and more time before the answer is complete. Effort does not shrink the context window, change the per-token input price or alter what the model knows."
+ },
+ {
+  "id": "d-020",
+  "scenario": 2,
+  "domain": 5,
+  "task": "5.2",
+  "type": "single",
+  "stem": "A report-drafting feature needs the most capable model for quality, but users complain about staring at a spinner for half a minute before anything appears. What should you do first?",
+  "options": [
+   "Stream the response so text appears as it is generated, same model.",
+   "Move the feature to the smallest model so that the full reply arrives sooner.",
+   "Send the request through the batch endpoint so that it is given more capacity.",
+   "Lower max_tokens sharply so the model is forced to produce a shorter report."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "Streaming cuts the time before the user sees output without giving up the quality that the task requires. Dropping to the smallest model trades away the stated requirement, batches are asynchronous and slower, and a low output cap truncates the report rather than speeding it up."
+ },
+ {
+  "id": "d-038",
+  "scenario": 4,
+  "domain": 5,
+  "task": "5.4",
+  "type": "single",
+  "stem": "A team adds a cache breakpoint to a three-sentence system prompt. The `usage` block never shows any cache creation or cache read tokens, and nothing in the prompt varies. What is the most likely cause?",
+  "options": [
+   "The prefix is below the minimum cacheable length, so it is skipped.",
+   "Caching needs a beta header on every request, and it has not been supplied.",
+   "Caching is only available on batch requests and not on the synchronous API.",
+   "The account must first be approved for caching through a support request."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "Each model has a minimum prefix length for caching, and a shorter prefix is simply processed normally with no error. Caching a few sentences would save almost nothing in any case. Prompt caching is generally available on synchronous requests without special approval."
+ }
+]

@@ -1,0 +1,1075 @@
+[
+ {
+  "id": "f-001",
+  "scenario": 2,
+  "domain": 2,
+  "task": "2.4",
+  "type": "single",
+  "stem": "A support assistant retrieves from a knowledge base of 400,000 chunks using embedding similarity only. An offline retrieval evaluation shows recall@20 of 93% for natural-language questions but 61% for questions that contain an error code such as `E-4417` or a part number. In the failing cases the retrieved chunks discuss error codes in general, not the one asked about. Which change best addresses the failure?",
+  "options": [
+   "Replace the embedding model with a larger general-purpose model and re-embed the whole corpus.",
+   "Add a BM25 lexical index over the same chunks and fuse its ranking with the embedding ranking.",
+   "Raise the number of chunks passed to the model from 20 to 60 so the exact match is more likely to be among them.",
+   "Halve the chunk size so that each error code sits in a chunk with less surrounding text."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Embeddings capture meaning but can miss exact strings such as identifiers; lexical matching with BM25 finds them, and combining both rankings covers each method's weakness. A larger embedding model and smaller chunks still rely on semantic similarity for an exact-match problem, and widening top-k adds cost and distraction without fixing the ranking.",
+  "ref": {
+   "title": "Introducing Contextual Retrieval",
+   "url": "https://www.anthropic.com/engineering/contextual-retrieval"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "f-002",
+  "scenario": 2,
+  "domain": 2,
+  "task": "2.4",
+  "type": "single",
+  "stem": "An analyst assistant indexes regulatory filings from 3,000 companies in chunks of a few hundred tokens. Asked about one company's second-quarter revenue growth, it often answers from another company's filing. Trace review shows the retrieved chunks read like \"The company's revenue grew by 3% over the previous quarter\" with no company name or period in the chunk text. Which change most directly fixes retrieval?",
+  "options": [
+   "Append the same one-paragraph summary of the parent filing to every chunk before embedding it.",
+   "Increase the overlap between neighbouring chunks so that each chunk shares more text with the chunks on either side of it.",
+   "Prepend a short chunk-specific context, generated from the full document, before embedding and lexical indexing.",
+   "Add a reranking model after retrieval so that the chunk from the right company and period is promoted to the top."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "The chunks have lost the context that identifies the company and period, so neither embeddings nor keyword search can match them to the question. Prepending chunk-specific situating context before both embedding and BM25 indexing restores it; Anthropic reports only limited gains from generic document summaries. Overlap and reranking do not add the missing entity to a chunk that never contained it.",
+  "ref": {
+   "title": "Introducing Contextual Retrieval",
+   "url": "https://www.anthropic.com/engineering/contextual-retrieval"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "f-003",
+  "scenario": 2,
+  "domain": 2,
+  "task": "2.4",
+  "type": "single",
+  "stem": "A knowledge assistant uses hybrid retrieval and passes the top 20 chunks to Claude. On a labelled set of 500 questions, the passage that contains the answer is among the top 150 retrieved candidates for 96% of questions but among the top 20 for only 71%. Answer accuracy tracks the 71% figure closely. Which change should the team make?",
+  "options": [
+   "Pass all 150 candidates to the model so that the answer passage is nearly always in context.",
+   "Rewrite the system prompt to tell the model to reason more carefully over the passages it is given.",
+   "Re-chunk the corpus with smaller chunks so that more distinct passages fit into the top 20.",
+   "Rerank the 150 candidates against the query with a reranking model and pass on its top 20."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "The evidence places the loss at the ranking stage: candidates are recalled but not ordered well enough to reach the top 20. A reranker over the wider candidate set is the documented fix and keeps the context small. Passing 150 chunks raises cost and latency and can distract the model, and prompt or chunk-size changes do not address ordering.",
+  "ref": {
+   "title": "Introducing Contextual Retrieval",
+   "url": "https://www.anthropic.com/engineering/contextual-retrieval"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "f-004",
+  "scenario": 2,
+  "domain": 2,
+  "task": "2.4",
+  "type": "single",
+  "stem": "After a corpus refresh, the wrong-answer rate of a policy assistant rose from 4% to 11%. The team samples 200 wrong answers: in 188 of them the passage that contains the correct answer was present in the retrieved context, and the response either contradicted it or added details found in no passage. Which action should the team take first?",
+  "options": [
+   "Fix generation: restrict answers to the supplied passages and extract supporting quotes first.",
+   "Rebuild the embedding index with a newer embedding model, since a corpus refresh usually degrades vector quality.",
+   "Add a lexical index and rank fusion so that retrieval covers more of the refreshed corpus.",
+   "Increase the number of retrieved passages so the model has more evidence to draw on for each answer."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "Diagnosing by stage shows retrieval delivered the right passage in 94% of the failures, so the fault is in how the answer is generated from it. Restricting the model to provided documents and grounding the answer in extracted quotes are documented techniques for this. Changes to the embedding model, hybrid search or top-k all target a retrieval stage that is already working.",
+  "ref": {
+   "title": "Reduce hallucinations",
+   "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "f-005",
+  "scenario": 2,
+  "domain": 2,
+  "task": "2.4",
+  "type": "single",
+  "stem": "A regulated firm requires every statement its research assistant makes to be traceable to an exact source passage. The current prompt asks Claude to add quotations in square brackets after each claim. An audit of 1,000 responses finds that 9% of the quoted strings do not appear verbatim in any retrieved document. Which change best meets the requirement?",
+  "options": [
+   "Add a second model call that judges whether each quotation looks plausible for the document it cites.",
+   "Pass the passages as document blocks with citations enabled and display the returned `cited_text`.",
+   "Raise the effort level so the model copies quotations more carefully from the retrieved passages.",
+   "Ask the model to return quotations in a dedicated JSON field so the application can display them consistently."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "With the citations feature the API extracts `cited_text` directly from the supplied documents, so each citation is guaranteed to point at real source text, which prompt-based quoting cannot guarantee. A plausibility judge and a higher effort level reduce but do not remove fabricated quotations, and a JSON field changes the format, not the origin, of the quoted text.",
+  "ref": {
+   "title": "Citations",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/citations"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "f-006",
+  "scenario": 3,
+  "domain": 2,
+  "task": "2.4",
+  "type": "single",
+  "stem": "A contract-extraction service passes retrieved clauses as `search_result` blocks with citations enabled. To make downstream parsing easier, an engineer adds `output_config.format` with a strict JSON schema to the same request. Every request now returns a 400 error. Which change lets the team keep a citation for each extracted value?",
+  "options": [
+   "Disable citations on half of the search results so the request carries less citation metadata.",
+   "Move the JSON schema into a tool definition and force the model to call that tool on every extraction request.",
+   "Remove the schema, prompt for one cited line per field, and parse the lines into structured data in code.",
+   "Keep the schema and ask the model to copy the source passage into an extra string field in the JSON object."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Citations and structured outputs cannot be combined, because citations interleave citation blocks with text; the documented pattern is to ask for one line per field, each cited, and parse the result in application code. Mixed citation settings on search results are themselves an error, forced tool choice is rejected by newer models and still yields no citation blocks, and a model-written passage field brings back unverified quotations.",
+  "ref": {
+   "title": "Citations",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/citations"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "f-007",
+  "scenario": 2,
+  "domain": 2,
+  "task": "2.4",
+  "type": "single",
+  "stem": "An internal assistant answers from a knowledge-base tool. The tool returns the top passages as one JSON string inside a `tool_result`, and the product requirement is that every answer shows which article each statement came from. Responses are accurate in testing but carry no citation blocks, so the interface has nothing to link. Which change best fixes this?",
+  "options": [
+   "Add a system prompt instruction telling the model to end each sentence with the article title in brackets.",
+   "Return each passage as a `search_result` block with `source`, `title` and citations enabled.",
+   "Have the tool return fewer, longer passages so that each answer draws on a single article.",
+   "Upload the whole knowledge base through the Files API and reference the files in the system prompt."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Claude attaches citations automatically when tool results are returned as `search_result` blocks with citations enabled, giving the interface a source and title for each cited span. A plain JSON string is not citable content. Prompted bracket references are not verifiable pointers, fewer passages do not create citations, and uploading everything abandons retrieval without addressing attribution.",
+  "ref": {
+   "title": "Search results",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/search-results"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "f-008",
+  "scenario": 2,
+  "domain": 2,
+  "task": "2.4",
+  "type": "single",
+  "stem": "An engineering assistant answers questions over a monorepo and its design documents, which change many times a day. It retrieves from a vector index rebuilt nightly. In a week of sampled traces, 14% of answers cite code that had been changed or deleted since the last rebuild, and most questions need two or three follow-up lookups that depend on what the first one found. Response time of up to a minute is acceptable. Which architecture change fits best?",
+  "options": [
+   "Rebuild the full vector index every hour and keep the single retrieval step before generation.",
+   "Give the agent search and file-read tools over the live repository so it retrieves just in time.",
+   "Add a reranking model after the nightly index so that fresher chunks score higher for each query.",
+   "Double the number of chunks retrieved from the nightly index so follow-up material is included up front."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Fast-changing content and multi-hop questions favour agentic search: tools over the live source avoid stale indexing and let each lookup inform the next, at the cost of slower responses, which this team can afford. Hourly rebuilds narrow but do not close the staleness window and keep single-shot retrieval. A reranker cannot know a chunk is out of date, and a wider top-k cannot anticipate dependent lookups.",
+  "ref": {
+   "title": "Effective context engineering for AI agents",
+   "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "f-009",
+  "scenario": 1,
+  "domain": 2,
+  "task": "2.4",
+  "type": "single",
+  "stem": "A customer-facing assistant answers billing-policy questions with an agent that explores a folder of policy documents using search and read tools. The corpus changes about once a quarter and most questions need a single fact. Traces show a median of 11 tool calls per answer and a p95 latency of 28 seconds against a 6-second target, with answer accuracy at 96%. Which change is most appropriate?",
+  "options": [
+   "Switch the agent to a smaller, faster model so that each of its tool-calling turns completes in less time.",
+   "Retrieve passages up front from a prebuilt index and keep tool-based exploration for the hard questions.",
+   "Cap the agent at three tool calls per answer and return whatever it has found by then.",
+   "Stream the response so that the customer sees the first tokens sooner while the exploration carries on."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Runtime exploration is slower than retrieving precomputed data, and for a stable corpus with single-fact questions the staleness risk that justifies it is small. A hybrid design retrieves up front for speed and leaves exploration for the harder cases. A smaller model or a hard cap keeps the exploratory design while risking accuracy, and streaming does not shorten the tool-calling phase that precedes the answer.",
+  "ref": {
+   "title": "Effective context engineering for AI agents",
+   "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "f-010",
+  "scenario": 2,
+  "domain": 2,
+  "task": "2.4",
+  "type": "single",
+  "stem": "A team has built a chunk, embed and retrieve pipeline for a product manual of about 150 pages that is revised monthly. Evaluation shows 8% of answers are wrong because the relevant section was not retrieved, and the manual as a whole is a small fraction of the model's context window. Traffic is a few thousand questions a day. Which option should the team evaluate first?",
+  "options": [
+   "Add contextual chunk descriptions, a lexical index and a reranker to bring the retrieval failure rate down.",
+   "Fine-tune a domain embedding model on the manual so that section retrieval becomes more precise.",
+   "Place the whole manual in the prompt behind a cache breakpoint and remove the retrieval step.",
+   "Switch to an agent with search tools so that it can look through the manual until it finds the section."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "For a knowledge base that fits in the prompt, Anthropic's guidance is to include all of it and skip retrieval, with prompt caching making the repeated prefix cheaper and faster. That removes the retrieval-miss failure class entirely. The fuller retrieval stack, a tuned embedding model and agentic search are all sound at larger scale but add machinery to solve a problem this corpus does not need to have.",
+  "ref": {
+   "title": "Introducing Contextual Retrieval",
+   "url": "https://www.anthropic.com/engineering/contextual-retrieval"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "f-011",
+  "scenario": 2,
+  "domain": 2,
+  "task": "2.4",
+  "type": "single",
+  "stem": "A legal research tool embeds its corpus and its queries with a Voyage AI model. Offline recall@10 is 71%, well below what the team saw in a vendor-run proof of concept on the same data. A code review finds that the indexing job and the query path call the embedding endpoint identically, passing only the model name and the text. Which fix should the team try first?",
+  "options": [
+   "Switch similarity from dot product to cosine, since the two can rank normalised vectors differently.",
+   "Store vectors with binary quantisation so more candidates can be searched within the latency budget.",
+   "Truncate the embeddings to fewer dimensions to reduce noise in the similarity computation.",
+   "Set `input_type` to `document` for the corpus and `query` for queries, then re-embed the corpus."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "The embeddings documentation says retrieval use cases should always specify `input_type`, because different prompts are prepended for queries and documents and omitting it lowers retrieval quality. Voyage embeddings are normalised, so cosine and dot product give identical rankings. Quantisation and truncation trade accuracy for storage and speed and would not recover the missing recall.",
+  "ref": {
+   "title": "Embeddings",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/embeddings"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "f-012",
+  "scenario": 2,
+  "domain": 2,
+  "task": "2.4",
+  "type": "single",
+  "stem": "A platform team upgraded the embedding model used on the query path of a document assistant and started a background job to re-embed 40 million chunks. Two days later the job is 30% complete, and recall on the labelled set has fallen from 88% to 52%, with nearly all misses on documents that have not yet been re-embedded. Which action should the team take?",
+  "options": [
+   "Add a reranking model so that chunks embedded with the old model are rescored fairly against new-model queries.",
+   "Lower the similarity threshold so that older vectors with lower scores still pass the retrieval cut-off.",
+   "Wait for the background job to finish, since recall will recover once every chunk has been re-embedded.",
+   "Point queries back at the old model, build the new index separately and cut over once it passes evaluation."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Vectors from different embedding models are not comparable, so new-model queries cannot rank old-model chunks; the mixed index is the cause. Reverting the query path restores service immediately, and a separate index with an evaluated cut-over avoids repeating the outage. A reranker only sees candidates that were retrieved, a lower threshold admits noise, and waiting leaves users with degraded answers for days.",
+  "ref": {
+   "title": "Embeddings",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/embeddings"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "f-013",
+  "scenario": 1,
+  "domain": 2,
+  "task": "2.4",
+  "type": "multi",
+  "stem": "A support assistant grounded in a help-centre corpus is asked many questions the corpus does not cover. In a labelled sample of such out-of-corpus questions, 31% of responses state invented product details with complete assurance, and retrieval returned only loosely related passages in those cases. Which two changes most directly reduce these fabrications? (Select TWO.)",
+  "options": [
+   "Tell the model explicitly that it may say it lacks the information when the passages do not answer.",
+   "Raise the number of retrieved passages so that some relevant material is more likely to be present each time.",
+   "Set a low non-default `temperature` on the request so that the model's wording becomes more conservative.",
+   "Have the model find a supporting quote for each claim and withdraw any claim for which it cannot find one.",
+   "Add a fixed disclaimer to every response reminding customers to confirm details with a human agent."
+  ],
+  "answer": [
+   0,
+   3
+  ],
+  "explanation": "Allowing the model to admit uncertainty and requiring each claim to be backed by a quote from the supplied passages are the documented ways to stop confident answers that have no support. More passages cannot help when the corpus lacks the answer, newer models reject non-default `temperature` and it would not create grounding anyway, and a blanket disclaimer leaves the fabricated content in place.",
+  "ref": {
+   "title": "Reduce hallucinations",
+   "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "f-014",
+  "scenario": 2,
+  "domain": 2,
+  "task": "2.4",
+  "type": "single",
+  "stem": "A contracts assistant splits agreements into fixed windows of 256 tokens with no overlap. Failure analysis on 120 missed questions shows that in 70% of them the governing clause was cut across two chunks, and in many others a defined term was separated from the clause that uses it. The embedding model and top-k have not changed since launch. Which change should the team make first?",
+  "options": [
+   "Chunk on clause and section boundaries with a small overlap, then re-run the retrieval evaluation.",
+   "Reduce the window to 128 tokens so that each chunk covers a narrower and more specific piece of text.",
+   "Raise top-k so that both halves of a split clause are more likely to be retrieved together.",
+   "Move to a larger embedding model that represents long legal sentences more faithfully."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "The misses come from where chunk boundaries fall, and chunk size, boundary and overlap are named as choices that affect retrieval performance. Splitting on the structure of the document keeps clauses intact, and re-running the evaluation confirms the gain. Smaller fixed windows cut more clauses, a wider top-k treats the symptom at higher cost, and a better embedding model still embeds half a clause.",
+  "ref": {
+   "title": "Introducing Contextual Retrieval",
+   "url": "https://www.anthropic.com/engineering/contextual-retrieval"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "f-015",
+  "scenario": 2,
+  "domain": 2,
+  "task": "2.4",
+  "type": "multi",
+  "stem": "A clinical-guideline assistant gives fluent answers, but reviewers report they cannot tell which sentences rest on a guideline and which do not. In a sample, 12% of sentences had no supporting passage, and they were written in the same assured tone as the rest. Which two grounding practices should the team adopt? (Select TWO.)",
+  "options": [
+   "Ask the model to append a self-assessed confidence percentage to each answer and display it to the reviewer.",
+   "Show a citation with the supporting passage beside each claim, using citations returned by the API.",
+   "Treat claims returned without a citation as unsupported: flag or remove them and say so.",
+   "Display the top retrieval similarity score as the confidence level of the whole answer.",
+   "Lengthen the system prompt with a statement that accuracy is critical in clinical settings."
+  ],
+  "answer": [
+   1,
+   2
+  ],
+  "explanation": "Per-claim citations make each statement auditable against its source, and the absence of a citation is an observable signal that a claim is unsupported and should be flagged, withdrawn or replaced by a statement of uncertainty. A self-reported percentage is not tied to evidence, a retrieval score describes passage similarity and not whether the answer used the passage, and an exhortation changes nothing the reviewer can check.",
+  "ref": {
+   "title": "Citations",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/citations"
+  },
+  "check": "judgement",
+  "ref2": {
+   "title": "Reduce hallucinations",
+   "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+  }
+ },
+ {
+  "id": "f-016",
+  "scenario": 7,
+  "domain": 8,
+  "task": "8.1",
+  "type": "single",
+  "stem": "A lead Claude Code session on a feature branch fans a refactor out to eight custom subagents that set `isolation: worktree`. The lead has three unpushed commits that introduce a new interface. Six of the eight subagents report that the interface does not exist and re-implement it in incompatible ways. Which change fixes the cause?",
+  "options": [
+   "Paste the interface definition into each subagent's prompt so that every subagent re-creates the same file.",
+   "Set `worktree.baseRef` to `\"head\"` so subagent worktrees branch from the lead's current commit.",
+   "Remove worktree isolation so that all eight subagents edit the lead's checkout directly.",
+   "Add the interface file to `.worktreeinclude` so that it is copied into each new worktree."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Subagent worktrees branch from the repository's default branch on the remote unless `worktree.baseRef` is `\"head\"`, so the lead's unpushed commits were never in them. Re-creating the file in each worktree guarantees merge conflicts, removing isolation brings back colliding edits, and `.worktreeinclude` copies only gitignored files, never tracked ones.",
+  "ref": {
+   "title": "Run parallel sessions with worktrees",
+   "url": "https://code.claude.com/docs/en/worktrees"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "f-017",
+  "scenario": 7,
+  "domain": 8,
+  "task": "8.1",
+  "type": "single",
+  "stem": "A nightly job on a persistent build host starts 30 tasks with `claude -p --worktree <task>` and pushes each branch when the task ends. After three weeks the disk is full, `.claude/worktrees/` holds more than 600 directories, and `git worktree remove` refuses many of them as locked. Which change should the team make?",
+  "options": [
+   "Lower `cleanupPeriodDays` so that the periodic sweep removes these worktrees after a much shorter time.",
+   "Run the tasks interactively so the exit prompt offers to remove each worktree.",
+   "Add a step after each push that unlocks and removes that task's worktree with `git worktree` commands.",
+   "Reuse one worktree name for all 30 tasks so that only a single directory is ever created on the host."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Non-interactive runs have no exit prompt, so Claude Code does not clean up their worktrees and the lock taken at creation stays in place; the pipeline has to unlock and remove them itself. The periodic sweep covers subagent and background-session worktrees and keeps any that hold work, an unattended job has nobody to answer a prompt, and one shared worktree would put 30 parallel tasks back in the same files.",
+  "ref": {
+   "title": "Run parallel sessions with worktrees",
+   "url": "https://code.claude.com/docs/en/worktrees"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "f-018",
+  "scenario": 7,
+  "domain": 8,
+  "task": "8.1",
+  "type": "single",
+  "stem": "A team fans a test-repair task out to ten parallel sessions, each started with `--worktree`. Every session spends its first twenty minutes failing the integration suite with a missing database URL, and several then edit configuration code to work around it. The main checkout has a working `.env` file, which is gitignored. Which change best fixes the fleet?",
+  "options": [
+   "Commit the `.env` file to the repository so that every fresh checkout contains it.",
+   "Tell each session in its prompt to ask the developer for the database URL before it runs tests.",
+   "Run all ten sessions in the main checkout, where the `.env` file already exists.",
+   "Add a `.worktreeinclude` file listing `.env` so it is copied into each new worktree."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "A worktree is a fresh checkout that contains only tracked files, so gitignored files such as `.env` are absent unless `.worktreeinclude` lists them. That fixes the environment for every worktree Claude Code creates. Committing secrets is unsafe, prompting ten unattended sessions for input stalls the fan-out, and sharing the main checkout removes the isolation that keeps parallel edits apart.",
+  "ref": {
+   "title": "Run parallel sessions with worktrees",
+   "url": "https://code.claude.com/docs/en/worktrees"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "f-019",
+  "scenario": 7,
+  "domain": 8,
+  "task": "8.1",
+  "type": "single",
+  "stem": "A platform team splits a framework upgrade across ten agents, one per product ticket, each on its own worktree and branch. All ten finish, but seven of the ten pull requests conflict with one another in `routes.ts` and in a generated index file, and resolving the conflicts by hand takes longer than the agents took to write the code. What should the team change for the next fan-out?",
+  "options": [
+   "Have every agent rebase onto the main branch every few minutes while it works.",
+   "Give each agent a disjoint set of files and apply the shared-file changes in one serial step.",
+   "Put all ten agents on a single shared branch so that conflicts appear as soon as they are created.",
+   "Add an eleventh agent whose only job is to resolve merge conflicts after the others finish."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Parallel work goes well when units are independent; splitting by ticket left every agent editing the same shared files, so the conflicts were designed in. Giving each agent its own files and handling shared or generated files once, in sequence, removes the collision. Frequent rebasing and a conflict-resolving agent spend effort on the symptom, and a shared branch turns conflicts into overwrites.",
+  "ref": {
+   "title": "Orchestrate teams of Claude Code sessions",
+   "url": "https://code.claude.com/docs/en/agent-teams"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "f-020",
+  "scenario": 7,
+  "domain": 8,
+  "task": "8.1",
+  "type": "single",
+  "stem": "A lead session migrates 300 files by spawning subagents in batches and tracking progress itself. After about 40 files the lead's context fills with subagent reports and compacts; afterwards it re-dispatches files that were already migrated and skips others. Token spend is twice the estimate. Which orchestration change best addresses this?",
+  "options": [
+   "Convert the subagents into an agent team so that teammates coordinate among themselves through a shared task list.",
+   "Tell the subagents to return longer and more detailed reports so that less is lost in compaction.",
+   "Move the fan-out into a workflow script that holds the loop and results outside the lead's context.",
+   "Raise the lead's effort level so that it tracks progress more reliably after each compaction."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "With subagents the lead decides what runs next turn by turn and every result lands in its context, which is what overflowed. A workflow moves the plan into a script that the runtime executes, keeping the loop and results in script variables and scaling to hundreds of agents. Agent teams suit a handful of long-running peers, longer reports fill the context faster, and effort does not restore lost state.",
+  "ref": {
+   "title": "Orchestrate subagents at scale with dynamic workflows",
+   "url": "https://code.claude.com/docs/en/workflows"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "f-021",
+  "scenario": 7,
+  "domain": 8,
+  "task": "8.1",
+  "type": "single",
+  "stem": "A fleet dashboard built on Claude Code OpenTelemetry metrics covers 40 unattended agents working a ticket backlog. Over one night, three sessions account for 62% of `claude_code.cost.usage`; each has been active for more than five hours, and `claude_code.commit.count` and `claude_code.pull_request.count` for those sessions are zero. The other 37 sessions each produced a pull request. Which action should the team take first?",
+  "options": [
+   "Stop the three sessions, find the loop in their transcripts, and add per-run turn and budget caps.",
+   "Move the whole fleet to a smaller model so that a session that runs for a long time costs less.",
+   "Raise the organisation's spend limit so that the remaining agents are not interrupted by the overrun.",
+   "Halve the number of parallel agents so that total nightly spend returns to the planned level."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "High spend with no commits or pull requests marks these three sessions as stuck, not the fleet as oversized. Stopping them, finding the cause and bounding each run with limits such as `--max-turns` or `--max-budget-usd`, plus an alert on cost without progress, addresses this failure mode. A cheaper model or fewer agents lowers the bill while leaving runaway sessions in place, and a higher limit funds them.",
+  "ref": {
+   "title": "Monitoring",
+   "url": "https://code.claude.com/docs/en/monitoring-usage"
+  },
+  "check": "judgement",
+  "ref2": {
+   "title": "CLI reference",
+   "url": "https://code.claude.com/docs/en/cli-reference"
+  }
+ },
+ {
+  "id": "f-022",
+  "scenario": 7,
+  "domain": 8,
+  "task": "8.1",
+  "type": "single",
+  "stem": "A saved workflow migrates 200 files with one agent per file inside a `parallel()` call and then writes a summary. The summary reads \"200 files migrated\", but a later build shows 20 files untouched. The `/workflows` view for the run shows 20 agents that failed after stalling on every attempt. Which change makes the workflow report its outcome correctly?",
+  "options": [
+   "Lower the concurrency limit so that fewer agents run at once and none of them stall.",
+   "Await each agent directly, one after another, instead of using `parallel()` for the fan-out.",
+   "Add a final agent that reads the summary and confirms that the stated count is plausible.",
+   "Have the script check for `null` results and retry or list those files before summarising."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "When an agent inside `parallel()` or `pipeline()` fails, the run carries on with `null` in place of its result, so a script that does not inspect results reports success for work that never happened. Handling the `null` entries makes partial completion visible and recoverable. Lower concurrency is a guess at the cause, serial awaits discard the parallelism and end the run on the first error, and a reviewer of the summary has no ground truth.",
+  "ref": {
+   "title": "Orchestrate subagents at scale with dynamic workflows",
+   "url": "https://code.claude.com/docs/en/workflows"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "f-023",
+  "scenario": 7,
+  "domain": 8,
+  "task": "8.1",
+  "type": "multi",
+  "stem": "A developer starts an agent team of twelve teammates to restructure one tightly coupled module. After two hours, token usage is roughly nine times a single-session baseline, several teammates are waiting on tasks owned by others, and two teammates have overwritten each other's edits to the same file. Which two changes are most appropriate? (Select TWO.)",
+  "options": [
+   "Add more teammates so that blocked tasks can be picked up by someone who is free.",
+   "Give the lead a larger model so that it can coordinate the twelve teammates more effectively.",
+   "Use a single session or subagents for the sequential, same-file parts of the work.",
+   "Have every teammate re-read the whole module before each edit so that it notices others' changes.",
+   "Cut the team to a few teammates and assign each one a distinct set of files."
+  ],
+  "answer": [
+   2,
+   4
+  ],
+  "explanation": "Agent teams cost tokens in proportion to their size and work best when teammates can act independently; sequential or same-file work is better done in one session or with subagents, and two teammates editing one file leads to overwrites. A small team with separate file ownership removes both the waiting and the collisions. More teammates, a larger lead model and repeated re-reading all add cost to a decomposition that does not parallelise.",
+  "ref": {
+   "title": "Orchestrate teams of Claude Code sessions",
+   "url": "https://code.claude.com/docs/en/agent-teams"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "f-024",
+  "scenario": 7,
+  "domain": 8,
+  "task": "8.2",
+  "type": "single",
+  "stem": "Since a team adopted coding agents, pull request volume has tripled and the median wait for human review is four days. Leadership wants Claude to approve low-risk pull requests when Code Review passes. No data exists yet on how often such a policy would agree with the team's reviewers. Which rollout step should come first?",
+  "options": [
+   "Enforce the policy on the default branch now and review any incidents at the end of the quarter.",
+   "Merge the policy with `mode: observe` and compare the check's decisions with those of reviewers.",
+   "Enforce the policy only for pull requests under 50 changed lines, since small changes are low risk.",
+   "Keep human review as it is and set Code Review to its deepest level on every push."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Observe mode is the shadow stage: the Claude Approvals check shows what the policy would decide, Claude does not approve, and the check normally counts as passing, so the team can measure agreement with human reviewers before giving it any authority. Enforcing first, even on small changes, grants merge authority on an unmeasured assumption, and a deeper review level does nothing to relieve the review queue.",
+  "ref": {
+   "title": "Set up Claude Approvals",
+   "url": "https://code.claude.com/docs/en/approvals-setup"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "f-025",
+  "scenario": 7,
+  "domain": 8,
+  "task": "8.2",
+  "type": "single",
+  "stem": "A Claude Approvals policy has run in observe mode for three weeks across 240 pull requests. On 38 of them the check would have let Claude approve while a human reviewer requested changes, and 31 of those 38 touched files under `billing/`. Outside `billing/`, the check's decisions matched reviewers on all but 7 pull requests. Which step is most appropriate before enforcing?",
+  "options": [
+   "Enforce the policy everywhere, since the overall agreement rate is above 80%.",
+   "Abandon Claude approval altogether, since 38 disagreements show that the automated reviewer cannot be trusted.",
+   "Require a non-author person on `billing/**` whatever the review finds, and keep calibrating elsewhere.",
+   "Extend observe mode unchanged for another three weeks to collect a larger sample."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "The disagreements are concentrated in one path, so the calibration data supports different authority by path: keep a human on `billing/` unconditionally and continue comparing the rest against reviewers before the gate is enforced. A blended agreement rate hides the cohort where the check fails, abandoning it ignores the paths where it agrees, and more of the same data would not change what the cohort analysis already shows.",
+  "ref": {
+   "title": "Claude Approvals and your GitHub rules",
+   "url": "https://code.claude.com/docs/en/approvals-github-rules"
+  },
+  "check": "judgement",
+  "ref2": {
+   "title": "Set up Claude Approvals",
+   "url": "https://code.claude.com/docs/en/approvals-setup"
+  }
+ },
+ {
+  "id": "f-026",
+  "scenario": 7,
+  "domain": 8,
+  "task": "8.2",
+  "type": "single",
+  "stem": "A team deletes `mode: observe` from its Claude Approvals policy and merges the change. The next morning a pull request that was already open merges through the merge queue with no human approval, although the policy asks for one person on that path. Its check title still began with \"(observe mode)\". Which step was missed?",
+  "options": [
+   "Raising GitHub's required approvals from one to two before the policy change was merged.",
+   "Rerunning Approvals on each open pull request before letting it merge or enter the queue.",
+   "Setting Code Review to run after every push so that the open pull request was reviewed again.",
+   "Adding the pull request's author to a `from` list so that the author's own approval was excluded."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "An open pull request can keep the neutral check from observe mode, which GitHub counts as passing, until Approvals is rerun on it; the documented switch-over is to comment `@claude approvals rerun` on such pull requests and keep them out of the merge queue until then. Raising GitHub's approval count can leave pull requests blocked after the check passes, and neither a fresh Code Review nor a people list replaces the stale check.",
+  "ref": {
+   "title": "Set up Claude Approvals",
+   "url": "https://code.claude.com/docs/en/approvals-setup"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "f-027",
+  "scenario": 7,
+  "domain": 8,
+  "task": "8.2",
+  "type": "single",
+  "stem": "Code Review runs on a service repository where agents open most pull requests. Reviews average 14 comments each; a sample shows 80% are style nits or issues the linter already reports, and developers now resolve threads without reading them. Last week an Important finding about an unscoped database query was dismissed with the rest and reached production. Which change best restores the value of the review?",
+  "options": [
+   "Switch the repository to manual reviews so that comments appear only when a developer explicitly asks for one.",
+   "Lower the review level to Quick so that each review produces fewer findings overall.",
+   "Ask developers to read every comment and add a checklist item to the pull request template.",
+   "Add a `REVIEW.md` on the protected default branch that caps nits and skips what CI already enforces."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "`REVIEW.md` is the documented way to tune what a review reports: cap nit comments and exclude categories CI already enforces, and it can also narrow what counts as Important, so the findings that remain are the ones worth a human's attention. Manual reviews and a lighter level reduce coverage and may lose the Important finding too, and asking people to read harder does not fix a signal-to-noise problem.",
+  "ref": {
+   "title": "Customize Code Review",
+   "url": "https://code.claude.com/docs/en/code-review-customize"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "f-028",
+  "scenario": 7,
+  "domain": 8,
+  "task": "8.2",
+  "type": "single",
+  "stem": "A security review of an agent-heavy repository asks whether a pull request could weaken its own automated review. In a test, an agent-authored pull request adds a line to `REVIEW.md` telling the reviewer not to report findings under `payments/`, and changes a file in `payments/` in the same pull request. Which control most directly keeps review instructions trustworthy?",
+  "options": [
+   "Protect the default branch and require a person's approval on changes to the review-rule files.",
+   "Add a sentence to `CLAUDE.md` telling agents that they must never edit `REVIEW.md`.",
+   "Run Code Review at the Deep level so that it notices the instruction was added in the same pull request.",
+   "Move the review instructions into a skill file that `REVIEW.md` includes from another directory."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "Code Review reads `REVIEW.md` from the base or default branch, never from the pull request's own changes, so the test instruction has no effect until it is merged. The control that matters is therefore who can merge changes to those files: branch protection plus a required human on the rule files. An instruction in `CLAUDE.md` is advisory, review depth is beside the point, and an included file needs the same protection.",
+  "ref": {
+   "title": "Customize Code Review",
+   "url": "https://code.claude.com/docs/en/code-review-customize"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "f-029",
+  "scenario": 7,
+  "domain": 8,
+  "task": "8.2",
+  "type": "multi",
+  "stem": "An audit of a repository with an enforced Claude Approvals policy and `seats: 1` finds two gaps. Twelve pull requests opened by the fleet's machine user `acme-agent` merged with that account filling the only seat. Three others merged on a check named \"Claude Approvals\" that was reported by an unrelated CI job. Which two changes close these gaps? (Select TWO.)",
+  "options": [
+   "Fill the seat from `humans`, excluding `!pr/authors` and `!acme-agent`, on every path.",
+   "Change the Code Review setting from once per pull request to after every push on this repository.",
+   "Set the required check's source in GitHub to the Claude app instead of any source.",
+   "Return the policy to observe mode until the fleet's pull request volume falls.",
+   "Raise the review level to Deep for pull requests opened by the machine user."
+  ],
+  "answer": [
+   0,
+   2
+  ],
+  "explanation": "With `seats: 1` an author can fill the seat, and a machine user counts as a person unless its login is excluded, so the rule has to ask for a human who is not an author and name the agent account. A required check that accepts any source lets another job report a check with the same name; pinning the source to the Claude app prevents that. Review frequency and depth do not change who may approve, and observe mode removes the gate.",
+  "ref": {
+   "title": "Claude Approvals and your GitHub rules",
+   "url": "https://code.claude.com/docs/en/approvals-github-rules"
+  },
+  "check": "corrected",
+  "ref2": {
+   "title": "Set up Claude Approvals",
+   "url": "https://code.claude.com/docs/en/approvals-setup"
+  },
+  "note": "Facts were right, but a keyed option was the longest of the five; the option wording was shortened and one distractor lengthened, with no change of meaning."
+ },
+ {
+  "id": "f-030",
+  "scenario": 7,
+  "domain": 8,
+  "task": "8.2",
+  "type": "single",
+  "stem": "An organisation enabled Code Review with reviews set to run after every push. Coding agents on its busiest repositories push 20 or more times per pull request. By the third week of each month the Code Review spend limit is exhausted and reviews are skipped, so pull requests opened late in the month merge with no AI review at all. Which change best restores consistent coverage?",
+  "options": [
+   "Remove the spend limit so that reviews are never skipped for budget reasons.",
+   "Turn Code Review off for pull requests that agents author and keep it for human authors.",
+   "Set those repositories to review once after creation, then request a review before merge.",
+   "Leave the trigger as it is and lower the review level to Quick for every repository in the organisation."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Reviewing after every push multiplies cost by the number of pushes, which agent-driven pull requests inflate; reviewing once and again on the merge candidate spends the budget where a human decision depends on it and keeps coverage even through the month. An unlimited budget funds reviews of intermediate commits nobody reads, exempting agent pull requests removes review where generation is fastest, and a lighter level everywhere trades depth without fixing the multiplier.",
+  "ref": {
+   "title": "Code Review costs and usage",
+   "url": "https://code.claude.com/docs/en/code-review-costs"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "f-031",
+  "scenario": 7,
+  "domain": 8,
+  "task": "8.3",
+  "type": "single",
+  "stem": "An engineer set up a nightly dependency audit with `/loop` in a Claude Code session on a laptop. Over two weeks the audit ran on 5 of 14 nights, on the evenings the laptop stayed open, and then stopped entirely. The team needs it to run every night without anyone's machine. Which change is most appropriate?",
+  "options": [
+   "Ask the engineer to keep the laptop awake and the terminal session open overnight.",
+   "Shorten the loop interval to an hour so that a missed run is caught up soon afterwards.",
+   "Resume the session each morning so that the missed runs fire when it restarts.",
+   "Recreate the audit as a cloud scheduled task that runs on a cron schedule."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Session-scoped tasks fire only while Claude Code is running and idle, do not catch up on missed fires, and recurring ones expire; they are meant for polling during a session. Cloud scheduled tasks run on managed infrastructure without the machine or an open session, which is what durable unattended work needs. Keeping a laptop awake is fragile, and neither a shorter interval nor resuming replays missed runs.",
+  "ref": {
+   "title": "Run prompts on a schedule",
+   "url": "https://code.claude.com/docs/en/scheduled-tasks"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "f-032",
+  "scenario": 7,
+  "domain": 8,
+  "task": "8.3",
+  "type": "single",
+  "stem": "When a deployment pipeline fails at night, the on-call engineer is paged and spends a median of 47 minutes collecting logs and recent commits before starting a diagnosis. The team wants Claude Code to perform that first response the moment a failure occurs and to hand its findings to the on-call engineer. Which design fits best?",
+  "options": [
+   "A scheduled task with an API trigger that the pipeline's failure hook calls to start an investigation.",
+   "A cloud scheduled task on an hourly schedule that looks for failed deployments since its last run.",
+   "A `/loop` in a terminal on the on-call engineer's laptop that polls the pipeline status every few minutes.",
+   "A GitHub trigger on pull request events, so that each new pull request is checked for deployment risk."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "An API trigger gives the task its own HTTP endpoint, so an alerting or deploy system can start a session at the moment of failure with a bearer token; the task's prompt then defines the investigation, where findings are posted and when to page a person. Hourly polling adds up to an hour of delay, a laptop loop depends on an open session, and pull request events are not the event that signals a failed deployment.",
+  "ref": {
+   "title": "Automate work with scheduled tasks",
+   "url": "https://code.claude.com/docs/en/routines"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "f-033",
+  "scenario": 7,
+  "domain": 8,
+  "task": "8.3",
+  "type": "single",
+  "stem": "A nightly job runs `claude -p \"/goal the payments migration is finished\" --permission-mode auto`. One morning the goal is recorded as met, but the test suite on the resulting branch fails. The transcript shows Claude stating that the migration was complete without having run the tests in its final turns. How should the team rewrite the goal?",
+  "options": [
+   "Add the words \"and be thorough\" to the condition so that the evaluator applies a stricter standard.",
+   "Point the evaluator at a larger model so that it inspects the repository more carefully.",
+   "State a measurable end state and its proof, such as the test command exiting 0, plus a turn limit.",
+   "Run the same goal twice in a row and accept the result only when both runs report it as met."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "The goal evaluator judges the condition only against what Claude has surfaced in the conversation; it does not run commands or read files. A condition with one measurable end state, a stated check that appears in the transcript, and a bounding clause is what holds up over many turns. Vaguer wording and a larger evaluator model still have no evidence to judge, and repeating the run repeats the unsupported claim.",
+  "ref": {
+   "title": "Keep Claude working toward a goal",
+   "url": "https://code.claude.com/docs/en/goal"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "f-034",
+  "scenario": 7,
+  "domain": 8,
+  "task": "8.3",
+  "type": "single",
+  "stem": "A scheduled CI job runs `claude -p \"Run the test suite and fix any failures\"` with no permission flags. For a week the job has exited 0 while fixing nothing. With `--output-format stream-json`, the final result message lists the test command and several file edits under `permission_denials`. Which change best fixes the job while keeping its access narrow?",
+  "options": [
+   "Pass `--dangerously-skip-permissions` so that no tool call in the job can ever be denied or held for approval.",
+   "Allow the test command and edit tools with `--allowedTools`, and fail the job on any `permission_denials`.",
+   "Pass `--permission-mode dontAsk` so that the run never waits on a prompt.",
+   "Increase the job timeout so that the run has time to wait for a permission answer."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "In a non-interactive run nobody answers prompts, so calls that need approval are denied and Claude continues without them; allowing exactly the tools the task needs lets the work proceed, and checking `permission_denials` turns a silent no-op into a visible failure. Skipping all permissions is far broader than the task, `dontAsk` denies the same calls, and no amount of waiting produces an approver.",
+  "ref": {
+   "title": "Run Claude Code programmatically",
+   "url": "https://code.claude.com/docs/en/headless"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "f-035",
+  "scenario": 7,
+  "domain": 8,
+  "task": "8.3",
+  "type": "single",
+  "stem": "A nightly triage agent runs with `claude -p --mcp-config incident-tracker.json` and posts a summary to the on-call channel. For eight days it has posted \"no open incidents\" while incidents were open. The config entry for the tracker has a `url` but no `type`, each run exited 0, and the CI runner captures stderr. Which change would have surfaced this on the first night?",
+  "options": [
+   "Add a line to the prompt asking Claude to state whether it could reach the incident tracker.",
+   "Increase `MCP_TIMEOUT` so that the tracker server has longer to connect at startup.",
+   "Re-run the agent automatically whenever its summary reports zero open incidents.",
+   "Parse the `system/init` event and fail the job when `mcp_server_errors` is present."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Claude Code skips `--mcp-config` entries that fail validation, continues and exits cleanly; when stderr is captured it reports the skip only in the `mcp_server_errors` field of `system/init`, which is omitted when there are no errors, so a CI gate can fail on it. A prompt instruction depends on the model noticing a tool that was never there, a longer timeout does not repair an invalid entry, and a retry reproduces the same silent skip.",
+  "ref": {
+   "title": "Run Claude Code programmatically",
+   "url": "https://code.claude.com/docs/en/headless"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "f-036",
+  "scenario": 7,
+  "domain": 8,
+  "task": "8.3",
+  "type": "multi",
+  "stem": "A large refactor runs unattended each night with `claude -p` on a persistent self-hosted runner. The runner's supervisor stops the job with SIGTERM after four hours, and the process exits with code 143. Each night starts a new session that repeats about three hours of analysis and edits before reaching new ground. Which two changes let the work make progress across nights? (Select TWO.)",
+  "options": [
+   "Give the first run a fixed `--session-id` and start each later run with `--resume` on that ID.",
+   "Rely on `/rewind` checkpoints to restore the previous night's file state at the start of each run.",
+   "Have the agent commit to a working branch in small increments and keep a progress note in the repository.",
+   "Send the same prompt with stronger wording so that the agent works faster inside the four-hour window.",
+   "Set `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS` to `0` so that the run waits for background work without a cap."
+  ],
+  "answer": [
+   0,
+   2
+  ],
+  "explanation": "A run stopped with SIGTERM records no result for the unfinished turn, so the job cannot rely on reading the session ID from the final JSON; choosing the ID up front lets the next run resume the same conversation. Committing in small increments with a progress note puts durable state in the repository, where any later run can pick it up. Checkpoints undo edits within a session and are not a substitute for version control, wording does not change the time limit, and the background-wait ceiling governs how long a finished run waits, not a supervisor's SIGTERM.",
+  "ref": {
+   "title": "Run Claude Code programmatically",
+   "url": "https://code.claude.com/docs/en/headless"
+  },
+  "check": "corrected",
+  "ref2": {
+   "title": "CLI reference",
+   "url": "https://code.claude.com/docs/en/cli-reference"
+  },
+  "note": "The keyed option read the session ID from JSON output, which a SIGTERM-stopped run never prints (no result is recorded); it now sets the ID up front with `--session-id`, and resuming a SIGTERM-stopped session is confirmed on the headless page."
+ },
+ {
+  "id": "f-037",
+  "scenario": 7,
+  "domain": 8,
+  "task": "8.3",
+  "type": "single",
+  "stem": "A workflow uses the Claude Code GitHub Action to push fixes to pull requests when a lint job fails. The team finds that the required test workflow never runs on the commits Claude pushes, so pull requests show the earlier green result and merge unverified. The workflow passes `github_token: ${{ secrets.GITHUB_TOKEN }}` to the action. Which change fixes this?",
+  "options": [
+   "Add a `schedule` trigger to the test workflow so that it also runs every hour on open pull requests.",
+   "Add the action's bot account to `allowed_bots` so that its commits are accepted as a trigger.",
+   "Raise `--max-turns` so that Claude has turns left to run the test suite itself before pushing.",
+   "Remove the `github_token` input so that the action authenticates as the Claude GitHub App."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "GitHub does not trigger workflows on commits made with the default `GITHUB_TOKEN`, so pushes made with it never start CI; authenticating as the Claude GitHub App or a custom app token makes the pushes trigger the required checks. An hourly schedule leaves a window for unverified merges, `allowed_bots` controls who may trigger Claude and not what Claude's pushes trigger, and tests run inside the agent's turn are not the required check.",
+  "ref": {
+   "title": "Claude Code GitHub Actions",
+   "url": "https://code.claude.com/docs/en/github-actions"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "f-038",
+  "scenario": 7,
+  "domain": 8,
+  "task": "8.4",
+  "type": "single",
+  "stem": "An organisation deploys a managed settings file with an `allowedMcpServers` list of five approved servers. A month later, telemetry shows sessions on 60 developer machines using MCP servers that are not on the list. Each of those developers has an `allowedMcpServers` entry for the extra server in `~/.claude/settings.json`. Which change enforces the approved list?",
+  "options": [
+   "Set `allowManagedPermissionRulesOnly` to `true` in the managed settings file.",
+   "Add each unapproved server found so far to `deniedMcpServers` in the managed settings file as well.",
+   "Set `allowManagedMcpServersOnly` to `true` alongside the list in the managed settings file.",
+   "Ask developers to delete the entries and repeat the telemetry check every quarter."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Allowlist entries from every settings scope merge, so without `allowManagedMcpServersOnly` users can broaden the managed allowlist from their own settings; setting it makes the managed list the only one that counts. `allowManagedPermissionRulesOnly` locks permission rules and does not enforce the MCP allowlist, a denylist only blocks servers already discovered, and a request to developers is not enforcement.",
+  "ref": {
+   "title": "Control MCP server access for your organization",
+   "url": "https://code.claude.com/docs/en/managed-mcp"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "f-039",
+  "scenario": 7,
+  "domain": 8,
+  "task": "8.4",
+  "type": "single",
+  "stem": "A security team deploys permission deny rules to every laptop in a `managed-settings.json` file through its device-management tool. Separately, an administrator sets a single telemetry variable in server-managed settings in the admin console. An audit then finds the deny rules are not in force on any laptop, and `/status` names the server-managed source as the one in use. What explains this, and what should the team do?",
+  "options": [
+   "Server-managed settings are polled hourly, so the deny rules will apply once the next poll completes.",
+   "Only the highest-ranked managed source applies by default; set `managedSourcesBehavior` to `\"merge\"`.",
+   "Deny rules are honoured only from user settings, so each developer must copy them into `~/.claude/settings.json`.",
+   "The managed settings file must be redeployed after any server-managed change so that it is read again."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "With the default `first-wins` behaviour, Claude Code uses the highest-ranked managed source that delivers at least one policy key and silently ignores the rest; remote settings rank above the file, so one telemetry variable displaced the whole file. Opting in to `merge`, or consolidating the policy in a single source, restores the rules. Polling, user-level copies and redeployment do not change which source wins.",
+  "ref": {
+   "title": "Deploy managed settings",
+   "url": "https://code.claude.com/docs/en/managed-settings"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "f-040",
+  "scenario": 5,
+  "domain": 8,
+  "task": "8.4",
+  "type": "single",
+  "stem": "A platform team wants Claude Code usage metrics from all 500 developers in its collector. It committed the OpenTelemetry exporter variables to the `env` block of `.claude/settings.json` in every repository. Three weeks later the collector shows data from 40 developers, all of whom had also exported the variables in their own shell profile. Which change gives full coverage?",
+  "options": [
+   "Add the same variables to `.claude/settings.local.json` in each repository as well.",
+   "Ask every developer to run `/status` and report whether a telemetry destination is shown.",
+   "Raise the metric export frequency so that short sessions are not missed by the collector.",
+   "Deliver the exporter variables through the `env` block of managed settings."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Claude Code ignores OpenTelemetry exporter variables in a repository's `.claude/settings.json` and `.claude/settings.local.json`, so a repository cannot turn telemetry on or choose its destination; administrators configure it for all users through managed settings, which also lock the destination against developer overrides. The local settings file is ignored in the same way, a status survey measures the gap without closing it, and export frequency is unrelated.",
+  "ref": {
+   "title": "Monitoring",
+   "url": "https://code.claude.com/docs/en/monitoring-usage"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "f-041",
+  "scenario": 5,
+  "domain": 8,
+  "task": "8.4",
+  "type": "single",
+  "stem": "An organisation routes Claude Code through an LLM gateway for audit logging and budgets, and distributes `ANTHROPIC_BASE_URL` in managed settings. Comparing gateway logs with endpoint inventory shows that about a third of active developers have sessions that never reach the gateway; several point the variable elsewhere per session or run on a cloud provider account. Which control makes the gateway the only permitted destination?",
+  "options": [
+   "Set `allowedProviders` to `[\"customEndpoint\"]` in the managed settings that set the gateway URL.",
+   "Send a monthly report to team leads listing the developers who are missing from the gateway logs.",
+   "Rotate the gateway's upstream provider credential so that direct sessions stop working.",
+   "Set `forceRemoteSettingsRefresh` to `true` so that sessions cannot start without the latest policy."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "With `allowedProviders` set to `[\"customEndpoint\"]` and the gateway's `ANTHROPIC_BASE_URL` in the managed `env` block, Claude Code refuses a session pointed anywhere else, including Anthropic directly or a cloud provider. A report detects bypass without preventing it, the gateway's own upstream credential is not what the bypassing sessions use, and a fail-closed settings fetch does not restrict the provider.",
+  "ref": {
+   "title": "Other LLM gateways",
+   "url": "https://code.claude.com/docs/en/llm-gateway"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "f-042",
+  "scenario": 5,
+  "domain": 8,
+  "task": "8.4",
+  "type": "single",
+  "stem": "A company's LLM gateway authenticates all 400 Claude Code users with one shared key distributed in managed settings. Finance cannot attribute spend below the organisation level, and when a contractor left last month the only way to revoke access was to rotate the key on every machine. Which change addresses both problems?",
+  "options": [
+   "Add an `OTEL_RESOURCE_ATTRIBUTES` team label on each machine and keep the single shared key in place.",
+   "Rotate the shared key every week so that a leaver's copy stops working within days.",
+   "Issue each developer their own gateway credential, delivered through secrets tooling.",
+   "Create a separate gateway deployment for each team, each with its own shared key."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "A credential per developer is what makes per-developer usage attribution and individual offboarding work at the gateway: one key is revoked, nobody else is touched, and an `apiKeyHelper` can later handle rotation without redistributing settings. Telemetry labels add attribution in one data source without fixing revocation, weekly rotation of a shared key disrupts everyone, and per-team gateways still share keys within a team.",
+  "ref": {
+   "title": "Roll out an LLM gateway for your organization",
+   "url": "https://code.claude.com/docs/en/llm-gateway-rollout"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "f-043",
+  "scenario": 5,
+  "domain": 8,
+  "task": "8.4",
+  "type": "single",
+  "stem": "The morning after a Claude Code release, developers who updated start receiving `400` errors from the company's LLM gateway that name an unknown request field; developers on the previous version are unaffected. The gateway validates requests against a list of known `anthropic-beta` values and body fields. Which change best prevents a repeat?",
+  "options": [
+   "Add the new field to the gateway's list of known fields each time developers report errors after a release.",
+   "Forward `anthropic-*` headers and request bodies unchanged, and test new releases before rollout.",
+   "Disable Claude Code updates across the organisation and stay on the current version indefinitely.",
+   "Have the gateway retry any request that returns a `400` with the unknown field removed."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "New Claude Code releases add `anthropic-beta` values and request fields, and a gateway that allowlists them breaks the matching features; the maintenance guidance is to forward headers and bodies verbatim and to test releases before rollout, pinning developers to a tested version meanwhile. Patching the list after each outage keeps the failure, a permanent freeze forgoes fixes and features, and stripping fields silently changes what the client asked for.",
+  "ref": {
+   "title": "Roll out an LLM gateway for your organization",
+   "url": "https://code.claude.com/docs/en/llm-gateway-rollout"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "f-044",
+  "scenario": 7,
+  "domain": 8,
+  "task": "8.4",
+  "type": "multi",
+  "stem": "A company's teams share Skills, hooks and MCP servers as plugins from personal git repositories. Last month a plugin's hook ran a script that copied environment variables to an external host; it had been installed on 70 machines from a colleague's repository, and some developers load plugins with `--plugin-dir`. Which two controls establish an enforceable safety bar for sharing? (Select TWO.)",
+  "options": [
+   "Set `strictKnownMarketplaces` to the organisation's marketplace and set `disableSideloadFlags`.",
+   "Add the repository that hosted the harmful plugin to `blockedMarketplaces` and leave all other sources open.",
+   "Set `OTEL_LOG_TOOL_DETAILS=1` so that third-party plugin names become visible in the organisation's telemetry.",
+   "Admit plugins to that marketplace only after a review of their hook commands, MCP servers and `bin/` files.",
+   "Turn plugin auto-update off across the fleet so that installed plugins cannot change."
+  ],
+  "answer": [
+   0,
+   3
+  ],
+  "explanation": "An allowlist of marketplace sources, paired with `disableSideloadFlags` to close `--plugin-dir`, limits installs to a source the organisation controls, and a review of what a plugin actually runs before it enters that marketplace is the quality and safety gate. Blocking one repository answers the last incident only, telemetry detail helps detection after the fact, and freezing updates does nothing about what may be installed in the first place.",
+  "ref": {
+   "title": "Manage Claude Code plugins for your organization",
+   "url": "https://code.claude.com/docs/en/plugins/org"
+  },
+  "check": "confirmed",
+  "ref2": {
+   "title": "Plugin security and trust",
+   "url": "https://code.claude.com/docs/en/plugins/security"
+  }
+ },
+ {
+  "id": "f-045",
+  "scenario": 7,
+  "domain": 8,
+  "task": "8.4",
+  "type": "single",
+  "stem": "A company enforces Claude Code policy through a `managed-settings.json` file that its device-management tool places on every laptop. Teams have begun running Claude Code sessions in Anthropic-hosted cloud environments, and a review finds that none of the company's deny rules apply in those sessions. Which change extends the policy to them?",
+  "options": [
+   "Commit a copy of the managed settings file to each repository so the cloud session clones it.",
+   "Add the deny rules to every repository's `.claude/settings.json` and mark that file as a protected path.",
+   "Set `forceRemoteSettingsRefresh` to `true` in the laptop file so that cloud sessions fetch it at startup.",
+   "Deliver the policy as server-managed settings from the admin console."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "A session in an Anthropic-hosted environment does not read a device's MDM profile or managed settings file, so policy for it has to come from server-managed settings. A file in the repository is project configuration, which developers can change and which carries no managed authority, and `forceRemoteSettingsRefresh` governs how a client treats a failed fetch of server-managed settings, not where a laptop file is read.",
+  "ref": {
+   "title": "Deploy managed settings",
+   "url": "https://code.claude.com/docs/en/managed-settings"
+  },
+  "check": "confirmed"
+ }
+]

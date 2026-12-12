@@ -1,0 +1,254 @@
+[
+ {
+  "id": "l-001",
+  "scenario": 2,
+  "domain": 6,
+  "task": "6.1",
+  "type": "single",
+  "stem": "An incident-response agent built on the Claude Agent SDK diagnoses outages in a single `query()` session. A trace of one run shows 58 log-search calls returning about 3,000 tokens each, all kept in the main conversation; by the time the agent writes its remediation plan it has dropped two constraints the operator gave in the first message. Each search matters only for the conclusion drawn from it. Which change most directly restores the intended behaviour?",
+  "options": [
+   "Define a log-investigation subagent in `agents` and allow the `Agent` tool, so searches run in their own context and only the final findings return.",
+   "Raise the maximum number of turns for the session, so that the agent has enough room to re-read the operator's first message before it starts writing the remediation plan.",
+   "Repeat the operator's two constraints in the description of the log-search tool, so that they are sent with the tool definitions on every request the agent makes in the run.",
+   "Resume the same session for each new phase of the diagnosis, so that the full history of earlier searches is carried forward and nothing the agent found is ever lost."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "A subagent runs in its own conversation: its intermediate tool calls and results stay there and only its final message returns to the parent, so the main context keeps the operator's instructions instead of filling with raw log output. More turns add to the bloat, and resuming the session carries all of it forward. Putting task constraints in a tool description misuses the description and leaves the search output in context.",
+  "ref": {
+   "title": "Subagents in the SDK",
+   "url": "https://code.claude.com/docs/en/agent-sdk/subagents"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "l-002",
+  "scenario": 5,
+  "domain": 6,
+  "task": "6.2",
+  "type": "single",
+  "stem": "A service turns incident tickets into status-page notices. The prompt says 'Write a brief notice for customers.' A regression eval of 200 tickets fails 41: 29 notices exceed the status page's limit of three sentences, and 12 omit the 'Next update' line that the page template requires. The content of the failing notices is accurate. Which revision most directly closes the gap?",
+  "options": [
+   "Add an instruction telling the model to take great care with notices, and stress in capitals that brevity is CRITICAL for every customer who reads the page.",
+   "Move the existing sentence from the user turn into the system prompt, so that the request for a brief notice is treated as a standing rule for every ticket.",
+   "State the constraints exactly: at most three sentences, then a final line beginning 'Next update:', given as a template, and re-run all 200 tickets.",
+   "Truncate each notice to three sentences in code and append a fixed 'Next update' line, leaving the prompt as it is so that other tickets are unaffected."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Both failure groups are violations of constraints the prompt never states, so the revision is to specify the output format and limits precisely, with a template, and confirm on the whole set that nothing else regressed. Emphasis and relocation leave 'brief' just as vague as before. Truncating in code can cut a notice mid-thought and invents an update line the model never wrote, which hides the gap instead of closing it.",
+  "ref": {
+   "title": "Prompting best practices",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+  },
+  "ref2": {
+   "title": "Increase output consistency",
+   "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/increase-consistency"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "l-003",
+  "scenario": 6,
+  "domain": 6,
+  "task": "6.3",
+  "type": "multi",
+  "stem": "A document-screening step keeps citations enabled, which the API does not allow together with a JSON output format, so the prompt asks for a verdict object inside `<verdict>` tags after the cited analysis. One logged reply ends: 'Here is my verdict: <verdict>```json {\"release\": false, \"reason\": \"contains account numbers\"}```</verdict>'. The handler ran a JSON parser over the whole reply, caught the exception and fell back to `{\"release\": true}`. Which two changes protect downstream code? (Select TWO.)",
+  "options": [
+   "Extract the text between the tags, strip any code fence, then parse it and validate the object against the expected schema.",
+   "On any extraction, parse or validation failure, hold the document for retry or review; never substitute a default verdict.",
+   "Lower the sampling temperature for this step, so that the reply has the same shape on every run and the parser can rely on it.",
+   "Search the reply for the word 'false' with a regular expression and treat a match as a decision that the document is held.",
+   "Raise `max_tokens` for the step, so that the model has room to finish the verdict object and the closing tag in every reply."
+  ],
+  "answer": [
+   0,
+   1
+  ],
+  "explanation": "A free-text fallback has to be parsed defensively: take the delimited region, strip wrappers such as a preamble or fence, parse, and validate before anything downstream reads it. When that fails the safe outcome is to stop or retry, because a permissive default turns every malformed reply into a release. The reply was complete, so the output limit is not the fault; sampling settings do not guarantee a shape, and matching a bare word would misfire on the reason text.",
+  "ref": {
+   "title": "Prompting best practices",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+  },
+  "ref2": {
+   "title": "Structured outputs",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "l-004",
+  "scenario": 4,
+  "domain": 6,
+  "task": "6.4",
+  "type": "single",
+  "stem": "A logistics assistant answers staff questions from 1,400 depot notices, about 160,000 tokens in total, placed in the prompt behind a cache breakpoint. Notices are edited throughout the day, roughly one edit every few minutes. Usage for a typical request shows `cache_creation_input_tokens: 161200`, `cache_read_input_tokens: 0`, and a nightly snapshot tried earlier gave answers that were hours out of date. Which design fits?",
+  "options": [
+   "Switch the breakpoint to the one-hour cache lifetime, so each written prefix survives long enough to be read by the later requests that follow it.",
+   "At question time, search the live notice store and send only the matching notices, each with its id and last-edited time, as the grounding documents.",
+   "Rebuild the full prompt from a snapshot taken once each night, so that the prefix stays byte-identical all day and nearly every request becomes a cache read.",
+   "Move the breakpoint to the very end of the request, after the user's question, so the notices and the question are written to the cache together."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "A cache hit needs an identical prefix, and a corpus edited every few minutes changes the prefix before it can be reused, so the full set is rewritten at cache-write cost on almost every request. A longer lifetime cannot help entries that no longer match, and a breakpoint after the question makes every prefix unique. Freezing a nightly snapshot restores cache reads only by serving stale notices, so fetching the few relevant notices from the live store is the design that is both current and cheap.",
+  "ref": {
+   "title": "Prompt caching",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "l-005",
+  "scenario": 2,
+  "domain": 8,
+  "task": "8.1",
+  "type": "single",
+  "stem": "A finance assistant needs a tool that reads invoice status from a database reachable only inside the company's private network, using a service credential. An engineer enabled the server-side code execution tool and asked Claude to query the database from it; the trace shows a `server_tool_use` block followed by a result reporting that the connection to `ledger.internal` could not be made. Which implementation fits this need?",
+  "options": [
+   "Add the database credential to the system prompt, so that code Claude writes in the execution container can authenticate when it connects to the ledger host.",
+   "Define a user-defined `get_invoice_status` tool that your backend executes inside the network, returning the result to Claude in a `tool_result` block.",
+   "Keep the code execution tool and handle `pause_turn` by re-sending the conversation, so the server-side loop has more iterations to reach the database.",
+   "Enable the web fetch tool alongside code execution, and expose the ledger at an unauthenticated internal URL that the tool can read invoices from."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Server-executed tools run on Anthropic's infrastructure, and the code execution container has no outbound network access, so it can never reach a private database. A user-defined tool is executed by your own application: Claude sees only the schema and the result, and the credential stays in your backend. Putting the credential in the prompt exposes it without fixing reachability, more loop iterations do not add network access, and an unauthenticated endpoint removes the protection the data needs.",
+  "ref": {
+   "title": "How tool use works",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works"
+  },
+  "ref2": {
+   "title": "Code execution tool",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/code-execution-tool"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "l-006",
+  "scenario": 5,
+  "domain": 8,
+  "task": "8.1",
+  "type": "single",
+  "stem": "A support platform built on the Agent SDK has an orchestrator and three specialist subagents for refunds, shipping and accounts. All 84 tools are available to every agent. Traces show the refunds specialist calling `update_delivery_address` in 6% of runs and choosing between near-identical lookup tools incorrectly, and tool definitions account for most input tokens in every specialist call. Which change most directly fixes this?",
+  "options": [
+   "Add a line to each specialist's prompt listing the tools that belong to the other two specialists and telling it firmly that it must never call any of them.",
+   "Lengthen all 84 tool descriptions with detailed guidance about which specialist should use each tool, so that every agent can tell which ones are its own.",
+   "Route every tool call from a specialist through the orchestrator for a second opinion, and have the orchestrator re-issue any call that it judges to be wrong.",
+   "Give each specialist only the tools its task needs through the `tools` field of its definition, so that out-of-scope tools are not in its tool set at all."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Tool selection degrades as the number of available tools grows, and a subagent can be limited to specific tools, so scoping each specialist's set removes the out-of-scope calls, narrows the choice and cuts the definition tokens together. A prompt rule still leaves every tool callable, longer descriptions add tokens to a set that is already too large, and a review hop adds latency and cost without reducing what each agent has to choose from.",
+  "ref": {
+   "title": "Subagents in the SDK",
+   "url": "https://code.claude.com/docs/en/agent-sdk/subagents"
+  },
+  "ref2": {
+   "title": "Tool search tool",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "l-007",
+  "scenario": 3,
+  "domain": 8,
+  "task": "8.2",
+  "type": "single",
+  "stem": "A developer has written an MCP server that reads build logs and a SQLite file from her own laptop, for use only by Claude Code on that machine. It needs a personal token for the local build system. A colleague suggests hosting it on a shared host over Streamable HTTP with an OAuth flow, as the team does for its ticketing server. Which transport fits this server?",
+  "options": [
+   "Streamable HTTP on the shared host with OAuth, since every MCP server should use a single transport and authorisation scheme across the whole of the team.",
+   "Streamable HTTP bound to all of the laptop's network interfaces, so that Claude Code and any other client on the office network can reach it by address.",
+   "stdio: the client launches the server as a local subprocess on the same machine, and the server reads the token from its environment.",
+   "stdio on the shared host, with each developer's client connecting to that one remote process and passing its own token in a request header."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "The stdio transport is designed for a local server serving a single client: the client starts it as a subprocess, there is no network exposure, and credentials come from the environment. A hosted HTTP server could not read files on her laptop and adds an authorisation flow nobody needs here. Binding to all interfaces exposes a single-user server to the network, and stdio cannot be reached remotely or carry request headers.",
+  "ref": {
+   "title": "Architecture overview",
+   "url": "https://modelcontextprotocol.io/docs/2025-11-25/learn/architecture"
+  },
+  "ref2": {
+   "title": "Transports",
+   "url": "https://modelcontextprotocol.io/specification/2025-11-25/basic/transports"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "l-008",
+  "scenario": 3,
+  "domain": 8,
+  "task": "8.2",
+  "type": "single",
+  "stem": "A team adds its ticketing MCP server to an Agent SDK agent with `mcpServers: {tickets: {...}}` and `permissionMode: \"acceptEdits\"`. The init message lists `mcp__tickets__search_tickets` among the tools and the server status is connected, yet every run ends with the agent saying it was not permitted to search tickets. No one is present to answer a permission prompt. Which change most directly fixes the integration?",
+  "options": [
+   "Rename the server key from `tickets` to `mcp__tickets`, so that the tool names the agent sees match the prefix the SDK expects for MCP tools in a session.",
+   "Add `mcp__tickets__*` to `allowedTools`, so that the tools from this one server are approved for use without widening any other permission.",
+   "Switch the server from the HTTP transport to stdio, so that the SDK launches it as a subprocess and treats its tools as trusted local commands.",
+   "Tell the agent in the system prompt that it is authorised to use the ticket tools and should retry the search whenever a call is refused."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "MCP tools need explicit permission: without it Claude can see the tools but cannot call them, and `acceptEdits` approves file edits, not MCP tools. Listing the server's tools in `allowedTools`, with a wildcard if wanted, grants exactly that server. The SDK already builds the `mcp__<server>__<tool>` name from the key, the transport has no bearing on permission, and a prompt cannot grant what the permission layer denies.",
+  "ref": {
+   "title": "Connect to external tools with MCP",
+   "url": "https://code.claude.com/docs/en/agent-sdk/mcp"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "l-009",
+  "scenario": 2,
+  "domain": 8,
+  "task": "8.3",
+  "type": "single",
+  "stem": "A backend agent on the Messages API manages a CRM through eleven custom tools the team wrote against the vendor's REST API. Over the last quarter, traces show three outages where calls returned `410 Gone` after the vendor retired endpoints, and each fix took the team several days. The vendor now publishes and maintains an official remote MCP server covering the same operations. Which choice best fits, and why?",
+  "options": [
+   "Connect the vendor's MCP server through the MCP connector, so that the party that changes the API also maintains the tools that call it.",
+   "Keep the custom tools and add a Skill that documents the vendor's API changelog, so that Claude can adapt its tool calls when endpoints are retired.",
+   "Replace the custom tools with the web fetch tool and have Claude call the vendor's REST endpoints directly from the URLs given in the vendor's documentation.",
+   "Keep the custom tools but set `strict: true` on each of them, so that inputs always match the schemas and calls to retired endpoints are rejected early."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "The recurring cost is maintenance: the team's tools break whenever the vendor changes its API. A vendor-maintained MCP server moves that upkeep to the party that owns the API, and the MCP connector lets a Messages API backend use a remote server without building an MCP client. A Skill supplies guidance but cannot repair tool code, web fetch cannot make authenticated write calls to a CRM, and strict schemas validate input shape, not whether an endpoint still exists.",
+  "ref": {
+   "title": "MCP connector",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/mcp-connector"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "l-010",
+  "scenario": 7,
+  "domain": 8,
+  "task": "8.3",
+  "type": "single",
+  "stem": "A team's coding agent on the Messages API uses two custom tools the team designed, `run_shell` and `patch_file`, executed in the team's own sandbox. Traces show about 8% of `patch_file` calls with malformed arguments and poor recovery after a failed command. The sandbox, its file access and its audit logging must stay under the team's control. Which change best fits?",
+  "options": [
+   "Replace both tools with the server-side code execution tool, so that Anthropic runs the commands and the team no longer has to operate a sandbox.",
+   "Wrap both tools in an MCP server, so that Claude discovers them through a tool listing rather than from definitions sent in each request.",
+   "Move the tools' usage rules into a Skill, so that the instructions for patching and for recovering from errors are loaded only when needed.",
+   "Adopt the Anthropic-defined bash and text editor tools, whose schemas Claude is trained on, and keep executing them in the team's sandbox."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "The bash and text editor tools are Anthropic-schema tools that the application still executes, so the sandbox, file access and logging stay with the team, and because the schemas are trained in, Claude calls them more reliably and recovers from errors better than with a custom equivalent. Code execution moves the work to Anthropic's container, away from the team's files and controls. An MCP wrapper or a Skill changes how the same custom signatures are delivered or described, not how well Claude uses them.",
+  "ref": {
+   "title": "How tool use works",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works"
+  },
+  "check": "confirmed"
+ }
+]

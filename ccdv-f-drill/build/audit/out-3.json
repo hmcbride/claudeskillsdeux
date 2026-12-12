@@ -1,0 +1,610 @@
+{
+ "verdicts": [
+  {
+   "id": "c-039",
+   "verdict": "keep",
+   "task": "4.1"
+  },
+  {
+   "id": "c-040",
+   "verdict": "keep",
+   "task": "4.1"
+  },
+  {
+   "id": "c-041",
+   "verdict": "keep",
+   "task": "4.1"
+  },
+  {
+   "id": "c-042",
+   "verdict": "keep",
+   "task": "4.1"
+  },
+  {
+   "id": "c-043",
+   "verdict": "keep",
+   "task": "4.1"
+  },
+  {
+   "id": "c-044",
+   "verdict": "keep",
+   "task": "4.1"
+  },
+  {
+   "id": "c-045",
+   "verdict": "move",
+   "task": "2.4",
+   "reason": "Retry/backoff handling of 429 rate-limit errors is Integration Resilience, not failure-mode diagnosis."
+  },
+  {
+   "id": "c-046",
+   "verdict": "move",
+   "task": "2.4",
+   "reason": "Not retrying a 400 invalid_request_error is API error-class handling under Integration Resilience."
+  },
+  {
+   "id": "c-047",
+   "verdict": "move",
+   "task": "2.4",
+   "reason": "Treating 529 overloaded with backoff and fallback is error-class retry logic under Integration Resilience."
+  },
+  {
+   "id": "c-048",
+   "verdict": "move",
+   "task": "8.1",
+   "reason": "Returning an is_error tool result for one failed tool call is tool error handling under Tool Design and Response Shaping."
+  },
+  {
+   "id": "c-049",
+   "verdict": "move",
+   "task": "2.4",
+   "reason": "Choosing which HTTP error classes to retry is Integration Resilience."
+  },
+  {
+   "id": "c-050",
+   "verdict": "move",
+   "task": "2.4",
+   "reason": "Resubmitting only failed batch requests by custom_id is integration retry logic, not model failure-mode diagnosis."
+  },
+  {
+   "id": "c-051",
+   "verdict": "keep",
+   "task": "4.2"
+  },
+  {
+   "id": "c-052",
+   "verdict": "keep",
+   "task": "4.2"
+  },
+  {
+   "id": "c-053",
+   "verdict": "keep",
+   "task": "4.2"
+  },
+  {
+   "id": "c-054",
+   "verdict": "keep",
+   "task": "4.2"
+  },
+  {
+   "id": "c-055",
+   "verdict": "keep",
+   "task": "4.2"
+  },
+  {
+   "id": "c-056",
+   "verdict": "keep",
+   "task": "4.2"
+  },
+  {
+   "id": "d-001",
+   "verdict": "keep",
+   "task": "5.1"
+  },
+  {
+   "id": "d-002",
+   "verdict": "keep",
+   "task": "5.1"
+  },
+  {
+   "id": "d-003",
+   "verdict": "keep",
+   "task": "5.1"
+  },
+  {
+   "id": "d-004",
+   "verdict": "keep",
+   "task": "5.1"
+  },
+  {
+   "id": "d-005",
+   "verdict": "keep",
+   "task": "5.1"
+  },
+  {
+   "id": "d-006",
+   "verdict": "keep",
+   "task": "5.1"
+  },
+  {
+   "id": "d-008",
+   "verdict": "keep",
+   "task": "5.1"
+  },
+  {
+   "id": "d-011",
+   "verdict": "keep",
+   "task": "5.2"
+  },
+  {
+   "id": "d-012",
+   "verdict": "keep",
+   "task": "5.2"
+  },
+  {
+   "id": "d-013",
+   "verdict": "keep",
+   "task": "5.2"
+  },
+  {
+   "id": "d-014",
+   "verdict": "keep",
+   "task": "5.2"
+  },
+  {
+   "id": "d-015",
+   "verdict": "keep",
+   "task": "5.2"
+  },
+  {
+   "id": "d-016",
+   "verdict": "keep",
+   "task": "5.2"
+  },
+  {
+   "id": "d-017",
+   "verdict": "keep",
+   "task": "5.2"
+  },
+  {
+   "id": "d-018",
+   "verdict": "keep",
+   "task": "5.2"
+  },
+  {
+   "id": "d-019",
+   "verdict": "keep",
+   "task": "5.2"
+  },
+  {
+   "id": "d-021",
+   "verdict": "keep",
+   "task": "5.1"
+  },
+  {
+   "id": "d-022",
+   "verdict": "keep",
+   "task": "5.1"
+  },
+  {
+   "id": "d-023",
+   "verdict": "keep",
+   "task": "5.1"
+  },
+  {
+   "id": "d-024",
+   "verdict": "keep",
+   "task": "5.1"
+  },
+  {
+   "id": "d-027",
+   "verdict": "keep",
+   "task": "5.1"
+  },
+  {
+   "id": "d-029",
+   "verdict": "move",
+   "task": "5.1",
+   "reason": "Pre-send token counting against the context window is Generation Mechanics (tokens, context windows), not cost optimisation."
+  },
+  {
+   "id": "d-030",
+   "verdict": "keep",
+   "task": "5.3"
+  },
+  {
+   "id": "d-031",
+   "verdict": "keep",
+   "task": "5.3"
+  },
+  {
+   "id": "d-032",
+   "verdict": "keep",
+   "task": "5.3"
+  },
+  {
+   "id": "d-033",
+   "verdict": "keep",
+   "task": "5.3"
+  },
+  {
+   "id": "d-034",
+   "verdict": "keep",
+   "task": "5.3"
+  },
+  {
+   "id": "d-035",
+   "verdict": "keep",
+   "task": "5.3"
+  },
+  {
+   "id": "d-036",
+   "verdict": "keep",
+   "task": "5.3"
+  },
+  {
+   "id": "d-037",
+   "verdict": "keep",
+   "task": "5.3"
+  },
+  {
+   "id": "d-039",
+   "verdict": "keep",
+   "task": "7.1"
+  },
+  {
+   "id": "d-040",
+   "verdict": "keep",
+   "task": "7.1"
+  },
+  {
+   "id": "d-041",
+   "verdict": "keep",
+   "task": "7.1"
+  },
+  {
+   "id": "d-042",
+   "verdict": "keep",
+   "task": "7.1"
+  },
+  {
+   "id": "d-043",
+   "verdict": "keep",
+   "task": "7.1"
+  },
+  {
+   "id": "d-044",
+   "verdict": "keep",
+   "task": "7.1"
+  },
+  {
+   "id": "d-045",
+   "verdict": "keep",
+   "task": "7.1"
+  },
+  {
+   "id": "d-046",
+   "verdict": "keep",
+   "task": "7.2"
+  },
+  {
+   "id": "d-047",
+   "verdict": "keep",
+   "task": "7.2"
+  },
+  {
+   "id": "d-048",
+   "verdict": "keep",
+   "task": "7.2"
+  },
+  {
+   "id": "d-049",
+   "verdict": "keep",
+   "task": "7.2"
+  },
+  {
+   "id": "d-050",
+   "verdict": "keep",
+   "task": "7.2"
+  },
+  {
+   "id": "d-051",
+   "verdict": "keep",
+   "task": "7.2"
+  },
+  {
+   "id": "d-052",
+   "verdict": "keep",
+   "task": "7.2"
+  },
+  {
+   "id": "d-053",
+   "verdict": "keep",
+   "task": "7.3"
+  },
+  {
+   "id": "d-054",
+   "verdict": "out_of_scope",
+   "task": "7.3",
+   "reason": "Redaction, access control and retention of PII in trace storage is general data-privacy practice; no skill description covers it."
+  },
+  {
+   "id": "d-055",
+   "verdict": "move",
+   "task": "2.2",
+   "reason": "Minimising which customer data is placed in the prompt is about what content crosses the application boundary, not API key handling."
+  },
+  {
+   "id": "d-056",
+   "verdict": "keep",
+   "task": "7.3"
+  },
+  {
+   "id": "d-057",
+   "verdict": "keep",
+   "task": "7.3"
+  },
+  {
+   "id": "d-058",
+   "verdict": "move",
+   "task": "7.2",
+   "reason": "Deriving tenant from the verified token rather than a model-chosen argument is deterministic enforcement and least privilege, not Anthropic credential handling."
+  },
+  {
+   "id": "f-007",
+   "verdict": "keep",
+   "task": "4.1"
+  },
+  {
+   "id": "f-008",
+   "verdict": "keep",
+   "task": "4.1"
+  },
+  {
+   "id": "f-009",
+   "verdict": "keep",
+   "task": "4.1"
+  },
+  {
+   "id": "f-010",
+   "verdict": "keep",
+   "task": "4.1"
+  },
+  {
+   "id": "f-011",
+   "verdict": "keep",
+   "task": "4.2"
+  },
+  {
+   "id": "f-012",
+   "verdict": "keep",
+   "task": "4.2"
+  },
+  {
+   "id": "f-013",
+   "verdict": "keep",
+   "task": "4.2"
+  },
+  {
+   "id": "g-024",
+   "verdict": "keep",
+   "task": "4.1"
+  },
+  {
+   "id": "g-025",
+   "verdict": "keep",
+   "task": "4.1"
+  },
+  {
+   "id": "g-026",
+   "verdict": "keep",
+   "task": "4.1"
+  },
+  {
+   "id": "g-027",
+   "verdict": "keep",
+   "task": "4.2"
+  },
+  {
+   "id": "g-028",
+   "verdict": "keep",
+   "task": "4.2"
+  },
+  {
+   "id": "h-001",
+   "verdict": "keep",
+   "task": "5.1"
+  },
+  {
+   "id": "h-002",
+   "verdict": "keep",
+   "task": "5.1"
+  },
+  {
+   "id": "h-003",
+   "verdict": "keep",
+   "task": "5.2"
+  },
+  {
+   "id": "h-004",
+   "verdict": "keep",
+   "task": "5.2"
+  },
+  {
+   "id": "h-005",
+   "verdict": "keep",
+   "task": "5.3"
+  },
+  {
+   "id": "h-006",
+   "verdict": "keep",
+   "task": "5.3"
+  },
+  {
+   "id": "h-014",
+   "verdict": "keep",
+   "task": "7.1"
+  },
+  {
+   "id": "h-015",
+   "verdict": "keep",
+   "task": "7.2"
+  },
+  {
+   "id": "h-016",
+   "verdict": "keep",
+   "task": "7.3"
+  },
+  {
+   "id": "h-017",
+   "verdict": "keep",
+   "task": "7.3"
+  }
+ ],
+ "gaps": [
+  {
+   "task": "4.1",
+   "missing": "Selecting a defensible metric for the goal (for example precision/recall versus plain accuracy on imbalanced classes, or pass rate versus mean score)"
+  },
+  {
+   "task": "4.1",
+   "missing": "Judging whether a score difference between two versions is real given eval-set size and run-to-run noise"
+  },
+  {
+   "task": "4.1",
+   "missing": "Evaluating a single component separately from the end-to-end application (for example retrieval quality versus answer quality)"
+  },
+  {
+   "task": "4.1",
+   "missing": "Keeping judge calibration data separate: a held-out human-labelled set and re-calibration when the judge model or rubric changes"
+  },
+  {
+   "task": "4.1",
+   "missing": "Turning a fixed production failure into a permanent regression test case"
+  },
+  {
+   "task": "4.2",
+   "missing": "Hallucination diagnosed from a trace (fabricated fact, citation or tool result when the needed data was absent) with a cause-level recovery"
+  },
+  {
+   "task": "4.2",
+   "missing": "Inconsistent output across identical requests: diagnosing the cause and choosing a recovery"
+  },
+  {
+   "task": "4.2",
+   "missing": "Items built around an actual trace excerpt (message/tool_use/tool_result sequence) that the candidate must read to name the failure mode"
+  },
+  {
+   "task": "4.2",
+   "missing": "Refusal caused by the application's own over-restrictive or ambiguous instructions (benign request refused), as opposed to a safety refusal stop reason"
+  },
+  {
+   "task": "4.2",
+   "missing": "Choosing a recovery that fixes the cause over one that masks the symptom (for example blind retries or raised limits hiding an integration defect)"
+  },
+  {
+   "task": "5.1",
+   "missing": "Sampling parameters: what temperature controls, and that low temperature does not guarantee identical output"
+  },
+  {
+   "task": "5.1",
+   "missing": "Adaptive thinking specifically: how the model decides when and how much to think, versus a fixed thinking budget"
+  },
+  {
+   "task": "5.1",
+   "missing": "Context window accounting: input, output and thinking tokens share the window; behaviour when a growing conversation approaches the limit"
+  },
+  {
+   "task": "5.2",
+   "missing": "A binding constraint other than cost deciding the tier (hard latency SLA, required capability or context size) with justification of the choice"
+  },
+  {
+   "task": "5.2",
+   "missing": "Choosing the middle tier: all current items are a binary of smallest versus most capable model"
+  },
+  {
+   "task": "5.2",
+   "missing": "Planning a first-party model migration ahead of a retirement date: pinned snapshot, regression evals on the successor, staged rollout"
+  },
+  {
+   "task": "5.3",
+   "missing": "Layered cache breakpoints for content that changes on different schedules (system/tools, then per-customer document)"
+  },
+  {
+   "task": "5.3",
+   "missing": "Rolling cache breakpoints in a growing multi-turn conversation or agent loop"
+  },
+  {
+   "task": "5.3",
+   "missing": "Checkpoint placement rules: ordering stable content before volatile content, and what invalidates each cached level (for example a changed tool definition)"
+  },
+  {
+   "task": "5.3",
+   "missing": "Quantifying expected impact: computing the saving from cache read/write pricing or the batch discount for given usage figures"
+  },
+  {
+   "task": "5.3",
+   "missing": "Cache lifetime choice (default versus extended TTL) against request frequency, and the minimum cacheable prompt length"
+  },
+  {
+   "task": "5.3",
+   "missing": "Reading a usage or cost table to identify the dominant driver (input versus output versus thinking, or which route) before picking an optimisation"
+  },
+  {
+   "task": "5.3",
+   "missing": "Combining batch processing with prompt caching, and when batch is unsuitable because of latency requirements"
+  },
+  {
+   "task": "7.1",
+   "missing": "Jailbreak defence against the user themselves (role-play or override attempts, system-prompt extraction) as distinct from indirect injection"
+  },
+  {
+   "task": "7.1",
+   "missing": "A screening layer in front of or behind the main model (input or output classifier / lightweight model check) as part of layered mitigation"
+  },
+  {
+   "task": "7.1",
+   "missing": "Injection carried through agent memory, stored notes or subagent output rather than a freshly fetched document"
+  },
+  {
+   "task": "7.1",
+   "missing": "Choosing a mitigation that keeps the agent working: rejecting an over-broad control that blocks the agent's legitimate function"
+  },
+  {
+   "task": "7.2",
+   "missing": "Sandboxing as a guardrail layer: filesystem and network egress restrictions on the agent's execution environment"
+  },
+  {
+   "task": "7.2",
+   "missing": "Guardrail layering as such: combining prompt guidance, permission rules, hooks and handler checks and knowing which layer is the enforcing one"
+  },
+  {
+   "task": "7.2",
+   "missing": "Deterministic argument validation in code (for example a refund amount cap or allow-listed targets) so an out-of-range action cannot execute"
+  },
+  {
+   "task": "7.2",
+   "missing": "Least privilege on the agent's own tokens for external systems (scoped Git or cloud credentials, short-lived tokens) rather than a database account"
+  },
+  {
+   "task": "7.3",
+   "missing": "Workspace-scoped keys: separating teams or applications by workspace with per-workspace limits"
+  },
+  {
+   "task": "7.3",
+   "missing": "Environment separation: distinct keys for development, staging and production"
+  },
+  {
+   "task": "7.3",
+   "missing": "Access monitoring: watching per-key usage to detect misuse or anomalies"
+  },
+  {
+   "task": "7.3",
+   "missing": "Planned key rotation without downtime (as opposed to emergency revocation after a leak)"
+  },
+  {
+   "task": "7.3",
+   "missing": "Credential handling on cloud-platform deployments (platform IAM credentials instead of an Anthropic API key)"
+  }
+ ]
+}

@@ -1,0 +1,496 @@
+{
+ "verdicts": [
+  {
+   "id": "b-021",
+   "verdict": "keep",
+   "task": "3.1"
+  },
+  {
+   "id": "b-022",
+   "verdict": "keep",
+   "task": "3.1"
+  },
+  {
+   "id": "b-023",
+   "verdict": "keep",
+   "task": "3.1"
+  },
+  {
+   "id": "b-024",
+   "verdict": "keep",
+   "task": "3.1"
+  },
+  {
+   "id": "b-025",
+   "verdict": "keep",
+   "task": "3.1"
+  },
+  {
+   "id": "b-026",
+   "verdict": "keep",
+   "task": "3.1"
+  },
+  {
+   "id": "b-027",
+   "verdict": "keep",
+   "task": "3.2"
+  },
+  {
+   "id": "b-028",
+   "verdict": "keep",
+   "task": "3.2"
+  },
+  {
+   "id": "b-029",
+   "verdict": "keep",
+   "task": "3.2"
+  },
+  {
+   "id": "b-030",
+   "verdict": "keep",
+   "task": "3.2"
+  },
+  {
+   "id": "b-031",
+   "verdict": "keep",
+   "task": "3.2"
+  },
+  {
+   "id": "b-032",
+   "verdict": "keep",
+   "task": "3.2"
+  },
+  {
+   "id": "b-033",
+   "verdict": "keep",
+   "task": "3.1"
+  },
+  {
+   "id": "b-034",
+   "verdict": "keep",
+   "task": "3.1"
+  },
+  {
+   "id": "b-035",
+   "verdict": "keep",
+   "task": "3.1"
+  },
+  {
+   "id": "b-036",
+   "verdict": "move",
+   "task": "7.2",
+   "reason": "Tests a hook as deterministic enforcement that blocks a destructive command whatever the prompt says, which is the 7.2 description."
+  },
+  {
+   "id": "b-037",
+   "verdict": "keep",
+   "task": "3.1"
+  },
+  {
+   "id": "b-038",
+   "verdict": "move",
+   "task": "3.2",
+   "reason": "Tests choosing a hook over a prompt instruction for a repeatable workflow step, which is extension-mechanism selection."
+  },
+  {
+   "id": "c-001",
+   "verdict": "keep",
+   "task": "1.1"
+  },
+  {
+   "id": "c-002",
+   "verdict": "keep",
+   "task": "1.1"
+  },
+  {
+   "id": "c-003",
+   "verdict": "keep",
+   "task": "1.1"
+  },
+  {
+   "id": "c-004",
+   "verdict": "keep",
+   "task": "1.1"
+  },
+  {
+   "id": "c-005",
+   "verdict": "keep",
+   "task": "1.1"
+  },
+  {
+   "id": "c-006",
+   "verdict": "keep",
+   "task": "1.1"
+  },
+  {
+   "id": "c-007",
+   "verdict": "keep",
+   "task": "1.1"
+  },
+  {
+   "id": "c-008",
+   "verdict": "keep",
+   "task": "1.1"
+  },
+  {
+   "id": "c-009",
+   "verdict": "keep",
+   "task": "1.1"
+  },
+  {
+   "id": "c-010",
+   "verdict": "keep",
+   "task": "1.1"
+  },
+  {
+   "id": "c-011",
+   "verdict": "keep",
+   "task": "1.2"
+  },
+  {
+   "id": "c-012",
+   "verdict": "move",
+   "task": "2.1",
+   "reason": "Tests Messages API message structure for tool_result placement, not agent or harness design."
+  },
+  {
+   "id": "c-013",
+   "verdict": "move",
+   "task": "2.1",
+   "reason": "Tests the Messages API rule that parallel tool results go in one user message."
+  },
+  {
+   "id": "c-014",
+   "verdict": "move",
+   "task": "2.1",
+   "reason": "Tests handling of the max_tokens stop reason with a truncated tool_use block, a Messages API mechanic."
+  },
+  {
+   "id": "c-015",
+   "verdict": "move",
+   "task": "2.1",
+   "reason": "Tests handling of the pause_turn stop reason with a server tool, a Messages API mechanic."
+  },
+  {
+   "id": "c-016",
+   "verdict": "keep",
+   "task": "1.2"
+  },
+  {
+   "id": "c-017",
+   "verdict": "move",
+   "task": "2.1",
+   "reason": "Tests that assistant tool_use blocks must be kept in message history, a message-structure mechanic."
+  },
+  {
+   "id": "c-018",
+   "verdict": "move",
+   "task": "2.1",
+   "reason": "Tests handling of the refusal stop reason in application code, a Messages API mechanic."
+  },
+  {
+   "id": "c-019",
+   "verdict": "keep",
+   "task": "1.2"
+  },
+  {
+   "id": "c-020",
+   "verdict": "move",
+   "task": "2.1",
+   "reason": "Tests matching tool_use_id to the tool_use id, a Messages API tool-use mechanic."
+  },
+  {
+   "id": "c-021",
+   "verdict": "move",
+   "task": "1.3",
+   "reason": "Diagnoses a misbehaving delegation from its description: subagent isolation means it sees only the prompt."
+  },
+  {
+   "id": "c-022",
+   "verdict": "move",
+   "task": "1.3",
+   "reason": "Diagnoses context bloat in an agent and selects subagent isolation as the correcting pattern."
+  },
+  {
+   "id": "c-023",
+   "verdict": "keep",
+   "task": "1.2"
+  },
+  {
+   "id": "c-024",
+   "verdict": "keep",
+   "task": "1.2"
+  },
+  {
+   "id": "c-025",
+   "verdict": "keep",
+   "task": "1.2"
+  },
+  {
+   "id": "c-026",
+   "verdict": "move",
+   "task": "1.3",
+   "reason": "Diagnoses cross-topic leakage and slowness and selects isolated parallel subagents as the correcting pattern."
+  },
+  {
+   "id": "c-027",
+   "verdict": "move",
+   "task": "1.1",
+   "reason": "Tests choosing the build approach and runtime (Agent SDK on own servers versus alternatives), not constructing an agent."
+  },
+  {
+   "id": "c-028",
+   "verdict": "keep",
+   "task": "1.2"
+  },
+  {
+   "id": "c-029",
+   "verdict": "keep",
+   "task": "1.2"
+  },
+  {
+   "id": "c-030",
+   "verdict": "keep",
+   "task": "1.3"
+  },
+  {
+   "id": "c-031",
+   "verdict": "keep",
+   "task": "1.3"
+  },
+  {
+   "id": "c-032",
+   "verdict": "keep",
+   "task": "1.3"
+  },
+  {
+   "id": "c-033",
+   "verdict": "keep",
+   "task": "1.3"
+  },
+  {
+   "id": "c-034",
+   "verdict": "move",
+   "task": "1.1",
+   "reason": "Tests selecting a managed sandboxed runtime from requirements, not diagnosing a misbehaving agent."
+  },
+  {
+   "id": "c-035",
+   "verdict": "move",
+   "task": "1.1",
+   "reason": "Tests selecting a self-hosted harness from network and policy constraints, not diagnosing a misbehaving agent."
+  },
+  {
+   "id": "c-036",
+   "verdict": "keep",
+   "task": "1.3"
+  },
+  {
+   "id": "c-037",
+   "verdict": "keep",
+   "task": "1.3"
+  },
+  {
+   "id": "c-038",
+   "verdict": "keep",
+   "task": "1.3"
+  },
+  {
+   "id": "f-001",
+   "verdict": "keep",
+   "task": "1.1"
+  },
+  {
+   "id": "f-002",
+   "verdict": "keep",
+   "task": "1.1"
+  },
+  {
+   "id": "f-003",
+   "verdict": "keep",
+   "task": "1.1"
+  },
+  {
+   "id": "f-004",
+   "verdict": "keep",
+   "task": "1.3"
+  },
+  {
+   "id": "f-005",
+   "verdict": "keep",
+   "task": "3.2"
+  },
+  {
+   "id": "f-006",
+   "verdict": "keep",
+   "task": "3.2"
+  },
+  {
+   "id": "g-001",
+   "verdict": "keep",
+   "task": "1.1"
+  },
+  {
+   "id": "g-002",
+   "verdict": "keep",
+   "task": "1.1"
+  },
+  {
+   "id": "g-003",
+   "verdict": "keep",
+   "task": "1.1"
+  },
+  {
+   "id": "g-004",
+   "verdict": "keep",
+   "task": "1.2"
+  },
+  {
+   "id": "g-005",
+   "verdict": "keep",
+   "task": "1.2"
+  },
+  {
+   "id": "g-006",
+   "verdict": "keep",
+   "task": "1.3"
+  },
+  {
+   "id": "g-007",
+   "verdict": "keep",
+   "task": "1.3"
+  },
+  {
+   "id": "g-008",
+   "verdict": "keep",
+   "task": "1.3"
+  },
+  {
+   "id": "g-009",
+   "verdict": "keep",
+   "task": "1.3"
+  },
+  {
+   "id": "g-020",
+   "verdict": "keep",
+   "task": "3.1"
+  },
+  {
+   "id": "g-021",
+   "verdict": "keep",
+   "task": "3.1"
+  },
+  {
+   "id": "g-022",
+   "verdict": "keep",
+   "task": "3.2"
+  },
+  {
+   "id": "g-023",
+   "verdict": "keep",
+   "task": "3.2"
+  }
+ ],
+ "gaps": [
+  {
+   "task": "1.1",
+   "missing": "Cloud-platform deployment (Bedrock, Vertex AI) versus the first-party API as a constraint on which agent runtime or managed features are available"
+  },
+  {
+   "task": "1.1",
+   "missing": "Choosing how to split work between orchestrator and subagents when subtasks are tightly coupled (decomposition that should NOT be split, or split along the wrong boundary)"
+  },
+  {
+   "task": "1.1",
+   "missing": "Error tolerance as the deciding factor where an irreversible action needs a human approval checkpoint inside an otherwise agentic design"
+  },
+  {
+   "task": "1.2",
+   "missing": "Agent SDK hook used to make a required action always happen (for example an audit log or test run via PostToolUse or Stop hook) instead of relying on a system-prompt instruction"
+  },
+  {
+   "task": "1.2",
+   "missing": "Correcting a hook configuration that never fires: wrong event or matcher that does not match the tool name"
+  },
+  {
+   "task": "1.2",
+   "missing": "Hook callback return values in the Agent SDK: denying a call or modifying tool input from PreToolUse"
+  },
+  {
+   "task": "1.2",
+   "missing": "Defining custom tools for an Agent SDK agent (in-process MCP server) and naming them correctly in the allowed tools list"
+  },
+  {
+   "task": "1.2",
+   "missing": "Correcting Agent SDK agent options other than tools: system prompt preset, setting sources for CLAUDE.md and project settings, permission mode"
+  },
+  {
+   "task": "1.2",
+   "missing": "Custom harness handling of a failed tool execution: returning a tool_result with is_error so the loop continues instead of crashing"
+  },
+  {
+   "task": "1.3",
+   "missing": "A question built on an actual trace excerpt (turn-by-turn tool calls) rather than a prose description"
+  },
+  {
+   "task": "1.3",
+   "missing": "Tool-use loop that terminates too early: agent declares completion with work remaining, and the missing pattern is a completion check"
+  },
+  {
+   "task": "1.3",
+   "missing": "Memory misapplied: stale or contradictory stored memory overriding current instructions, diagnosed from a trace"
+  },
+  {
+   "task": "1.3",
+   "missing": "Subagent isolation misapplied the other way: parallel subagents writing to the same files or shared state and conflicting"
+  },
+  {
+   "task": "3.1",
+   "missing": "Surface differences: desktop, IDE extension, web and mobile (what runs locally versus in the cloud, moving a session between surfaces)"
+  },
+  {
+   "task": "3.1",
+   "missing": "Interactive session management: continue versus resume, /clear, /compact, and rewind or checkpoints"
+  },
+  {
+   "task": "3.1",
+   "missing": "Permission modes by name: default, acceptEdits, plan mode, bypassPermissions, and when each fits"
+  },
+  {
+   "task": "3.1",
+   "missing": "Built-in commands such as /init, /memory, /permissions, /mcp, /context, /model"
+  },
+  {
+   "task": "3.1",
+   "missing": "CLAUDE.md precedence when levels conflict: managed, user, project, CLAUDE.local.md, and subdirectory files loaded on demand"
+  },
+  {
+   "task": "3.1",
+   "missing": "settings.json precedence order when user, project, local and command-line settings disagree, and that deny beats allow"
+  },
+  {
+   "task": "3.1",
+   "missing": "Streaming input in headless mode (stream-json input format for multi-turn piping)"
+  },
+  {
+   "task": "3.2",
+   "missing": "Authoring a plugin: manifest and directory layout, marketplace file, versioning and updates"
+  },
+  {
+   "task": "3.2",
+   "missing": "Authoring a Skill: SKILL.md frontmatter, supporting files and scripts loaded on demand, restricting tools with allowed-tools"
+  },
+  {
+   "task": "3.2",
+   "missing": "Personal versus project scope for skills and subagents (home directory versus the repository .claude folder) and which wins on a name clash"
+  },
+  {
+   "task": "3.2",
+   "missing": "Authoring a hook configuration in settings.json: choosing the event, the matcher, and what the exit code or JSON output does"
+  },
+  {
+   "task": "3.2",
+   "missing": "Slash command versus Skill versus subagent when the three look interchangeable (a direct comparison item with all as options)"
+  }
+ ]
+}

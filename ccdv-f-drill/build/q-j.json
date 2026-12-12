@@ -1,0 +1,211 @@
+[
+ {
+  "id": "j-001",
+  "scenario": 1,
+  "domain": 2,
+  "task": "2.2",
+  "type": "single",
+  "stem": "A support product runs one TypeScript Agent SDK backend for all customers, and each customer must keep their own multi-turn history. Every incoming message calls `query()` with `continue: true` from the same working directory. With two customers chatting at once, a trace shows customer B's reply summarising the refund that customer A asked about a minute earlier. Which change most directly fixes the defect?",
+  "options": [
+   "Turn off session persistence with `persistSession: false`, so that no transcript is written to disk and every customer message is handled as a stateless task.",
+   "Store the `session_id` from each customer's result message and pass it to `resume` on that customer's next call, so each conversation has its own session.",
+   "Fork the session on every call, so that each incoming message starts from a private copy of the most recent session and the original history stays unchanged.",
+   "Add a system prompt instruction telling the agent to answer only the customer named in the current message and to disregard earlier turns from anyone else."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "`continue` picks up the most recent session in the current directory, which suits one conversation at a time; with several users the application must track a session ID per user and pass it to `resume`. A fork still starts from a copy of whichever session was most recent, so it copies the other customer's history. Disabling persistence removes the history each customer needs, and a prompt instruction leaves the other customer's data in context.",
+  "ref": {
+   "title": "Work with sessions",
+   "url": "https://code.claude.com/docs/en/agent-sdk/sessions"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "j-002",
+  "scenario": 1,
+  "domain": 2,
+  "task": "2.3",
+  "type": "single",
+  "stem": "A support agent runs on Claude Managed Agents. Its system prompt lives in the agent configuration, and the backend creates each session by passing the agent ID as a string. An engineer edited the prompt, which took the agent from version 7 to version 8, and every session created afterwards mishandled refunds while an unrelated release was mid-rollout. The team wants a prompt change to reach production only with a tested release and to be reversible. What should they change?",
+  "options": [
+   "Pass the version that was last read on every agent update, so that an update is rejected with a 409 whenever the stored agent has changed in the meantime.",
+   "Move the prompt text out of the agent and send it as the first user message of each session, so that the application code decides which wording is in use.",
+   "Create sessions with an agent reference that names the tested version, and change that number only in a release, so rolling back returns to version 7.",
+   "Archive the agent after each prompt edit and create a new agent in its place, so that sessions already running keep the old prompt until they have finished."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Passing the agent ID as a string creates each session with the latest agent version, so any prompt edit goes live at once. Passing an agent object with an explicit version pins what runs, which lets the team tie a prompt version to a release, stage the rollout and go back by naming the earlier version. The version check on update only guards against concurrent edits, and moving the prompt into a user message or recreating the agent gives no controlled link between a prompt version and a release.",
+  "ref": {
+   "title": "Start a session",
+   "url": "https://platform.claude.com/docs/en/managed-agents/sessions"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "j-003",
+  "scenario": 7,
+  "domain": 2,
+  "task": "2.3",
+  "type": "single",
+  "stem": "A developer's Claude Code sessions always run `make lint` before committing, as the team expects. The nightly CI job runs `claude -p` in a fresh checkout of the same repository and skips the lint step. The repository's `CLAUDE.md` holds only build commands; the lint rule is in the developer's `CLAUDE.local.md`, which is gitignored, and in `~/.claude/CLAUDE.md`. Which change makes the rule apply in CI and for every teammate?",
+  "options": [
+   "Add the rule to `.claude/settings.local.json`, since project local settings take precedence over the shared project file.",
+   "Put the rule in a `CLAUDE.md` inside the `tests/` folder, so that it is loaded when a session starts at the repository root.",
+   "Pass `--bare` to the CI command, so that Claude Code loads the project's memory files before it starts work on the prompt.",
+   "Move the rule into the project `CLAUDE.md` and commit it, as that is the instruction file a fresh checkout carries."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "The project `CLAUDE.md` is shared through version control, so it is the only one of these files present on a CI runner and on every teammate's machine. `CLAUDE.local.md` and the user file exist only for that developer. A subdirectory file loads on demand when Claude works with files there, not at launch; `--bare` skips `CLAUDE.md` discovery altogether; and a local settings file is neither shared nor a place for instructions.",
+  "ref": {
+   "title": "How Claude remembers your project",
+   "url": "https://code.claude.com/docs/en/memory"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "j-004",
+  "scenario": 7,
+  "domain": 2,
+  "task": "2.3",
+  "type": "single",
+  "stem": "A repository's committed `.claude/settings.json` sets `model` to a mid-tier model. A lead changes the value to the most capable model and merges. Developer A sets the key nowhere else. Developer B has a different `model` in `.claude/settings.local.json`. The CI job starts Claude Code with `--settings ci.json`, which sets its own `model`. No managed settings, model flags or model environment variables are in use. After everyone pulls the change, which environments use the new model?",
+  "options": [
+   "Developer A only, because project local settings and the command line both rank above the shared project file.",
+   "Developers A and B, because a committed project file overrides a personal local file but not the command line.",
+   "Developer A and the CI job, because a `--settings` file is applied below every settings file in the repository.",
+   "All three, because the settings file changed most recently takes precedence when a key is set in several places."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "When a key is set at several levels Claude Code uses the highest one: managed settings, then the command line `--settings` value, then project local, then shared project, then user. Developer A has nothing above the shared project file, so the new value applies. Developer B's local file and the CI job's `--settings` file both sit above it, so those environments keep their own model. Recency plays no part.",
+  "ref": {
+   "title": "Settings files and precedence",
+   "url": "https://code.claude.com/docs/en/settings"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "j-005",
+  "scenario": 7,
+  "domain": 2,
+  "task": "2.3",
+  "type": "single",
+  "stem": "A pipeline on a shared build host runs `claude -p \"Run the test suite and fix any failures\" --output-format stream-json` with no other flags. The job ends without fixing anything, and the final result message lists `permission_denials` for `Bash(npm test)` and for file edits. The job should be able to run the tests and edit files, and nothing else that needs approval. Which change fits?",
+  "options": [
+   "Pass `--dangerously-skip-permissions`, so that the unattended run is never blocked by a call that would need approval.",
+   "Pass `--allowedTools` with `Bash(npm test)` and `Edit`, so those calls run and other calls needing approval stay denied.",
+   "Pass `--bare`, so the run skips hooks and project discovery and its tool calls are no longer subject to permission checks.",
+   "Add a section to the project `CLAUDE.md` stating that the test command and file edits are approved for all CI runs."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "A `claude -p` run with no permission mode starts in Manual mode, where a call that needs approval is denied because nobody can answer a prompt. Allow rules passed with `--allowedTools` approve exactly the listed calls and leave everything else denied. Skipping all permission checks is far broader than the requirement and is meant for an isolated container or VM, bare mode still applies permission rules, and `CLAUDE.md` is guidance for the model, not a permission grant.",
+  "ref": {
+   "title": "Run Claude Code programmatically",
+   "url": "https://code.claude.com/docs/en/headless"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "j-006",
+  "scenario": 7,
+  "domain": 2,
+  "task": "2.3",
+  "type": "single",
+  "stem": "A repository's committed `.claude/settings.json` enables a plugin from Anthropic's official marketplace under `enabledPlugins`. Developers who installed it use its skill daily. A CI job on a freshly built runner runs `claude -p` in the checkout and reports that the plugin is enabled in project settings but not installed. What should the pipeline do?",
+  "options": [
+   "Send `/plugin install` as the first prompt of the `claude -p` run, so that the plugin is fetched inside that same session.",
+   "Re-run the job, as an entry committed in project settings is downloaded during the first session and loads on the next one.",
+   "Copy the `enabledPlugins` entry into `.claude/settings.local.json` on the runner, so that the local scope triggers the download.",
+   "Run `claude plugin marketplace add` and then `claude plugin install` with `--scope project` before the `claude -p` step."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Committing an `enabledPlugins` entry turns the plugin on for everyone in the repository but does not download it; each clone needs `claude plugin install` at project scope. On a machine where no interactive session has run, the official marketplace is not registered either, so a script adds it first. `/plugin` is not available in non-interactive runs, and neither a re-run nor a local settings entry causes a download.",
+  "ref": {
+   "title": "Install and manage plugins",
+   "url": "https://code.claude.com/docs/en/plugins/install"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "j-007",
+  "scenario": 2,
+  "domain": 2,
+  "task": "2.4",
+  "type": "single",
+  "stem": "A backend reads the Messages API stream over raw HTTP. For one turn the events are: `content_block_start` (index 0, text), text deltas reading \"Let me check that order.\", `content_block_stop` (index 0), `content_block_start` (index 1, `tool_use`), several `input_json_delta` events, `content_block_stop` (index 1), `message_delta` with `stop_reason` `tool_use`, then `message_stop`. The handler closes the stream at the first `content_block_stop` and returns the text, so the user sees the sentence and the order lookup never runs. Which change most directly fixes the defect?",
+  "options": [
+   "Set `tool_choice` to require a tool call, so the `tool_use` block is the first block and is complete before the handler stops reading.",
+   "Add a system prompt instruction not to write any text before calling a tool, so that a tool turn contains a single content block.",
+   "Read until `message_stop`, collecting every block by index, and use the `stop_reason` from `message_delta` to decide what to do.",
+   "Send tool turns as non-streaming requests, so that the text and the tool call arrive together in one complete response payload."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "`content_block_stop` ends one content block, and a message can hold several; the message ends with `message_delta`, which carries the stop reason, followed by `message_stop`. Reading to the terminal event yields both the text and the tool call, and the stop reason tells the backend to run the tool. Changing `tool_choice` or the prompt only rearranges what the broken handler happens to see, and dropping streaming hides the defect at the cost of the streaming experience.",
+  "ref": {
+   "title": "Streaming messages",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/streaming"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "j-008",
+  "scenario": 1,
+  "domain": 2,
+  "task": "2.4",
+  "type": "multi",
+  "stem": "An intake service uploads every customer attachment with the Files API and references each `file_id` in a `document` block. Requests with PDFs and plain text files succeed. Requests with PNG scans and with `.xlsx` workbooks are rejected with HTTP 400 as an invalid file type. Staff need Claude to read the scans and the workbook contents. Which two changes correct the ingestion? (Select TWO.)",
+  "options": [
+   "Reference PNG and other image uploads in an `image` block with a file source, not in the `document` block used now.",
+   "Upload the PNG scans again with the MIME type set to `application/pdf`, so that the `document` block accepts them.",
+   "Convert each `.xlsx` workbook to plain text and include that content in the message, as `document` blocks reject it.",
+   "Add the Files API beta header to each Messages request, so that `document` blocks accept all of the uploaded file types.",
+   "Retry the rejected requests with exponential backoff, as file processing can lag behind the upload by a short while."
+  ],
+  "answer": [
+   0,
+   2
+  ],
+  "explanation": "The content block must match the file type: PDFs and plain text go in `document` blocks, images go in `image` blocks, and a mismatch is a 400 invalid file type error. Formats the `document` block does not support, such as `.xlsx`, are converted to plain text and included in the message. Mislabelling a PNG as a PDF does not make it one, the Files API needs no beta header, and a 400 is a request defect that a retry repeats.",
+  "ref": {
+   "title": "Files API",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/files"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "j-009",
+  "scenario": 2,
+  "domain": 2,
+  "task": "2.4",
+  "type": "single",
+  "stem": "A team wrote its own server-sent events client for the Messages API. Its event switch handles `message_start`, the three content block events, `message_delta` and `message_stop`, and its default branch throws \"unexpected event\" and aborts the response. Logs show aborts on `event: ping` during long generations and, since last week, on an event type the client has never seen; every other stream completes. Which change is consistent with the documented stream contract?",
+  "options": [
+   "Retry the whole request with backoff whenever the default branch throws, since the failures are intermittent.",
+   "Treat `ping` as the end of the stream and return the text gathered so far, since no content follows it.",
+   "Pin the `anthropic-version` header to an older date, so that the stream never carries new event types.",
+   "Ignore `ping` and any event type the client does not recognise, and keep reading until `message_stop`."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Streams may include any number of `ping` events, and the documentation states that new event types may be added and that code should handle unknown ones gracefully. Skipping them and reading on to `message_stop` is therefore the correct behaviour. A retry meets the same events again, `ping` says nothing about the message being finished, and new event types can appear within an API version, so pinning the header does not prevent them.",
+  "ref": {
+   "title": "Streaming messages",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/streaming"
+  },
+  "check": "confirmed"
+ }
+]

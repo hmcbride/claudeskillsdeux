@@ -1,0 +1,974 @@
+[
+ {
+  "id": "a-001",
+  "task": "2.1",
+  "type": "single",
+  "stem": "A support chatbot greets a customer by name on the first turn but has forgotten the name by the second. The backend sends only the newest user message on each request. What should you do?",
+  "options": [
+   "Raise `max_tokens` so the model has room to recall the earlier conversation.",
+   "Reuse one API key for the whole chat so the API can link the earlier turns.",
+   "Send the full message history on every request, as the API keeps no state.",
+   "Move the customer's name into the system prompt once the first reply arrives."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "By default the Messages API is stateless, so the model only sees what is in the current request and the application must resend the history. Sharing an API key does not link requests together. Copying facts into the system prompt patches one symptom, and `max_tokens` only limits output."
+ },
+ {
+  "id": "a-002",
+  "task": "2.1",
+  "type": "single",
+  "stem": "Long answers in a chat product sometimes end in the middle of a sentence. Logs show HTTP 200 and `stop_reason` of `max_tokens` on those replies. What should you do?",
+  "options": [
+   "Retry the identical request, since the truncation is a transient server fault.",
+   "Add a stop sequence so that the model knows where the answer should finish.",
+   "Shorten the conversation history so the context window has more free space.",
+   "Raise `max_tokens` for the route and handle that stop reason in the code."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "A `max_tokens` stop reason means the output cap was reached, so the fix is a higher cap plus code that detects the case. An identical retry hits the same cap. A stop sequence ends output earlier, not later, and the context window was not the limit here."
+ },
+ {
+  "id": "a-003",
+  "task": "2.1",
+  "type": "single",
+  "stem": "A developer puts the persona instructions in the first entry of `messages` with role `system`, and the request is rejected with a 400. What is the right fix?",
+  "options": [
+   "Change the role of that first entry to `assistant` so it is accepted.",
+   "Move the instructions to the top-level `system` request parameter.",
+   "Wrap the instructions in XML tags and keep them where they are now.",
+   "Send the instructions in a separate request before the conversation."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Instructions that apply from the start belong in the top-level `system` parameter. Current models accept a `system` message part-way through a conversation, but it cannot be the first entry in `messages`. Posing the instructions as an assistant turn misattributes them, a separate request has no effect because the API is stateless, and tags do not change the placement rules."
+ },
+ {
+  "id": "a-004",
+  "task": "2.1",
+  "type": "single",
+  "stem": "An extraction service passes two stop sequences, `###` and `END`, and needs to record which one ended each response. Where should it look?",
+  "options": [
+   "In the `id` of the response, which is suffixed with the matched text.",
+   "In the `usage` object, which lists the sequence next to token counts.",
+   "In the `stop_sequence` field of the response, beside `stop_reason`.",
+   "At the last characters of the output text, where the sequence appears."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "When a custom stop sequence fires, `stop_reason` is `stop_sequence` and the `stop_sequence` field holds the one that matched. That field is the documented way to tell them apart, so the output text does not need to be searched. Neither `usage` nor the response id carries it."
+ },
+ {
+  "id": "a-005",
+  "task": "2.1",
+  "type": "single",
+  "stem": "After prompt caching was switched on, a cost dashboard that sums `usage.input_tokens` shows input volume falling by far more than the traffic suggests. What is the most likely cause?",
+  "options": [
+   "The usage object is only populated on the first request of every conversation.",
+   "`input_tokens` excludes cached tokens, which are reported in other fields.",
+   "Cached requests are free, so the API reports no usage for them in the response.",
+   "Caching compresses the prompt, so the same text now counts as far fewer tokens."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "With caching on, `input_tokens` covers only the uncached part; cache writes and reads appear in `cache_creation_input_tokens` and `cache_read_input_tokens`, and all three must be summed. Cached reads are discounted, not free, usage is returned on every response, and caching does not change how text is tokenised."
+ },
+ {
+  "id": "a-011",
+  "task": "2.1",
+  "type": "single",
+  "stem": "A web client should show Claude's answer as it is written. The backend already receives the server-sent event stream. Which events carry the text to append?",
+  "options": [
+   "`content_block_stop` events, which carry the finished text.",
+   "`content_block_delta` events carrying a `text_delta`.",
+   "`message_delta` events, which carry each new piece of text.",
+   "`message_start` events, which hold the text produced so far."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Text arrives incrementally in `content_block_delta` events with a `text_delta`. `message_start` opens the message with no generated text, `message_delta` carries message-level fields such as the stop reason and usage, and `content_block_stop` only marks the end of a block."
+ },
+ {
+  "id": "a-012",
+  "task": "2.1",
+  "type": "single",
+  "stem": "While streaming a tool call, the backend calls a JSON parser on every `input_json_delta` and it throws on almost all of them. What should you do?",
+  "options": [
+   "Ask for smaller tool inputs so that each delta holds one whole JSON object.",
+   "Concatenate the `partial_json` strings and parse once the block has stopped.",
+   "Retry the stream, because fragments that fail to parse signal a corruption.",
+   "Switch the tool to `tool_choice` of `any` so the input arrives in one event."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Tool input is streamed as fragments of one JSON document, so each delta is not valid JSON alone; accumulate them and parse at `content_block_stop`. Input size and `tool_choice` do not change how deltas are split, and the fragments are normal rather than corrupt."
+ },
+ {
+  "id": "a-013",
+  "task": "2.1",
+  "type": "single",
+  "stem": "A streaming backend must decide, once a stream finishes, whether to run tools or return the answer to the user. Where does it find the stop reason?",
+  "options": [
+   "In the `message_start` event that arrives at the start of the stream.",
+   "In an HTTP trailer header that is sent after the stream has closed.",
+   "In the final `content_block_stop` event for the last content block.",
+   "In the `message_delta` event that arrives near the end of the stream."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "In a stream the stop reason is delivered in a `message_delta` event shortly before `message_stop`. `message_start` is sent before generation, so its stop reason is empty. Block stop events carry no stop reason, and it is not sent as an HTTP header."
+ },
+ {
+  "id": "a-014",
+  "task": "2.1",
+  "type": "single",
+  "stem": "Monitoring checks only the HTTP status of streaming calls and reports them all as healthy, yet some users see replies that stop abruptly during peak load. What is the most likely gap?",
+  "options": [
+   "Streaming responses never report failures, so only timeouts can reveal them.",
+   "The stream returns status 206 for partial replies and monitoring ignores it.",
+   "Errors such as overload can arrive as an `error` event after the 200 status.",
+   "The client is dropping `ping` events, which carry the remaining reply text."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Once a stream has started with a 200, a later failure is delivered as an `error` event inside the stream, so the status code alone misses it. Failures are reported, `ping` events are keep-alives with no content, and there is no partial-content status for this."
+ },
+ {
+  "id": "a-015",
+  "task": "2.1",
+  "type": "single",
+  "stem": "A user's connection to your backend is fine, but the backend's stream from the API drops halfway through a reply. The UI has shown half the answer. What should the backend do?",
+  "options": [
+   "Reconnect with the last event id so the same stream picks up from there.",
+   "Mark the partial text as final, since the stop reason has been received.",
+   "Fetch the rest of the message by its id through a separate retrieval call.",
+   "Send a new request with the partial text and an instruction to continue."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "The documented recovery is to keep the text already received and make a new request; on current models the partial reply goes in a user message with an instruction to continue from where it stopped. Reconnecting by event id and fetching a message by its id are not part of that recovery. The partial reply is not complete, because no stop reason arrived before the drop."
+ },
+ {
+  "id": "a-022",
+  "task": "2.1",
+  "type": "single",
+  "stem": "After thinking was enabled on a route, visible answers became noticeably shorter and often end with `stop_reason` of `max_tokens`, although `max_tokens` was not changed. What is the most likely cause?",
+  "options": [
+   "Thinking blocks are streamed last, so the answer is cut to make room.",
+   "Thinking is billed as input, so the input limit is now being reached.",
+   "Thinking lowers the model's maximum output size by a fixed proportion.",
+   "Thinking tokens count against `max_tokens`, leaving less for answers."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Thinking is generated output and counts toward `max_tokens`, so a cap sized for the answer alone is now shared with reasoning. Thinking is not input, there is no fixed reduction in output size, and thinking comes before the answer rather than after it."
+ },
+ {
+  "id": "a-024",
+  "task": "2.1",
+  "type": "single",
+  "stem": "An intake pipeline runs a text extractor over supplier PDFs and sends the text to Claude. Answers about charts and scanned pages are wrong or missing. What should you change?",
+  "options": [
+   "Run the same extracted text through a larger and more capable model.",
+   "Send each PDF as a document block so the page images are seen too.",
+   "Raise `max_tokens` so the model can describe every chart in the file.",
+   "Add a system prompt telling the model to infer what the charts show."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "PDF input as a document block gives the model both the text and the visual content of each page, which is what charts and scans need. A bigger output cap, a stronger model or an instruction cannot recover information that the text extractor already discarded."
+ },
+ {
+  "id": "a-025",
+  "task": "2.1",
+  "type": "single",
+  "stem": "Users ask dozens of questions about the same large manual. The backend base64-encodes the PDF into every request, making each request body large and slow to upload. What should you do?",
+  "options": [
+   "Split the PDF into single pages and send all of the pages every time.",
+   "Add a cache breakpoint so the PDF bytes need not be sent after the first.",
+   "Send the PDF in the first turn only and rely on the API to remember it.",
+   "Upload it once with the Files API and reference its `file_id` afterwards."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "The Files API stores the document so later requests reference an id instead of carrying the bytes. Prompt caching lowers the cost of processing a repeated prefix, but the full content must still be sent each time. The API is stateless, and splitting pages does not shrink the upload."
+ },
+ {
+  "id": "a-027",
+  "task": "2.1",
+  "type": "single",
+  "stem": "A QA tool sends twenty full-resolution screenshots per request to answer simple layout questions, and input token costs are far higher than planned. What should you do first?",
+  "options": [
+   "Downscale the screenshots to the smallest size that still answers the question.",
+   "Send the screenshots as public URLs rather than base64 to cut their token cost.",
+   "Lower `max_tokens`, since image tokens are charged against the output allowance.",
+   "Move the screenshots into the system prompt, where images are counted for less."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "Image token cost grows with pixel dimensions, so resizing to what the task needs is the direct saving. How the image is delivered does not change its token count, images are input rather than output, and placement in the request does not make them cheaper."
+ },
+ {
+  "id": "a-028",
+  "task": "2.1",
+  "type": "single",
+  "stem": "A compliance assistant answers from uploaded policies, and reviewers must be able to check every claim against the exact source passage. What should you use?",
+  "options": [
+   "Have a second request ask the model whether its answer was accurate.",
+   "Ask the model in the system prompt to add page numbers to its answer.",
+   "Enable thinking so that the model checks every claim before it answers.",
+   "Enable citations on the document blocks and show the cited passages."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Citations tie parts of the answer to exact spans of the supplied documents, which gives reviewers something verifiable. Page numbers requested in prose can be invented, and neither self-review nor extra reasoning produces source evidence that a reviewer can check."
+ },
+ {
+  "id": "a-031",
+  "task": "2.1",
+  "type": "single",
+  "stem": "A long system prompt begins with the current date and time, followed by several thousand tokens of fixed policy text with a cache breakpoint at the end. `cache_read_input_tokens` is always zero. What should you do?",
+  "options": [
+   "Send the same request twice in a row, so that the second one reads the cache.",
+   "Add a second breakpoint straight after the timestamp, at the top of the prompt.",
+   "Move the timestamp after the breakpoint so the cached prefix stays identical.",
+   "Switch the breakpoint to the longer cache lifetime so that entries last longer."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Caching matches an exact prefix, so a value that changes on every request at the top invalidates everything after it; volatile content belongs after the last breakpoint. More breakpoints or a longer lifetime do not help when the prefix itself differs, and a repeat request has a new timestamp too."
+ },
+ {
+  "id": "a-032",
+  "task": "2.1",
+  "type": "single",
+  "stem": "A team has added `cache_control` to a large system prompt and wants to confirm in production that caching is actually working. What should they check?",
+  "options": [
+   "The response latency, which halves whenever the cache has been read.",
+   "The response `id`, which stays the same across cached requests.",
+   "The `cache_read_input_tokens` value in `usage` on repeat requests.",
+   "The `stop_reason`, which becomes `cached` when the prefix was reused."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "The usage object reports tokens written to and read from the cache, and a non-zero read count on later requests is the direct evidence. Latency varies for many reasons, there is no cached stop reason, and every response has its own id."
+ },
+ {
+  "id": "a-033",
+  "task": "2.1",
+  "type": "single",
+  "stem": "A classifier's system prompt is three short sentences. The team marks it with `cache_control`, but usage shows no cache writes or reads and no error is returned. What is the most likely cause?",
+  "options": [
+   "Caching applies only to user messages, so a system prompt can never be cached.",
+   "Caching needs a streaming request, and the classifier uses non-streaming calls.",
+   "The prefix is below the minimum cacheable length, so it is silently not cached.",
+   "Cache entries take several minutes to become readable after the first request."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Prefixes shorter than the model's minimum cacheable length are processed normally without caching and without an error. System prompts are cacheable, streaming is not required, and a written entry is available to the next request."
+ },
+ {
+  "id": "a-034",
+  "task": "2.1",
+  "type": "single",
+  "stem": "An agent builds its `tools` array from an unordered collection, so the order differs between requests. The system prompt has a cache breakpoint but cache hits are rare. What should you do?",
+  "options": [
+   "Move the breakpoint from the system prompt to the last user message in history.",
+   "Set `tool_choice` to `none` on most requests so tools are left out of the cache.",
+   "Emit the tools in a fixed order, as tools sit ahead of system in the prefix.",
+   "Shorten the tool descriptions so that the tools section falls below the minimum."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "The cached prefix is built from tools, then system, then messages, so any change in the tool definitions or their order invalidates the system prompt cache as well. Moving the breakpoint later or shrinking descriptions leaves the prefix unstable, and `tool_choice` does not remove tools from the prefix."
+ },
+ {
+  "id": "a-035",
+  "task": "2.1",
+  "type": "single",
+  "stem": "An internal tool sends requests sharing a large cached prefix in bursts roughly twenty minutes apart. Each burst begins with a full cache write. What should you change?",
+  "options": [
+   "Use the one-hour cache lifetime on that prefix instead of the default.",
+   "Send the prefix through the Message Batches API to keep the cache warm.",
+   "Add three more breakpoints inside the prefix to spread the cache out.",
+   "Move the prefix from the system prompt into the first user message."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "The default cache lifetime is a few minutes and is refreshed on each read, so gaps of twenty minutes let it expire; the longer lifetime option covers that gap. Extra breakpoints do not extend lifetime, batches are not a keep-warm mechanism, and relocating the prefix changes nothing about expiry."
+ },
+ {
+  "id": "a-041",
+  "task": "2.2",
+  "type": "single",
+  "stem": "A team enables a feature that the documentation marks as beta, and the API rejects the new request field as unknown. The request is otherwise valid. What is the most likely fix?",
+  "options": [
+   "Switch the request to streaming, which unlocks fields that are in beta.",
+   "Move the field into the system prompt, where beta settings are read.",
+   "Opt in by sending the feature's beta header or the SDK's betas option.",
+   "Create a new API key, since beta features are tied to newly made keys."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Beta features are opt-in per request through the `anthropic-beta` header, which the SDKs expose as a betas option. Key age does not gate features, configuration fields are not read from prompt text, and streaming has no bearing on beta access."
+ },
+ {
+  "id": "a-042",
+  "task": "2.2",
+  "type": "single",
+  "stem": "Code that works against the Anthropic API is pointed at Amazon Bedrock with the same model string, and every call fails with a model-not-found style error. What should you check first?",
+  "options": [
+   "That the system prompt is shorter, because Bedrock restricts its size.",
+   "That streaming is off, because Bedrock serves only complete responses.",
+   "That the model id uses Bedrock's own identifier format for that model.",
+   "That `max_tokens` is lower, because Bedrock has a smaller output limit."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Bedrock uses its own model identifiers, which carry a provider prefix, so an Anthropic API model id is not valid there as written. The error is about the identifier, not output size or prompt length, and Bedrock supports streaming."
+ },
+ {
+  "id": "a-043",
+  "task": "2.2",
+  "type": "single",
+  "stem": "A service relies on a server-side tool that Anthropic runs on the Anthropic API. After the service moves to Amazon Bedrock, requests declaring that tool are rejected. What is the best next step?",
+  "options": [
+   "Check feature availability for the platform and use a supported alternative.",
+   "Rename the tool in the request, because Bedrock uses different naming for it.",
+   "Upgrade to the most capable model, because that unlocks server tools there.",
+   "Retry with exponential backoff, because server tools are slow to start there."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "Feature availability differs between the Anthropic API and cloud platforms, and some Anthropic-hosted tools are not offered everywhere, so the team must check and then implement the capability as its own tool or call a platform that has it. Retries, renaming and model upgrades do not add a missing feature."
+ },
+ {
+  "id": "a-044",
+  "task": "2.2",
+  "type": "single",
+  "stem": "A team switches to Claude on Google Vertex AI and sets `ANTHROPIC_API_KEY`, but requests fail authentication. What is the most likely cause?",
+  "options": [
+   "Vertex accepts the key only after it has been registered in the Claude Console.",
+   "Vertex needs the Anthropic key sent in a different header from the usual one.",
+   "Vertex needs the key to be created in the same region as the Google project.",
+   "Vertex uses Google Cloud credentials with a project and region, not that key."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "On Vertex AI, authentication and billing go through Google Cloud: the SDK's Vertex client takes a project id and region and uses Google credentials. An Anthropic API key plays no part, whichever header or region is involved."
+ },
+ {
+  "id": "a-045",
+  "task": "2.2",
+  "type": "single",
+  "stem": "A developer points the standard Anthropic SDK client at a Bedrock endpoint by overriding the base URL, and every request is rejected as unauthenticated. What should they do?",
+  "options": [
+   "Use the SDK's dedicated Bedrock client, which uses AWS credentials.",
+   "Keep the override and place the AWS secret key in the API key setting.",
+   "Keep the override and send requests in non-streaming mode instead.",
+   "Keep the override and remove the version header from every request."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "The official SDKs ship platform-specific clients that handle each platform's authentication and endpoints, and Bedrock authenticates with AWS credentials or a Bedrock bearer token, not an Anthropic API key header. Putting an AWS secret in the key field does not produce a signed request, and headers or streaming mode are not the problem."
+ },
+ {
+  "id": "a-046",
+  "task": "2.2",
+  "type": "single",
+  "stem": "A team calls the Anthropic API from a language with no official SDK, using raw HTTP. A request with a valid `x-api-key` header and JSON body is rejected as invalid. What is most likely missing?",
+  "options": [
+   "The model id in the URL path, which chooses the endpoint to be called.",
+   "The `anthropic-version` header, which is required on every API request.",
+   "A checksum of the JSON body, which is sent in a signature header value.",
+   "A session cookie, which is returned by an earlier call to a login route."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Direct HTTP calls must send the API key, the `anthropic-version` header and a JSON content type; the SDKs add the version header for you. There is no login session or body signature on the Anthropic API, and the model is named in the body, not the path."
+ },
+ {
+  "id": "a-047",
+  "task": "2.2",
+  "type": "single",
+  "stem": "A company requires that all AI spend goes through its existing AWS account and that access is controlled with its IAM roles. The application uses plain messages, streaming and its own tools. Which option fits best?",
+  "options": [
+   "Use Claude through Amazon Bedrock with the SDK's Bedrock client class.",
+   "Use the Anthropic API and store its API key in AWS Secrets Manager.",
+   "Use the Anthropic API through a proxy server hosted in the AWS account.",
+   "Use Claude through Google Vertex AI and bill it back to AWS internally."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "Bedrock provides Claude inside AWS, with AWS billing and IAM-based access, and core features such as messages, streaming and tool use are available there. Storing a key or proxying traffic in AWS still means a separate Anthropic account and bill, and Vertex AI belongs to a different cloud."
+ },
+ {
+  "id": "a-048",
+  "task": "2.2",
+  "type": "multi",
+  "stem": "A Python team maintains its own HTTP wrapper around the Messages API. Which two things would the official SDK give them out of the box? (Select TWO.)",
+  "options": [
+   "Server-side storage of conversation history between requests.",
+   "Automatic retries with backoff for rate-limit and server errors.",
+   "Typed error classes and helpers that assemble streamed messages.",
+   "Built-in caching of identical requests to avoid repeat charges.",
+   "Automatic trimming of history to fit inside the context window."
+  ],
+  "answer": [
+   1,
+   2
+  ],
+  "explanation": "The official SDKs retry transient failures by default and provide typed exceptions and streaming helpers. They do not make the API stateful, they do not trim history for you, and they do not deduplicate identical requests."
+ },
+ {
+  "id": "a-049",
+  "task": "2.2",
+  "type": "single",
+  "stem": "A product must run on the Anthropic API for some customers and on Vertex AI for others. How should the integration be structured?",
+  "options": [
+   "Share the request code and make client construction and model id configurable.",
+   "Maintain two separate codebases, as the two request formats are incompatible.",
+   "Translate every request into a generic chat format that both platforms accept.",
+   "Send all traffic to one platform and copy the responses across to the other."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "The SDK's platform clients expose the same Messages interface, so the differences to isolate are how the client is built and authenticated and which model id is used, plus any feature gaps. Separate codebases or a lowest-common-denominator format add work and lose features, and mirroring responses does not meet the customers' platform requirement."
+ },
+ {
+  "id": "a-050",
+  "task": "2.2",
+  "type": "single",
+  "stem": "An application running on Amazon Bedrock starts receiving throttling errors at peak. An engineer asks for higher rate limits in the Claude Console, but nothing changes. Why?",
+  "options": [
+   "Console limit changes apply only after the application has been redeployed.",
+   "Bedrock ignores rate limits, so the errors must come from a network fault.",
+   "Limits are shared across platforms but they refresh only once every month.",
+   "Quotas on Bedrock are managed by AWS, separately from Anthropic API limits."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "When Claude is used through a cloud platform, capacity and quotas belong to that provider's account, so increases must be requested there. Anthropic API limits are separate, do not need a redeploy to apply, and Bedrock does enforce its own throttling."
+ },
+ {
+  "id": "b-001",
+  "task": "2.4",
+  "type": "single",
+  "stem": "At peak hours a chat backend receives 429 responses, and its retry code resends immediately, which makes the failures worse. What should you change?",
+  "options": [
+   "Wait for the time given in the `retry-after` header, then retry with backoff and jitter.",
+   "Raise `max_tokens` on each request, so that fewer follow-up requests are needed per chat.",
+   "Switch every request to streaming, since streamed requests are not counted in the limits.",
+   "Create a second API key in the same workspace and alternate requests between the two keys."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "A 429 means a rate limit was hit, and the `retry-after` header says how long to wait; backoff with jitter stops clients retrying in step. A larger `max_tokens` does not lower the request rate, streaming counts against the same limits, and limits are not applied per key, so a second key in the same workspace shares them."
+ },
+ {
+  "id": "b-002",
+  "task": "2.4",
+  "type": "single",
+  "stem": "A service that is well inside its rate limits occasionally receives HTTP 529 with `overloaded_error` during busy periods. What is the right handling?",
+  "options": [
+   "Ask for a rate limit increase, because a 529 means the organisation has exceeded its quota.",
+   "Correct the request body before resending, because a 529 points to an invalid parameter.",
+   "Retry with exponential backoff and jitter, since the overload is temporary and not yours.",
+   "Rotate the API key and redeploy, because a 529 shows that the credential was rejected."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "529 means the API is temporarily overloaded, which is unrelated to your own quota, request shape or credentials, so the fix is to retry after a growing, randomised delay. Exceeding your quota is a 429, an invalid parameter is a 400, and a rejected credential is a 401."
+ },
+ {
+  "id": "b-003",
+  "task": "2.4",
+  "type": "multi",
+  "stem": "A team is writing the retry policy for its Messages API client and wants to retry only where the same request can succeed later without being changed. Which two status codes belong in the retry list? (Select TWO.)",
+  "options": [
+   "400, an invalid request body or parameter.",
+   "401, a missing or invalid API credential.",
+   "429, a rate limit that clears after a wait.",
+   "529, a temporary overload on the API side.",
+   "404, an unknown model id or endpoint path."
+  ],
+  "answer": [
+   2,
+   3
+  ],
+  "explanation": "Rate limiting and overload are transient, so the identical request can succeed after a delay. An invalid request, a bad credential and an unknown model or endpoint will fail the same way every time until the request or configuration is fixed, so retrying them only wastes time and quota."
+ },
+ {
+  "id": "b-004",
+  "task": "2.4",
+  "type": "single",
+  "stem": "After a scheduled key rotation, one of four chat service replicas returns 401 on every request while the others work. Its retry loop keeps resending. What should you do?",
+  "options": [
+   "Lengthen the backoff on that replica so that the new key has time to become active there.",
+   "Send that replica's traffic to a smaller model until the errors have stopped appearing.",
+   "Lower that replica's request concurrency so that it stays under the key's rate limit.",
+   "Stop retrying 401s and fix that replica's configuration so it loads the current key."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "A 401 is an authentication failure, and one replica failing after a rotation points to a stale or missing key in its configuration. No amount of waiting, model switching or throttling changes a rejected credential, so retries are pointless until the configuration is corrected."
+ },
+ {
+  "id": "b-005",
+  "task": "2.4",
+  "type": "single",
+  "stem": "A service wraps each SDK call in its own five-attempt retry loop. During an outage, logs show far more than five requests per user action. What is the most likely cause?",
+  "options": [
+   "The API replays each failed request on its side, and every replay is logged as a new one.",
+   "Streaming responses reconnect automatically, and each reconnect is logged as a new request.",
+   "The SDK already retries failed calls itself, so each outer attempt becomes several.",
+   "The loop is resending 400 errors, which the API counts twice against the rate limit."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "The official SDKs retry connection errors, rate limits and server errors a couple of times by default, so an outer loop multiplies the total. Either rely on the SDK's `max_retries` setting or set it to zero and own the policy yourself. The API does not replay requests, streams do not silently reconnect, and 400s are not double counted."
+ },
+ {
+  "id": "b-006",
+  "task": "2.4",
+  "type": "single",
+  "stem": "A report endpoint makes a non-streaming request with a large `max_tokens` and often fails with a client timeout after several minutes, although shorter reports succeed. What should you do?",
+  "options": [
+   "Stream the response and assemble the final message, so the connection is never idle.",
+   "Add more retries on timeout, so that one attempt finishes inside the existing time limit.",
+   "Cut `max_tokens` to a small value and accept that the long reports will end part way.",
+   "Move the endpoint to its own API key, so the long requests get a separate time allowance."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "Long generations are the case streaming is meant for: data flows throughout, so neither the client nor intermediaries see a silent connection, and the SDK can still hand back the complete message. Retrying repeats the same slow request, a small `max_tokens` truncates the report, and timeouts are not tied to the key."
+ },
+ {
+  "id": "b-007",
+  "task": "2.4",
+  "type": "single",
+  "stem": "A tool lets Claude issue refunds through an internal API. After a network timeout the service retried the turn, and a customer was refunded twice. What should you do?",
+  "options": [
+   "Disable every retry in the service, so that a timed-out turn is never attempted again.",
+   "Tell Claude in the system prompt that it must never refund the same customer twice.",
+   "Set `tool_choice` to 'none' on retried turns, so the refund tool cannot be called again.",
+   "Send an idempotency key with each refund call, so a repeated call cannot refund twice."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "A timeout does not tell you whether the first attempt took effect, so actions with side effects must be safe to repeat; an idempotency key lets the refund API recognise the duplicate. Removing retries hurts reliability, a prompt instruction is not a guarantee, and blocking tools on retries breaks legitimate turns."
+ },
+ {
+  "id": "b-008",
+  "task": "2.4",
+  "type": "single",
+  "stem": "A Python web service on an async framework calls Claude with the synchronous client inside its request handlers. Under load, unrelated endpoints stall while Claude calls are in flight. What should you do?",
+  "options": [
+   "Raise the client timeout, so that slow Claude calls no longer hold up the other handlers.",
+   "Use the SDK's async client and await the calls, so the event loop stays free meanwhile.",
+   "Turn on prompt caching, so that each Claude call returns quickly enough not to block.",
+   "Set `max_retries` to zero, so that a failed Claude call releases the event loop sooner."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "A synchronous network call inside an async handler blocks the event loop for its whole duration, which stalls every other request. The async client yields while waiting. A longer timeout makes the blocking worse, and caching or fewer retries shorten some calls without removing the blocking."
+ },
+ {
+  "id": "b-009",
+  "task": "2.4",
+  "type": "single",
+  "stem": "An internal experimentation tool shares an organisation with the customer chat product. When engineers run load experiments with the tool, chat users receive 429s. What should you do?",
+  "options": [
+   "Put the tool in its own workspace with a lower rate limit, so it cannot drain the quota.",
+   "Give the tool its own API key in the same workspace, so that its usage is counted apart.",
+   "Add longer backoff to the chat product, so it waits out the periods when the tool is busy.",
+   "Move the chat product to a smaller model, so each chat request uses less of the limit."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "Workspaces can carry their own, lower rate limits, which caps what the internal tool can consume and protects production traffic. Keys in one workspace share its limits, longer backoff makes customers wait for an internal tool, and changing the production model degrades the product to solve a quota-isolation problem."
+ },
+ {
+  "id": "b-010",
+  "task": "2.4",
+  "type": "single",
+  "stem": "A few requests a day fail with HTTP 500 and then succeed on retry. You want Anthropic support to investigate. What should your service record for each failure?",
+  "options": [
+   "The full API key used, so that support can find the account the request came from.",
+   "The local thread id of the client, which lets support match it to a server process there.",
+   "The `request-id` response header, which identifies the request on Anthropic's side.",
+   "The `stop_reason` of the response, which explains why the server returned an error."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Every response carries a request id, including errors, and it is what support uses to trace a specific call. API keys must never be written to logs, a local thread id means nothing to the server, and an error response has no `stop_reason` because no message was produced."
+ },
+ {
+  "id": "b-011",
+  "task": "2.3",
+  "type": "single",
+  "stem": "A support bot calls an older model through a short alias, which points to that model's most recent dated snapshot. Its answers changed tone overnight with no deploy on your side. What should you do to prevent a repeat?",
+  "options": [
+   "Set a stop sequence on every request, so that replies always end at the same fixed point.",
+   "Pin a full model ID in configuration and move to a newer one only after your tests.",
+   "Cache the system prompt, so that the model sees an identical prefix on every request.",
+   "Add few-shot examples of the old tone, so that each new release imitates the old one."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "An alias can be pointed at a newer snapshot without any change on your side, whereas a full model ID identifies one fixed snapshot, so behaviour moves only when you choose a new ID after your own tests. For current models the dateless ID is itself the pinned snapshot and is not a moving alias. Stop sequences and caching do not fix which model answers, and examples reduce but do not remove differences between models."
+ },
+ {
+  "id": "b-012",
+  "task": "2.3",
+  "type": "single",
+  "stem": "The model id is hard-coded in eleven services. A migration missed two of them, which then failed when the old model was retired. What should you change?",
+  "options": [
+   "Add a retry to the failing calls, so the two services recover when the old model returns.",
+   "Write the model id into each system prompt, so the model can confirm which version it is.",
+   "Have each service ask the Models API for the newest model at start-up and then use that.",
+   "Read the model id from one shared configuration source, so a change reaches them all."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Treating the model id as configuration with a single source makes a migration one reviewed change rather than a search across codebases. A retired model does not come back, the system prompt does not select the model, and picking the newest model automatically gives up the testing that pinning exists for."
+ },
+ {
+  "id": "b-013",
+  "task": "2.3",
+  "type": "single",
+  "stem": "Anthropic announces a retirement date, some months away, for the model your product uses. What is the right plan?",
+  "options": [
+   "Wait for the date, since calls to a retired model are passed to its replacement for you.",
+   "Switch production over today, since a newer model is compatible with the old in every way.",
+   "Run your eval suite on the replacement now, fix regressions, and migrate before the date.",
+   "Keep the old model and add retries, since a retired model still answers at a lower rate."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "After retirement, requests naming the old model fail, so the migration has to be finished beforehand, and prompts and parameters can behave differently on the replacement. Testing early leaves time to fix regressions. Nothing is rerouted automatically, and switching without evaluation risks a silent drop in quality."
+ },
+ {
+  "id": "b-014",
+  "task": "2.3",
+  "type": "single",
+  "stem": "A code review finds the production API key committed in a settings file in the repository. Beyond rotating the key, how should the application obtain its key?",
+  "options": [
+   "From an environment variable filled by a secret manager at deploy time, not the repo.",
+   "From an encoded string in the settings file, in base64 so it cannot be read at a glance.",
+   "From the system prompt of each request, so the key travels with the conversation it serves.",
+   "From a constant in a private source module that only the backend team is allowed to import."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "Secrets belong outside source control, injected into the environment at run time, so they can be rotated without a code change and never appear in history. Base64 is encoding rather than protection, a key in a prompt is exposed to the model and to logs, and a constant in source is still committed."
+ },
+ {
+  "id": "b-015",
+  "task": "2.3",
+  "type": "single",
+  "stem": "Developers' test scripts use the production API key. A runaway test loop used up the month's spend limit and production stopped. What configuration prevents this?",
+  "options": [
+   "One shared key for both, with the test scripts set to run only outside business hours.",
+   "A lower `max_tokens` value in production, so production uses less of the spend limit.",
+   "A longer client timeout in development, so test loops run slowly and spend less money.",
+   "Separate workspaces and keys for development and production, each with a spend limit."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Workspaces separate keys, usage and spend limits, so a development accident is contained and cannot stop production. Scheduling tests, shrinking production output or slowing the test client all leave both environments drawing on the same budget."
+ },
+ {
+  "id": "b-016",
+  "task": "2.3",
+  "type": "single",
+  "stem": "After changing only the model id to a newer model, every request returns 400 and the message names a sampling parameter that the old model accepted. What does this tell you about your configuration?",
+  "options": [
+   "The API key lacks access to the new model, so a new key must be made for that model family.",
+   "Request parameters are model-specific, so keep them with the model id and test both.",
+   "The new model is overloaded, so the same requests will succeed once they are retried later.",
+   "The SDK is caching the old model's settings, so restarting the service will clear the error."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Newer models can reject parameters that older ones accepted, so a model id is not a drop-in value; the parameters that go with it should live in the same configuration entry and be exercised in staging. A missing model is a 404 rather than a 400, overload is a 529, and the SDK does not cache request settings."
+ },
+ {
+  "id": "b-017",
+  "task": "2.3",
+  "type": "single",
+  "stem": "A team calls the Messages API with raw HTTP from a language that has no official SDK. Requests are rejected until a colleague adds a header that the SDKs send for you. Which header is it?",
+  "options": [
+   "`anthropic-version`, which states the API version the request was written against.",
+   "`anthropic-beta`, which has to list every stable feature that the request relies upon.",
+   "`x-request-id`, which has to carry a unique value that the client creates per request.",
+   "`x-model-version`, which has to repeat the model id that is given in the request body."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "Raw HTTP requests must send `anthropic-version` alongside the credential and content type; the SDKs add it automatically, which is why it is easy to forget. `anthropic-beta` is only for opting in to beta features, the request id is generated by the server, and there is no header that repeats the model."
+ },
+ {
+  "id": "b-018",
+  "task": "2.3",
+  "type": "single",
+  "stem": "A nightly build installs the newest Anthropic SDK each time. One morning the service fails to start because a method it used was removed in a new major version. What should you change?",
+  "options": [
+   "Catch the start-up exception and fall back to calling the API with hand-written HTTP code.",
+   "Pin the model id to a fixed version, so that SDK releases cannot alter the service's calls.",
+   "Pin the SDK version in a lockfile and upgrade on purpose, after reading the notes.",
+   "Raise `max_retries` on the client, so that the failing start-up call is tried again."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Dependencies should be pinned so a build is reproducible and a major upgrade is a deliberate, tested change. A hand-written fallback doubles the code to maintain, pinning the model does nothing about the library version, and retries cannot restore a method that no longer exists."
+ },
+ {
+  "id": "b-019",
+  "task": "2.3",
+  "type": "multi",
+  "stem": "A platform team wants to move a high-traffic route to a newer model with little risk. Which two practices fit? (Select TWO.)",
+  "options": [
+   "Put the model id behind a config flag, so traffic can shift gradually and roll back fast.",
+   "Change the model id in code and deploy to all traffic, then watch for user complaints.",
+   "Run the existing eval set on the new model and compare the results before shifting traffic.",
+   "Leave the old prompts untouched, as prompts always behave the same on a newer model.",
+   "Delete the old model's configuration first, so no request can reach it by mistake."
+  ],
+  "answer": [
+   0,
+   2
+  ],
+  "explanation": "An eval comparison shows regressions before users do, and a flag makes the change gradual and quickly reversible. An all-at-once deploy uses customers as the test, prompts often need adjusting for a new model, and deleting the old configuration removes the rollback path."
+ },
+ {
+  "id": "b-020",
+  "task": "2.3",
+  "type": "single",
+  "stem": "A company requires all Claude traffic to pass through its own API gateway for logging. The services use the official SDK. How should they be pointed at the gateway?",
+  "options": [
+   "Add the gateway address to each request in a custom `metadata` field used for routing.",
+   "Edit the hosts file on every server, so the public API hostname resolves to the gateway.",
+   "Replace the SDK with raw HTTP calls, since SDK clients can only reach the public API.",
+   "Set the client's base URL, in code or with `ANTHROPIC_BASE_URL`, for each environment."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "The SDK clients accept a base URL, either as a constructor option or from the `ANTHROPIC_BASE_URL` environment variable, which makes the gateway an ordinary per-environment setting. Request metadata does not route traffic, a hosts-file change is fragile and breaks certificate checks, and there is no need to give up the SDK."
+ },
+ {
+  "id": "g-010",
+  "task": "2.1",
+  "type": "multi",
+  "stem": "A service uses structured outputs with a JSON schema and parses every reply without further checks. Occasionally parsing fails although the request returned HTTP 200. Which two conditions can produce output that does not match the schema? (Select TWO.)",
+  "options": [
+   "The response ended with `stop_reason` of `max_tokens`, so the JSON was cut off.",
+   "The schema was new, because the first request runs before the grammar compiles.",
+   "The response was streamed, because streamed output is not schema-constrained.",
+   "The request enabled thinking, because thinking text is written into the JSON.",
+   "The response ended with `stop_reason` of `refusal`, which overrides the schema."
+  ],
+  "answer": [
+   0,
+   4
+  ],
+  "explanation": "Structured outputs constrain normal completions, but a response cut off at the output limit can be incomplete, and a refusal takes precedence over the schema; both arrive as successful responses, so check the stop reason before parsing. Streaming works with structured outputs as normal. A new schema only adds compilation latency to the first request, and the grammar applies to the final output, not to thinking."
+ },
+ {
+  "id": "g-011",
+  "task": "2.1",
+  "type": "single",
+  "stem": "A team submits its first Message Batches job, with many thousands of requests built from one template. When processing ends, every result is errored for the same invalid parameter. What practice would have caught this cheaply?",
+  "options": [
+   "Send one request of that shape through the Messages API first, then submit the rest.",
+   "Split the job into several smaller batches so that an error affects far fewer requests.",
+   "Poll the batch status more often so the job can be cancelled when errors appear.",
+   "Give each request a unique `custom_id` so that failed results can be matched up."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "The batch endpoint validates each request's parameters asynchronously and reports validation errors only when the whole batch has finished processing. Trying a single request of the same shape against the synchronous Messages API surfaces a bad parameter at once. Smaller batches and unique ids are sound habits but would not have revealed the mistake earlier, and polling shows progress, not the validation errors."
+ },
+ {
+  "id": "g-012",
+  "task": "2.2",
+  "type": "single",
+  "stem": "A product manager refines a prompt in the claude.ai app and likes its tone and its awareness of current Anthropic products. The same prompt sent through the Messages API with no `system` parameter behaves differently. What best explains this?",
+  "options": [
+   "The apps use a different model family that cannot be selected through the API at all.",
+   "The apps add Anthropic's own system prompt; the API sends only what you supply.",
+   "The apps cache earlier chats, so the prompt there benefits from older answers.",
+   "The API applies a hidden system prompt that overrides the user's instructions."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Claude's web, desktop and mobile apps start every conversation with a system prompt from Anthropic that supplies up-to-date information and encourages certain behaviours, and those prompts do not apply to the API. An API request carries only the system prompt and messages the developer sends, so behaviour tuned in the app has to be reproduced in your own system prompt. The model family is not the difference, and the API adds no hidden prompt."
+ },
+ {
+  "id": "g-013",
+  "task": "2.2",
+  "type": "single",
+  "stem": "A team ports a `claude -p` script to the Agent SDK's `query()` and sets no system prompt option. The agent now uses its tools less carefully than the CLI did and seems less cautious about risky actions. What is the most likely cause?",
+  "options": [
+   "The SDK uses a smaller model than the CLI unless the model is named in the options.",
+   "The SDK ignores `CLAUDE.md` unless a custom system prompt string is also passed in.",
+   "The SDK default is a minimal prompt; set the `claude_code` preset to match the CLI.",
+   "The SDK strips tool descriptions unless every tool is listed in the allowed tools."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "With no system prompt option the SDK sends a minimal prompt that covers tool calling but leaves out the rest of the Claude Code prompt, including its tool guidance and its security and safety instructions, whereas `claude -p` uses the full Claude Code prompt. Selecting the preset restores matching behaviour. `CLAUDE.md` loading is governed by setting sources, not by the system prompt, and the other claims are not how the SDK behaves."
+ },
+ {
+  "id": "g-014",
+  "task": "2.2",
+  "type": "multi",
+  "stem": "A SaaS product runs one Agent SDK agent per customer on shared hosts with default `query()` options. An audit finds one customer's agent picking up host-level configuration and memory written during another customer's run. Which two changes are recommended? (Select TWO.)",
+  "options": [
+   "Pass an empty setting sources list and switch auto memory off in the environment.",
+   "Run each tenant's agent in its own filesystem, separate from the other tenants.",
+   "Tell each agent in its system prompt to ignore files that belong to other tenants.",
+   "Give every tenant its own API key, so that host settings are loaded per key.",
+   "Resume one shared session for all tenants, so that settings load only once."
+  ],
+  "answer": [
+   0,
+   1
+  ],
+  "explanation": "Default options read user, project and local settings from the host, and some inputs such as per-directory auto memory are read whatever the setting sources say. For multi-tenant deployments the guidance is to isolate each tenant's filesystem, pass an empty setting sources list and disable auto memory. A prompt instruction is not isolation, API keys do not change which host files load, and a shared session would mix tenants' conversations."
+ },
+ {
+  "id": "g-015",
+  "task": "2.3",
+  "type": "single",
+  "stem": "A team's Claude Code plugin calls an MCP tool provided by another plugin. That plugin shipped a release which renamed the tool, and the team's plugin broke for everyone who updated. How should the team prevent a repeat?",
+  "options": [
+   "List the tool name in `CLAUDE.md` so that Claude can find the renamed tool.",
+   "Pin the model version in `settings.json` so the plugin's behaviour is fixed.",
+   "Declare the dependency in `plugin.json` with a version range that was tested.",
+   "Copy the other plugin's MCP server code into the team's own plugin folder instead."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Without a version constraint a plugin accepts any new release of a dependency, so a breaking rename reaches every user who updates. Declaring the dependency with a semantic-version range keeps users on releases that were tested until the team publishes a wider range. Copying the code forks it and loses fixes, a note in `CLAUDE.md` does not restore a tool that no longer exists, and the model version is unrelated."
+ },
+ {
+  "id": "g-016",
+  "task": "2.3",
+  "type": "single",
+  "stem": "A workflow uses the Claude Code GitHub Action to push fixes to pull requests. The commits appear, but the repository's test workflow never runs on them. The action is passed the default `GITHUB_TOKEN`. What is the most likely fix?",
+  "options": [
+   "Grant the default token write access to checks, so its commits can start workflows.",
+   "Stop passing the default token, so pushes come from the app or a custom app token.",
+   "Move the test commands into `CLAUDE.md`, so that Claude runs them before pushing.",
+   "Add `--max-turns` to the action's arguments, so that the run ends before the tests."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "GitHub does not trigger workflows on commits made with the default workflow token, whatever permissions it holds. Removing it lets the action authenticate as the Claude GitHub App, or a custom app token can be supplied, and the pushes then start CI provided the workflow's triggers cover those events. Limiting turns or asking Claude to run tests itself does not make the repository's own workflow run."
+ },
+ {
+  "id": "g-017",
+  "task": "2.4",
+  "type": "single",
+  "stem": "A Python backend streams replies through the official SDK. Its overload handler catches errors by HTTP status 529, yet an overload that arrives after the first tokens surfaces as an unhandled error and is never retried. What explains this?",
+  "options": [
+   "A mid-stream error closes the connection silently; only a timeout can detect it.",
+   "A mid-stream error is retried by the SDK, so the handler ran twice and then failed.",
+   "A mid-stream error is reported in `stop_reason`; read it from the final message delta.",
+   "A mid-stream error arrives as an event with no usable status; check its error type."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Once a stream has started the API has already returned 200, so a later failure is sent as an error event. The SDK raises it as a general status error whose HTTP status is the stream's 200 or missing, so a branch for one status does not catch it; inspect the error type, such as the overloaded type, and decide on recovery yourself. The SDK does not retry errors in a stream, and stop reasons describe successful completions."
+ },
+ {
+  "id": "g-018",
+  "task": "2.4",
+  "type": "single",
+  "stem": "A Messages API client retries every 429 with backoff. One morning all requests fail with 429 for hours; the responses have no `retry-after` header and carry the error code `enforced_spend_limit_reached`. What should the client do?",
+  "options": [
+   "Treat the error as an overload and retry on a fixed interval until requests succeed.",
+   "Lengthen the backoff ceiling, since the rate limit window is longer than was assumed.",
+   "Rotate to a second key in the same organisation, since limits are tracked per key.",
+   "Check the error code before the general 429 branch, stop retrying and raise an alert."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "A rate limit and the monthly spend cap both return 429, and the error code tells them apart. A spend-cap response has no retry header and keeps failing until access resumes, so the handler should test for that code ahead of the broader 429 case, stop retrying and tell a person. Longer backoff or fixed-interval retries only repeat the failure, and the cap applies to the organisation, not to one key."
+ },
+ {
+  "id": "g-019",
+  "task": "2.4",
+  "type": "multi",
+  "stem": "A multi-tenant document assistant uploads customer files with the Files API under one workspace. Its chat endpoint accepts a `file_id` from the browser and passes it into the Messages request, and a tester reads another customer's contract this way. Which two changes address the defect? (Select TWO.)",
+  "options": [
+   "Keep the user-to-file mapping on the server and never accept file ids from clients.",
+   "Create a separate workspace for each tenant, with keys scoped to that workspace.",
+   "Add a system prompt rule telling Claude to refuse files owned by another customer.",
+   "Set an expiry on every upload, so that each file id stops working after an hour.",
+   "Delete each file after its first use, so that an id cannot be used a second time."
+  ],
+  "answer": [
+   0,
+   1
+  ],
+  "explanation": "Files are scoped to the workspace, not to an end user or conversation, so any request in that workspace can reference any file id. File ids should be treated as server-side references with the ownership mapping held by the application, and the workspace is the isolation boundary to use per tenant. Expiry and deletion only shorten the window, and Claude cannot know who owns a file."
+ }
+]

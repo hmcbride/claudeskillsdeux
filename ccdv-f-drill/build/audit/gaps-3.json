@@ -1,0 +1,54 @@
+{
+ "4.1": [
+  "Selecting a defensible metric for the goal (for example precision/recall versus plain accuracy on imbalanced classes, or pass rate versus mean score)",
+  "Judging whether a score difference between two versions is real given eval-set size and run-to-run noise",
+  "Evaluating a single component separately from the end-to-end application (for example retrieval quality versus answer quality)",
+  "Keeping judge calibration data separate: a held-out human-labelled set and re-calibration when the judge model or rubric changes",
+  "Turning a fixed production failure into a permanent regression test case"
+ ],
+ "4.2": [
+  "Hallucination diagnosed from a trace (fabricated fact, citation or tool result when the needed data was absent) with a cause-level recovery",
+  "Inconsistent output across identical requests: diagnosing the cause and choosing a recovery",
+  "Items built around an actual trace excerpt (message/tool_use/tool_result sequence) that the candidate must read to name the failure mode",
+  "Refusal caused by the application's own over-restrictive or ambiguous instructions (benign request refused), as opposed to a safety refusal stop reason",
+  "Choosing a recovery that fixes the cause over one that masks the symptom (for example blind retries or raised limits hiding an integration defect)"
+ ],
+ "5.1": [
+  "Sampling parameters: what temperature controls, and that low temperature does not guarantee identical output",
+  "Adaptive thinking specifically: how the model decides when and how much to think, versus a fixed thinking budget",
+  "Context window accounting: input, output and thinking tokens share the window; behaviour when a growing conversation approaches the limit"
+ ],
+ "5.2": [
+  "A binding constraint other than cost deciding the tier (hard latency SLA, required capability or context size) with justification of the choice",
+  "Choosing the middle tier: all current items are a binary of smallest versus most capable model",
+  "Planning a first-party model migration ahead of a retirement date: pinned snapshot, regression evals on the successor, staged rollout"
+ ],
+ "5.3": [
+  "Layered cache breakpoints for content that changes on different schedules (system/tools, then per-customer document)",
+  "Rolling cache breakpoints in a growing multi-turn conversation or agent loop",
+  "Checkpoint placement rules: ordering stable content before volatile content, and what invalidates each cached level (for example a changed tool definition)",
+  "Quantifying expected impact: computing the saving from cache read/write pricing or the batch discount for given usage figures",
+  "Cache lifetime choice (default versus extended TTL) against request frequency, and the minimum cacheable prompt length",
+  "Reading a usage or cost table to identify the dominant driver (input versus output versus thinking, or which route) before picking an optimisation",
+  "Combining batch processing with prompt caching, and when batch is unsuitable because of latency requirements"
+ ],
+ "7.1": [
+  "Jailbreak defence against the user themselves (role-play or override attempts, system-prompt extraction) as distinct from indirect injection",
+  "A screening layer in front of or behind the main model (input or output classifier / lightweight model check) as part of layered mitigation",
+  "Injection carried through agent memory, stored notes or subagent output rather than a freshly fetched document",
+  "Choosing a mitigation that keeps the agent working: rejecting an over-broad control that blocks the agent's legitimate function"
+ ],
+ "7.2": [
+  "Sandboxing as a guardrail layer: filesystem and network egress restrictions on the agent's execution environment",
+  "Guardrail layering as such: combining prompt guidance, permission rules, hooks and handler checks and knowing which layer is the enforcing one",
+  "Deterministic argument validation in code (for example a refund amount cap or allow-listed targets) so an out-of-range action cannot execute",
+  "Least privilege on the agent's own tokens for external systems (scoped Git or cloud credentials, short-lived tokens) rather than a database account"
+ ],
+ "7.3": [
+  "Workspace-scoped keys: separating teams or applications by workspace with per-workspace limits",
+  "Environment separation: distinct keys for development, staging and production",
+  "Access monitoring: watching per-key usage to detect misuse or anomalies",
+  "Planned key rotation without downtime (as opposed to emergency revocation after a leak)",
+  "Credential handling on cloud-platform deployments (platform IAM credentials instead of an Anthropic API key)"
+ ]
+}

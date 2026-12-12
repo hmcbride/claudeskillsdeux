@@ -1,0 +1,10 @@
+# Kept on disk, not published: these two apps reuse a colleague's page code
+# (and, in ccar_f_drill, their questions) that has not been cleared for release.
+ccar_f_drill/
+ccar_p_drill/
+
+.DS_Store
+
+# A saved copy of a NIST web page. Its HTML embeds that site's own map-service
+# token, which GitHub's push protection rejects. Kept on disk, not published.
+ccdv-p-drill/build/refs/pages-e/nist_rmf.html

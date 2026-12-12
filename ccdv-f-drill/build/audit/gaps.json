@@ -1,0 +1,161 @@
+{
+ "1.1": [
+  "Cloud-platform deployment (Bedrock, Vertex AI) versus the first-party API as a constraint on which agent runtime or managed features are available",
+  "Choosing how to split work between orchestrator and subagents when subtasks are tightly coupled (decomposition that should NOT be split, or split along the wrong boundary)",
+  "Error tolerance as the deciding factor where an irreversible action needs a human approval checkpoint inside an otherwise agentic design"
+ ],
+ "1.2": [
+  "Agent SDK hook used to make a required action always happen (for example an audit log or test run via PostToolUse or Stop hook) instead of relying on a system-prompt instruction",
+  "Correcting a hook configuration that never fires: wrong event or matcher that does not match the tool name",
+  "Hook callback return values in the Agent SDK: denying a call or modifying tool input from PreToolUse",
+  "Defining custom tools for an Agent SDK agent (in-process MCP server) and naming them correctly in the allowed tools list",
+  "Correcting Agent SDK agent options other than tools: system prompt preset, setting sources for CLAUDE.md and project settings, permission mode",
+  "Custom harness handling of a failed tool execution: returning a tool_result with is_error so the loop continues instead of crashing"
+ ],
+ "1.3": [
+  "A question built on an actual trace excerpt (turn-by-turn tool calls) rather than a prose description",
+  "Tool-use loop that terminates too early: agent declares completion with work remaining, and the missing pattern is a completion check",
+  "Memory misapplied: stale or contradictory stored memory overriding current instructions, diagnosed from a trace",
+  "Subagent isolation misapplied the other way: parallel subagents writing to the same files or shared state and conflicting"
+ ],
+ "3.1": [
+  "Surface differences: desktop, IDE extension, web and mobile (what runs locally versus in the cloud, moving a session between surfaces)",
+  "Interactive session management: continue versus resume, /clear, /compact, and rewind or checkpoints",
+  "Permission modes by name: default, acceptEdits, plan mode, bypassPermissions, and when each fits",
+  "Built-in commands such as /init, /memory, /permissions, /mcp, /context, /model",
+  "CLAUDE.md precedence when levels conflict: managed, user, project, CLAUDE.local.md, and subdirectory files loaded on demand",
+  "settings.json precedence order when user, project, local and command-line settings disagree, and that deny beats allow",
+  "Streaming input in headless mode (stream-json input format for multi-turn piping)"
+ ],
+ "3.2": [
+  "Authoring a plugin: manifest and directory layout, marketplace file, versioning and updates",
+  "Authoring a Skill: SKILL.md frontmatter, supporting files and scripts loaded on demand, restricting tools with allowed-tools",
+  "Personal versus project scope for skills and subagents (home directory versus the repository .claude folder) and which wins on a name clash",
+  "Authoring a hook configuration in settings.json: choosing the event, the matcher, and what the exit code or JSON output does",
+  "Slash command versus Skill versus subagent when the three look interchangeable (a direct comparison item with all as options)"
+ ],
+ "2.1": [
+  "Tool use message structure: returning a tool_result block with the matching tool_use_id in the next user turn",
+  "tool_choice options (auto, any, a named tool, none) and parallel tool calls",
+  "Handling stop_reason values tool_use, end_turn and pause_turn in the application loop",
+  "Message structure rules: user and assistant turns, content block arrays, an assistant turn placed last",
+  "Vision: sending image content blocks (base64, URL or file), supported formats and image limits",
+  "Thinking: enabling it in a request and passing thinking blocks back unchanged during a tool-use loop",
+  "Structured output request setup: the JSON schema output format and strict tool schemas (only failure cases are covered)",
+  "Choosing between realtime and batch processing for a workload (latency need, result retrieval, 24 hour window)",
+  "Prompt caching with tool use and multi-turn conversations: breakpoint placement in messages"
+ ],
+ "2.2": [
+  "How instructions are interpreted by placement: system prompt versus user turn versus tool result content",
+  "Surface differences for Claude Code and Managed Agents: how CLAUDE.md and appended system prompts reach the model",
+  "What content crosses the application boundary: which user data, files and tool results are sent to the API, and minimising it",
+  "Schema decisions: judging whether a request or output schema design meets stated requirements",
+  "Session decisions: where conversation state lives, resuming or forking a session, session id handling against requirements"
+ ],
+ "2.3": [
+  "CLAUDE.md files as configuration artifacts: which file applies in a given repository or CI context",
+  "settings.json: reading project, user, local and managed settings to determine the effective configuration",
+  "Prompt versioning: storing prompts in version control, tying a prompt version to a release, rollback",
+  "CI integration with headless Claude Code: non-interactive runs, permissions and allowed tools in a pipeline",
+  "Assessing how one configuration change affects each environment (development, staging, production, CI)",
+  "Plugin dependencies beyond version ranges: marketplace sources and enabling plugins through settings"
+ ],
+ "2.4": [
+  "Terminal-event semantics: treating content_block_stop as the end of the message instead of message_stop (the sample question pattern)",
+  "Streaming events that must be tolerated: ping events and unknown event types",
+  "Fallback logic: falling back to another model or route on overload, and when a fallback is wrong",
+  "Invalid request errors (400, 413): reading the error body and correcting the request instead of retrying",
+  "Timeout errors as their own class: SDK timeout settings and retry behaviour for long requests",
+  "Files API multi-format ingestion: choosing the right content block per file type (PDF, image, text, CSV or spreadsheet)",
+  "Files API failures: missing beta header, unsupported file type, file not found or deleted, size limits"
+ ],
+ "4.1": [
+  "Selecting a defensible metric for the goal (for example precision/recall versus plain accuracy on imbalanced classes, or pass rate versus mean score)",
+  "Judging whether a score difference between two versions is real given eval-set size and run-to-run noise",
+  "Evaluating a single component separately from the end-to-end application (for example retrieval quality versus answer quality)",
+  "Keeping judge calibration data separate: a held-out human-labelled set and re-calibration when the judge model or rubric changes",
+  "Turning a fixed production failure into a permanent regression test case"
+ ],
+ "4.2": [
+  "Hallucination diagnosed from a trace (fabricated fact, citation or tool result when the needed data was absent) with a cause-level recovery",
+  "Inconsistent output across identical requests: diagnosing the cause and choosing a recovery",
+  "Items built around an actual trace excerpt (message/tool_use/tool_result sequence) that the candidate must read to name the failure mode",
+  "Refusal caused by the application's own over-restrictive or ambiguous instructions (benign request refused), as opposed to a safety refusal stop reason",
+  "Choosing a recovery that fixes the cause over one that masks the symptom (for example blind retries or raised limits hiding an integration defect)"
+ ],
+ "5.1": [
+  "Sampling parameters: what temperature controls, and that low temperature does not guarantee identical output",
+  "Adaptive thinking specifically: how the model decides when and how much to think, versus a fixed thinking budget",
+  "Context window accounting: input, output and thinking tokens share the window; behaviour when a growing conversation approaches the limit"
+ ],
+ "5.2": [
+  "A binding constraint other than cost deciding the tier (hard latency SLA, required capability or context size) with justification of the choice",
+  "Choosing the middle tier: all current items are a binary of smallest versus most capable model",
+  "Planning a first-party model migration ahead of a retirement date: pinned snapshot, regression evals on the successor, staged rollout"
+ ],
+ "5.3": [
+  "Layered cache breakpoints for content that changes on different schedules (system/tools, then per-customer document)",
+  "Rolling cache breakpoints in a growing multi-turn conversation or agent loop",
+  "Checkpoint placement rules: ordering stable content before volatile content, and what invalidates each cached level (for example a changed tool definition)",
+  "Quantifying expected impact: computing the saving from cache read/write pricing or the batch discount for given usage figures",
+  "Cache lifetime choice (default versus extended TTL) against request frequency, and the minimum cacheable prompt length",
+  "Reading a usage or cost table to identify the dominant driver (input versus output versus thinking, or which route) before picking an optimisation",
+  "Combining batch processing with prompt caching, and when batch is unsuitable because of latency requirements"
+ ],
+ "7.1": [
+  "Jailbreak defence against the user themselves (role-play or override attempts, system-prompt extraction) as distinct from indirect injection",
+  "A screening layer in front of or behind the main model (input or output classifier / lightweight model check) as part of layered mitigation",
+  "Injection carried through agent memory, stored notes or subagent output rather than a freshly fetched document",
+  "Choosing a mitigation that keeps the agent working: rejecting an over-broad control that blocks the agent's legitimate function"
+ ],
+ "7.2": [
+  "Sandboxing as a guardrail layer: filesystem and network egress restrictions on the agent's execution environment",
+  "Guardrail layering as such: combining prompt guidance, permission rules, hooks and handler checks and knowing which layer is the enforcing one",
+  "Deterministic argument validation in code (for example a refund amount cap or allow-listed targets) so an out-of-range action cannot execute",
+  "Least privilege on the agent's own tokens for external systems (scoped Git or cloud credentials, short-lived tokens) rather than a database account"
+ ],
+ "7.3": [
+  "Workspace-scoped keys: separating teams or applications by workspace with per-workspace limits",
+  "Environment separation: distinct keys for development, staging and production",
+  "Access monitoring: watching per-key usage to detect misuse or anomalies",
+  "Planned key rotation without downtime (as opposed to emergency revocation after a leak)",
+  "Credential handling on cloud-platform deployments (platform IAM credentials instead of an Anthropic API key)"
+ ],
+ "6.1": [
+  "Subagent isolation in a custom or Agent SDK agent (the only subagent question is a Claude Code file survey)",
+  "Choosing between techniques from a trace: when compaction or pruning is enough versus when the criteria for a fresh session are met, in an API agent rather than Claude Code",
+  "Drift without bloat: instructions or persona fading late in a long agent run and the technique that restores them"
+ ],
+ "6.2": [
+  "Zero-shot versus single- or multi-shot choice (a case where examples over-constrain and should be removed, or none are needed)",
+  "Output constraints such as length limits or a fixed response structure as the revision that closes an eval gap",
+  "Input sanitization beyond wrapping in tags: stripping or escaping user text that collides with the prompt delimiters or template variables",
+  "Keeping the gap closed: adding the failing cases to the regression set, and a revision that fixes one slice but regresses another"
+ ],
+ "6.3": [
+  "Defensive parsing of a free-text fallback: extracting JSON from a reply with a preamble or code fence when structured outputs are unavailable, and failing closed",
+  "Handling unexpected but parseable output downstream: unknown values or extra fields, reject or quarantine rather than default silently",
+  "Handling a refusal or safety stop in a structured-output response as its own scenario (only one option in a multi-select mentions it)"
+ ],
+ "6.4": [
+  "Freshness as the deciding factor between full-context and retrieval (data that changes hourly, stale index or stale cached prefix)",
+  "Cost as the deciding factor for a mid-sized corpus: comparing per-request cost of full context with caching against retrieval",
+  "Constructing the request so each answer cites document and location (page or section) when the API citations feature is not used"
+ ],
+ "8.1": [
+  "Choice of execution side: client-executed tool versus server-executed tool, and where the code and credentials must run",
+  "Approval pattern implementation: how the loop pauses on a tool call and resumes or returns a denial result to the model",
+  "Assembling the tool set for performance by scoping tools per task or per agent (only deferred loading and deduplication are covered)"
+ ],
+ "8.2": [
+  "Choosing stdio for a local, single-user server (the only transport-choice question goes from stdio to HTTP)",
+  "Building a server: declaring a tool with its input schema and description in an MCP SDK, and capability declaration at initialisation",
+  "Integrating an MCP server into an Agent SDK agent or custom harness (server configuration and allowing its tools)",
+  "Deploying a remote server: hosting, session state and scaling behind HTTP"
+ ],
+ "8.3": [
+  "Who maintains the capability as the deciding factor (vendor-maintained MCP server versus tools the team owns)",
+  "How Claude discovers and invokes each mechanism as the deciding factor (Skill loaded from its description versus tool definitions always in the request versus MCP tool listing)",
+  "Built-in client-side tools (bash, text editor, computer use, code execution) versus writing a custom tool for the same job"
+ ]
+}

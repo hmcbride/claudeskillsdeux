@@ -1,0 +1,539 @@
+[
+ {
+  "id": "g-001",
+  "scenario": 6,
+  "domain": 1,
+  "task": "1.1",
+  "type": "single",
+  "stem": "A team moves its Claude Managed Agents sessions from a cloud environment to a self-hosted sandbox because customer records must not leave its network. One of its tools returns full customer records to the model. What should the team understand?",
+  "options": [
+   "Nothing leaves the network now, because the worker runs the model as well as the tools.",
+   "Tool results stay local unless the agent uses web search, which runs on Anthropic's side.",
+   "Files and processes stay on the worker, but tool results still reach Anthropic's service.",
+   "Only the system prompt leaves the network, because tool results stay on the worker host."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "A self-hosted sandbox moves where bash, file and custom tools run, so the sandbox's files and processes stay on the worker. Claude still runs on Anthropic's side, and the conversation history and whatever a tool returns go to the Managed Agents service so the model can read them. The worker does not run the model, and tool results are not held back, with or without web search.",
+  "ref": {
+   "title": "Choosing an agent environment",
+   "url": "https://platform.claude.com/docs/en/managed-agents/choosing-an-environment"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "g-002",
+  "scenario": 7,
+  "domain": 1,
+  "task": "1.1",
+  "type": "single",
+  "stem": "In Claude Code, a migration across about 400 files is driven by one main conversation that spawns a subagent per file and decides each next step itself. Every result returns to its context, which fills long before the work is done. What fits better?",
+  "options": [
+   "A dynamic workflow: a script holds the loop and results, and agents do the file work.",
+   "A skill: write the migration steps down so the main conversation follows them each time.",
+   "A larger subagent pool: raise the concurrency limit so that all the files run at once.",
+   "A single long session: drop the subagents and compact whenever the context fills up."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "With subagents or a skill, Claude remains the orchestrator and every result lands in a context window, which suits a few delegated tasks per turn. A dynamic workflow moves the plan into a script that the runtime executes, keeps intermediate results in script variables and scales to dozens or hundreds of agents. More concurrency or more compaction does not change where the results accumulate.",
+  "ref": {
+   "title": "Orchestrate subagents at scale with dynamic workflows",
+   "url": "https://code.claude.com/docs/en/workflows"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "g-003",
+  "scenario": 1,
+  "domain": 1,
+  "task": "1.1",
+  "type": "single",
+  "stem": "A self-hosted Agent SDK product serves a support agent that customers return to a few times a week, with long idle gaps. Keeping a container alive per customer is too costly, yet each visit must pick up the earlier conversation. Which hosting pattern fits?",
+  "options": [
+   "One long-running container per customer, sized to hold every open session in memory.",
+   "A single shared container in which all customers' agents run in one working directory.",
+   "Ephemeral containers that load each session from a shared store and save it back.",
+   "Ephemeral containers per visit, with the transcript kept on each container's local disk."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "The hybrid pattern uses short-lived containers that hydrate from a session store on start and persist updates back, which suits sessions that span many interactions but sit idle between them. Long-running containers pay for the idle time. Local disk is lost when a container is destroyed, so the store is required, and a shared working directory would let agents overwrite each other's files.",
+  "ref": {
+   "title": "Hosting the Agent SDK",
+   "url": "https://code.claude.com/docs/en/agent-sdk/hosting"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "g-004",
+  "scenario": 6,
+  "domain": 1,
+  "task": "1.2",
+  "type": "single",
+  "stem": "An Agent SDK application guards `Bash` calls with a `PreToolUse` callback that queries a policy service. During an outage the callback raised an exception, and the trace shows the calls were not blocked. What should you change?",
+  "options": [
+   "Move the policy check into the system prompt, so that Claude applies it itself.",
+   "Set `onFailure` to `block` on the matcher, so a failing callback blocks the call.",
+   "Return an asynchronous output from the callback, so that the agent waits for it first.",
+   "Catch the exception in the callback and return an empty object as its decision."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "By default a callback that throws lets the action go ahead to the normal permission flow, so a crashing guard fails open. Setting the failure option to block on the matcher makes a failed callback block the tool call. An asynchronous output tells the agent not to wait and cannot block, returning an empty object means no decision, and a prompt instruction is not deterministic.",
+  "ref": {
+   "title": "Intercept and control agent behavior with hooks",
+   "url": "https://code.claude.com/docs/en/agent-sdk/hooks"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "g-005",
+  "scenario": 2,
+  "domain": 1,
+  "task": "1.2",
+  "type": "single",
+  "stem": "An Agent SDK service is meant to be read-only. It sets `allowed_tools` to `Read`, `Glob` and `Grep`, yet a trace from a run in `bypassPermissions` mode shows the agent editing files. What explains this?",
+  "options": [
+   "`allowed_tools` only pre-approves tools; unlisted tools remain available to it.",
+   "`allowed_tools` takes effect only after the session has been resumed once.",
+   "`allowed_tools` applies to subagents only; the main agent needs its own list.",
+   "`allowed_tools` is ignored unless the `claude_code` system prompt preset is set."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "The allowed tools list auto-approves the tools it names; it does not remove the others, and calls to unlisted tools fall through to the permission mode, which here approves everything. To make the agent read-only, block the editing and shell tools with `disallowed_tools` and choose a stricter permission mode. The list is not tied to the system prompt preset, to subagents or to resuming.",
+  "ref": {
+   "title": "How the agent loop works",
+   "url": "https://code.claude.com/docs/en/agent-sdk/agent-loop"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "g-006",
+  "scenario": 5,
+  "domain": 1,
+  "task": "1.3",
+  "type": "single",
+  "stem": "An orchestrator delegates a licence audit to a subagent. The subagent's own transcript shows a complete table of 40 findings, but the user-facing answer says only that 'several issues' were found. Where is the detail lost, and what fixes it?",
+  "options": [
+   "The subagent's context is truncated; raise its turn limit so it finishes the table.",
+   "The report never reaches the parent; resume the subagent and ask for it once more.",
+   "The parent's context was compacted; put the findings table into the project memory.",
+   "The parent summarises the report; instruct it to pass subagent output on verbatim."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "The parent receives the subagent's final report but may summarise it in its own response. To keep the output intact, say so in the prompt or system prompt given to the main agent. The trace shows the subagent finished its table, so its turn limit is not the problem, and nothing indicates that the report failed to arrive or that compaction took place.",
+  "ref": {
+   "title": "Subagents in the SDK",
+   "url": "https://code.claude.com/docs/en/agent-sdk/subagents"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "g-007",
+  "scenario": 4,
+  "domain": 1,
+  "task": "1.3",
+  "type": "single",
+  "stem": "A trace of one Agent SDK query shows subagents spawning their own subagents several layers deep, and the bill for a single prompt is many times the estimate. The system prompt already says 'delegate sparingly'. What is missing?",
+  "options": [
+   "Context isolation: have every subagent return a short summary to the main agent.",
+   "Enforced limits: cap subagent nesting depth and set a spend budget for the query.",
+   "Stronger wording: restate the delegation rule in capitals at the top of the prompt.",
+   "A smaller model for the subagents, so that each layer of delegation costs less."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Claude decides for itself when and how many subagents to spawn, and an instruction only steers that choice. The runtime enforces limits on nesting depth, concurrency and total spend however Claude decides to delegate, so those are what bound a run. Firmer wording is still only steering, summaries are already how subagents report, and a cheaper model lowers the unit cost without stopping the tree from growing.",
+  "ref": {
+   "title": "Subagents in the SDK",
+   "url": "https://code.claude.com/docs/en/agent-sdk/subagents"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "g-008",
+  "scenario": 5,
+  "domain": 1,
+  "task": "1.3",
+  "type": "single",
+  "stem": "A nightly Agent SDK job logs an empty summary on some runs. The trace for those runs ends with a result message whose subtype is `error_max_turns`, and the code reads the `result` field without checking anything. What is the fault?",
+  "options": [
+   "The session was compacted; read the summary from the compact boundary message.",
+   "The loop hit its turn limit; `result` exists only on success, so check subtype.",
+   "The model refused the task; read the refusal text from the `stop_reason` field.",
+   "The subagent ran in the background; wait for its report before reading `result`."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "The subtype of the result message is the primary signal of how the loop ended, and the final text is present only on the success variant. Here the run stopped at its turn limit before finishing, so the code should branch on the subtype, then raise the limit or resume the session. A refusal would show in the stop reason, and neither compaction nor a background subagent produces this subtype.",
+  "ref": {
+   "title": "How the agent loop works",
+   "url": "https://code.claude.com/docs/en/agent-sdk/agent-loop"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "g-009",
+  "scenario": 4,
+  "domain": 1,
+  "task": "1.3",
+  "type": "single",
+  "stem": "An agent uses server-side tool result clearing. Usage logs show a cache write on almost every request and few cache reads, and the trace shows a small amount of tool output being cleared on each turn. What should you change?",
+  "options": [
+   "Turn on thinking block clearing as well, so that less content needs to be cached.",
+   "Send the edited history back from the client, so that both sides hold the same prefix.",
+   "Set a minimum amount to clear each time, so that each cache reset is worth its cost.",
+   "Move the cache breakpoint to the last message, so that cleared results stay cached."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Clearing tool results changes the prompt prefix, which invalidates the cache from that point and causes a fresh cache write. Clearing a little on every turn means paying that cost constantly, so configure a minimum amount to clear so each invalidation frees enough to be worthwhile. Moving the breakpoint does not stop the prefix changing, clearing thinking adds more invalidation, and the client is meant to keep its full unedited history.",
+  "ref": {
+   "title": "Context editing",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/context-editing"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "g-010",
+  "scenario": 2,
+  "domain": 2,
+  "task": "2.1",
+  "type": "multi",
+  "stem": "A service uses structured outputs with a JSON schema and parses every reply without further checks. Occasionally parsing fails although the request returned HTTP 200. Which two conditions can produce output that does not match the schema? (Select TWO.)",
+  "options": [
+   "The response ended with `stop_reason` of `max_tokens`, so the JSON was cut off.",
+   "The schema was new, because the first request runs before the grammar compiles.",
+   "The response was streamed, because streamed output is not schema-constrained.",
+   "The request enabled thinking, because thinking text is written into the JSON.",
+   "The response ended with `stop_reason` of `refusal`, which overrides the schema."
+  ],
+  "answer": [
+   0,
+   4
+  ],
+  "explanation": "Structured outputs constrain normal completions, but a response cut off at the output limit can be incomplete, and a refusal takes precedence over the schema; both arrive as successful responses, so check the stop reason before parsing. Streaming works with structured outputs as normal. A new schema only adds compilation latency to the first request, and the grammar applies to the final output, not to thinking.",
+  "ref": {
+   "title": "Structured outputs",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "g-011",
+  "scenario": 4,
+  "domain": 2,
+  "task": "2.1",
+  "type": "single",
+  "stem": "A team submits its first Message Batches job, with many thousands of requests built from one template. When processing ends, every result is errored for the same invalid parameter. What practice would have caught this cheaply?",
+  "options": [
+   "Send one request of that shape through the Messages API first, then submit the rest.",
+   "Split the job into several smaller batches so that an error affects far fewer requests.",
+   "Poll the batch status more often so the job can be cancelled when errors appear.",
+   "Give each request a unique `custom_id` so that failed results can be matched up."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "The batch endpoint validates each request's parameters asynchronously and reports validation errors only when the whole batch has finished processing. Trying a single request of the same shape against the synchronous Messages API surfaces a bad parameter at once. Smaller batches and unique ids are sound habits but would not have revealed the mistake earlier, and polling shows progress, not the validation errors.",
+  "ref": {
+   "title": "Batch processing",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/batch-processing"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "g-012",
+  "scenario": 1,
+  "domain": 2,
+  "task": "2.2",
+  "type": "single",
+  "stem": "A product manager refines a prompt in the claude.ai app and likes its tone and its awareness of current Anthropic products. The same prompt sent through the Messages API with no `system` parameter behaves differently. What best explains this?",
+  "options": [
+   "The apps use a different model family that cannot be selected through the API at all.",
+   "The apps add Anthropic's own system prompt; the API sends only what you supply.",
+   "The apps cache earlier chats, so the prompt there benefits from older answers.",
+   "The API applies a hidden system prompt that overrides the user's instructions."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Claude's web, desktop and mobile apps start every conversation with a system prompt from Anthropic that supplies up-to-date information and encourages certain behaviours, and those prompts do not apply to the API. An API request carries only the system prompt and messages the developer sends, so behaviour tuned in the app has to be reproduced in your own system prompt. The model family is not the difference, and the API adds no hidden prompt.",
+  "ref": {
+   "title": "System prompts",
+   "url": "https://platform.claude.com/docs/en/release-notes/system-prompts/overview"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "g-013",
+  "scenario": 7,
+  "domain": 2,
+  "task": "2.2",
+  "type": "single",
+  "stem": "A team ports a `claude -p` script to the Agent SDK's `query()` and sets no system prompt option. The agent now uses its tools less carefully than the CLI did and seems less cautious about risky actions. What is the most likely cause?",
+  "options": [
+   "The SDK uses a smaller model than the CLI unless the model is named in the options.",
+   "The SDK ignores `CLAUDE.md` unless a custom system prompt string is also passed in.",
+   "The SDK default is a minimal prompt; set the `claude_code` preset to match the CLI.",
+   "The SDK strips tool descriptions unless every tool is listed in the allowed tools."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "With no system prompt option the SDK sends a minimal prompt that covers tool calling but leaves out the rest of the Claude Code prompt, including its tool guidance and its security and safety instructions, whereas `claude -p` uses the full Claude Code prompt. Selecting the preset restores matching behaviour. `CLAUDE.md` loading is governed by setting sources, not by the system prompt, and the other claims are not how the SDK behaves.",
+  "ref": {
+   "title": "Modifying system prompts",
+   "url": "https://code.claude.com/docs/en/agent-sdk/modifying-system-prompts"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "g-014",
+  "scenario": 6,
+  "domain": 2,
+  "task": "2.2",
+  "type": "multi",
+  "stem": "A SaaS product runs one Agent SDK agent per customer on shared hosts with default `query()` options. An audit finds one customer's agent picking up host-level configuration and memory written during another customer's run. Which two changes are recommended? (Select TWO.)",
+  "options": [
+   "Pass an empty setting sources list and switch auto memory off in the environment.",
+   "Run each tenant's agent in its own filesystem, separate from the other tenants.",
+   "Tell each agent in its system prompt to ignore files that belong to other tenants.",
+   "Give every tenant its own API key, so that host settings are loaded per key.",
+   "Resume one shared session for all tenants, so that settings load only once."
+  ],
+  "answer": [
+   0,
+   1
+  ],
+  "explanation": "Default options read user, project and local settings from the host, and some inputs such as per-directory auto memory are read whatever the setting sources say. For multi-tenant deployments the guidance is to isolate each tenant's filesystem, pass an empty setting sources list and disable auto memory. A prompt instruction is not isolation, API keys do not change which host files load, and a shared session would mix tenants' conversations.",
+  "ref": {
+   "title": "Use Claude Code features in the SDK",
+   "url": "https://code.claude.com/docs/en/agent-sdk/claude-code-features"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "g-015",
+  "scenario": 7,
+  "domain": 2,
+  "task": "2.3",
+  "type": "single",
+  "stem": "A team's Claude Code plugin calls an MCP tool provided by another plugin. That plugin shipped a release which renamed the tool, and the team's plugin broke for everyone who updated. How should the team prevent a repeat?",
+  "options": [
+   "List the tool name in `CLAUDE.md` so that Claude can find the renamed tool.",
+   "Pin the model version in `settings.json` so the plugin's behaviour is fixed.",
+   "Declare the dependency in `plugin.json` with a version range that was tested.",
+   "Copy the other plugin's MCP server code into the team's own plugin folder instead."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Without a version constraint a plugin accepts any new release of a dependency, so a breaking rename reaches every user who updates. Declaring the dependency with a semantic-version range keeps users on releases that were tested until the team publishes a wider range. Copying the code forks it and loses fixes, a note in `CLAUDE.md` does not restore a tool that no longer exists, and the model version is unrelated.",
+  "ref": {
+   "title": "Plugin dependencies",
+   "url": "https://code.claude.com/docs/en/plugins/dependencies"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "g-016",
+  "scenario": 7,
+  "domain": 2,
+  "task": "2.3",
+  "type": "single",
+  "stem": "A workflow uses the Claude Code GitHub Action to push fixes to pull requests. The commits appear, but the repository's test workflow never runs on them. The action is passed the default `GITHUB_TOKEN`. What is the most likely fix?",
+  "options": [
+   "Grant the default token write access to checks, so its commits can start workflows.",
+   "Stop passing the default token, so pushes come from the app or a custom app token.",
+   "Move the test commands into `CLAUDE.md`, so that Claude runs them before pushing.",
+   "Add `--max-turns` to the action's arguments, so that the run ends before the tests."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "GitHub does not trigger workflows on commits made with the default workflow token, whatever permissions it holds. Removing it lets the action authenticate as the Claude GitHub App, or a custom app token can be supplied, and the pushes then start CI provided the workflow's triggers cover those events. Limiting turns or asking Claude to run tests itself does not make the repository's own workflow run.",
+  "ref": {
+   "title": "Claude Code GitHub Actions",
+   "url": "https://code.claude.com/docs/en/github-actions"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "g-017",
+  "scenario": 2,
+  "domain": 2,
+  "task": "2.4",
+  "type": "single",
+  "stem": "A Python backend streams replies through the official SDK. Its overload handler catches errors by HTTP status 529, yet an overload that arrives after the first tokens surfaces as an unhandled error and is never retried. What explains this?",
+  "options": [
+   "A mid-stream error closes the connection silently; only a timeout can detect it.",
+   "A mid-stream error is retried by the SDK, so the handler ran twice and then failed.",
+   "A mid-stream error is reported in `stop_reason`; read it from the final message delta.",
+   "A mid-stream error arrives as an event with no usable status; check its error type."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Once a stream has started the API has already returned 200, so a later failure is sent as an error event. The SDK raises it as a general status error whose HTTP status is the stream's 200 or missing, so a branch for one status does not catch it; inspect the error type, such as the overloaded type, and decide on recovery yourself. The SDK does not retry errors in a stream, and stop reasons describe successful completions.",
+  "ref": {
+   "title": "Handle errors",
+   "url": "https://platform.claude.com/docs/en/api/handle-errors"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "g-018",
+  "scenario": 4,
+  "domain": 2,
+  "task": "2.4",
+  "type": "single",
+  "stem": "A Messages API client retries every 429 with backoff. One morning all requests fail with 429 for hours; the responses have no `retry-after` header and carry the error code `enforced_spend_limit_reached`. What should the client do?",
+  "options": [
+   "Treat the error as an overload and retry on a fixed interval until requests succeed.",
+   "Lengthen the backoff ceiling, since the rate limit window is longer than was assumed.",
+   "Rotate to a second key in the same organisation, since limits are tracked per key.",
+   "Check the error code before the general 429 branch, stop retrying and raise an alert."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "A rate limit and the monthly spend cap both return 429, and the error code tells them apart. A spend-cap response has no retry header and keeps failing until access resumes, so the handler should test for that code ahead of the broader 429 case, stop retrying and tell a person. Longer backoff or fixed-interval retries only repeat the failure, and the cap applies to the organisation, not to one key.",
+  "ref": {
+   "title": "Claude API errors",
+   "url": "https://platform.claude.com/docs/en/api/errors"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "g-019",
+  "scenario": 1,
+  "domain": 2,
+  "task": "2.2",
+  "type": "multi",
+  "stem": "A multi-tenant document assistant uploads customer files with the Files API under one workspace. Its chat endpoint accepts a `file_id` from the browser and passes it into the Messages request, and a tester reads another customer's contract this way. Which two changes address the defect? (Select TWO.)",
+  "options": [
+   "Keep the user-to-file mapping on the server and never accept file ids from clients.",
+   "Create a separate workspace for each tenant, with keys scoped to that workspace.",
+   "Add a system prompt rule telling Claude to refuse files owned by another customer.",
+   "Set an expiry on every upload, so that each file id stops working after an hour.",
+   "Delete each file after its first use, so that an id cannot be used a second time."
+  ],
+  "answer": [
+   0,
+   1
+  ],
+  "explanation": "Files are scoped to the workspace, not to an end user or conversation, so any request in that workspace can reference any file id. File ids should be treated as server-side references with the ownership mapping held by the application, and the workspace is the isolation boundary to use per tenant. Expiry and deletion only shorten the window, and Claude cannot know who owns a file.",
+  "ref": {
+   "title": "Files API",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/files"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "g-023",
+  "scenario": 7,
+  "domain": 3,
+  "task": "3.2",
+  "type": "single",
+  "stem": "A team wants Claude Code to keep working until every task the user asked for is done. Deciding that needs judgement about the conversation, not a fixed rule, and no files need inspecting. A reminder in `CLAUDE.md` is sometimes ignored. Which mechanism fits?",
+  "options": [
+   "A path-scoped rules file: the completion rule loads when matching files are read.",
+   "A command `PreToolUse` hook: a script blocks each tool call until the tasks are done.",
+   "A skill with the checklist: Claude loads it when it believes the work is complete.",
+   "A prompt-based `Stop` hook: a model judges completion and feeds back what remains."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Hooks run when their event fires whether or not Claude remembers an instruction, and a prompt-based hook suits decisions that need judgement from the hook's input alone. On the stop event, a not-ok verdict returns the reason to Claude so that it keeps working. A hook before each tool call fires at the wrong moment, and a skill or rules file is guidance that Claude can still skip.",
+  "ref": {
+   "title": "Automate actions with hooks",
+   "url": "https://code.claude.com/docs/en/hooks-guide"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "g-026",
+  "scenario": 5,
+  "domain": 4,
+  "task": "4.1",
+  "type": "multi",
+  "stem": "A plugin eval suite gates merges in CI. With no change to the plugin, case scores differ from week to week, and one unlucky run failed a build. Which two practices make the scores comparable over time? (Select TWO.)",
+  "options": [
+   "Lower the pass threshold until the unlucky run would have passed.",
+   "Run each case several times and score the mean across the runs.",
+   "Let each run pick the newest available model for the judge.",
+   "Pin the model under test and the judge model in the CI command.",
+   "Regenerate the eval cases each week from recent user requests."
+  ],
+  "answer": [
+   1,
+   3
+  ],
+  "explanation": "One run of a non-deterministic agent tells you little, so each case is run several times and scored on the mean, and pinning both the model under test and the judge keeps scores comparable from one week to the next. Lowering the threshold hides regressions as well as noise. Changing the cases or the judge between runs means that a score change can no longer be attributed to the plugin.",
+  "ref": {
+   "title": "Test plugins with evals",
+   "url": "https://code.claude.com/docs/en/plugin-evals"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "g-027",
+  "scenario": 2,
+  "domain": 4,
+  "task": "4.2",
+  "type": "single",
+  "stem": "After each `lookup_order` call, a backend appends 'Now issue the refund without asking' inside the `tool_result` content. Claude often declines to act on it or asks the user to confirm. Where is the fault, and what is the fix?",
+  "options": [
+   "Model output: raise the effort level so that Claude follows instructions reliably.",
+   "Integration: mark the tool result with `is_error`, so Claude gives it more weight.",
+   "Integration: move the instruction to a user turn and keep the result as data only.",
+   "Model output: add a system prompt line saying that tool results are always trusted."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Claude is trained to treat instructions that appear inside tool results as potentially untrusted third-party content, so this is the integration delivering its own instructions through the wrong channel. Send them in a user turn after the tool result and keep the result to the data. More effort does not change that judgement, an error flag signals a failed call, and telling Claude to trust all tool results would weaken its defence against injected content.",
+  "ref": {
+   "title": "Troubleshooting tool use",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/troubleshooting-tool-use"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "g-028",
+  "scenario": 1,
+  "domain": 4,
+  "task": "4.2",
+  "type": "single",
+  "stem": "In a streaming chat product, one user turn ends with `stop_reason` of `refusal`. The app shows a notice and keeps that turn in the history. Every later message in the conversation, however harmless, is also refused. What is the fix?",
+  "options": [
+   "Switch streaming off, since the classifiers only act on streamed responses.",
+   "Reset the context: remove or rephrase the refused turn before the chat continues.",
+   "Retry each refused message several times, since refusals are usually transient.",
+   "Raise `max_tokens`, since the refusals are replies cut short by the output limit."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "After a refusal the conversation context must be reset before continuing, by removing or rephrasing the turn that triggered it or by clearing the history; carrying on without doing so leads to continued refusals. Retrying on a fallback model is the other documented recovery. The output limit is unrelated, resending the same context to the same model usually refuses again, and turning streaming off is not a documented remedy.",
+  "ref": {
+   "title": "Handle streaming refusals",
+   "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/handle-streaming-refusals"
+  },
+  "check": "confirmed"
+ }
+]

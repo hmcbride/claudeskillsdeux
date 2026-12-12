@@ -1,0 +1,97 @@
+[
+ {
+  "id": "a-002",
+  "task": "2.1",
+  "reason": "Near-duplicate: output-limit truncation is also tested by c-014 (max_tokens with an incomplete tool_use) and a-022 (thinking consuming max_tokens)."
+ },
+ {
+  "id": "a-004",
+  "task": "2.1",
+  "reason": "Peripheral: stop sequences are not named in the skill description; stop reasons stay covered by a-013, c-014, c-015 and c-018."
+ },
+ {
+  "id": "a-025",
+  "task": "2.1",
+  "reason": "Peripheral to this skill: tests Files API upload reuse, not message mechanics; vision stays covered by a-024 and a-027, and Files API ingestion is now covered under 2.4."
+ },
+ {
+  "id": "a-032",
+  "task": "2.1",
+  "reason": "Near-duplicate: verifying caching through the usage fields overlaps a-005, which tests the same cache usage fields."
+ },
+ {
+  "id": "a-033",
+  "task": "2.1",
+  "reason": "Thin caching detail (minimum cacheable length); caching is over-represented and stays covered by a-005, a-031 and a-035."
+ },
+ {
+  "id": "a-034",
+  "task": "2.1",
+  "reason": "Near-duplicate of a-031: both test that a change earlier in the prefix prevents cache hits."
+ },
+ {
+  "id": "a-041",
+  "task": "2.1",
+  "reason": "Peripheral: beta header for a beta feature is not part of the mechanics the skill description names."
+ },
+ {
+  "id": "a-046",
+  "task": "2.1",
+  "reason": "Peripheral: missing anthropic-version header on raw HTTP is not among the mechanics the skill description names."
+ },
+ {
+  "id": "c-013",
+  "task": "2.1",
+  "reason": "Near-duplicate of e-034: both test returning all results for parallel tool calls in a single user message."
+ },
+ {
+  "id": "e-036",
+  "task": "2.1",
+  "reason": "Thin, model-generation-specific point (forced tool_choice rejected on the newest models); tool_choice stays covered by e-035 and parallel tool use by e-038."
+ },
+ {
+  "id": "a-014",
+  "task": "2.4",
+  "reason": "Near-duplicate of g-017: both test that an error after the 200 arrives as an error event inside the stream."
+ },
+ {
+  "id": "a-048",
+  "task": "2.4",
+  "reason": "Peripheral: a list of SDK conveniences, not diagnosis of a failing integration; SDK retry behaviour stays covered by b-005."
+ },
+ {
+  "id": "b-004",
+  "task": "2.4",
+  "reason": "Peripheral: 401 after key rotation is not one of the error classes the description names; non-retryable errors stay covered by c-046 and g-018."
+ },
+ {
+  "id": "b-007",
+  "task": "2.4",
+  "reason": "Judgement item on tool-side idempotency; thin against documented API error semantics."
+ },
+ {
+  "id": "b-009",
+  "task": "2.4",
+  "reason": "Peripheral: workspace-level rate limit isolation is organisation administration, not retry or fallback logic."
+ },
+ {
+  "id": "b-010",
+  "task": "2.4",
+  "reason": "Peripheral: recording the request id for support is not a defect-and-correction item for this skill."
+ },
+ {
+  "id": "c-045",
+  "task": "2.4",
+  "reason": "Near-duplicate of b-001: identical situation, immediate resend on 429 fixed with backoff."
+ },
+ {
+  "id": "c-047",
+  "task": "2.4",
+  "reason": "Near-duplicate of b-002: both test 529 overloaded_error handling while inside rate limits."
+ },
+ {
+  "id": "c-049",
+  "task": "2.4",
+  "reason": "Near-duplicate of b-003: both multi-select questions on which errors belong in the retry list."
+ }
+]

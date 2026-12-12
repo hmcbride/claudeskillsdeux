@@ -1,0 +1,420 @@
+[
+ {
+  "id": "h-002",
+  "scenario": 1,
+  "domain": 5,
+  "task": "5.1",
+  "type": "single",
+  "stem": "A chat product on one of the newest models gives replies that users find too long. The team lowers the effort level by one step: reasoning on hard questions gets shallower, but replies are about as long as before. What should they do?",
+  "options": [
+   "Lower the effort level again, down to the lowest setting, until the replies shorten.",
+   "Set a small `max_tokens` value so that each reply is cut off at the wanted length.",
+   "Restore the effort level and ask for shorter replies in the system prompt instead.",
+   "Turn thinking off on the route so that far fewer output tokens are generated."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "On the newest models effort mainly governs how much the model reasons and acts, and the docs note that it barely changes reply length, so length and tone should be set in the prompt. Dropping effort further costs capability without fixing the length. A small `max_tokens` truncates replies mid-sentence instead of making them concise, and thinking tokens are not part of the visible reply.",
+  "ref": {
+   "title": "Effort",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/effort"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "h-003",
+  "scenario": 4,
+  "domain": 5,
+  "task": "5.2",
+  "type": "single",
+  "stem": "A document-analysis route on a capable model meets its quality bar but is somewhat too slow and too costly. It runs at the model's default effort level, and an engineer proposes moving it to the smallest model straight away. What should the team try first?",
+  "options": [
+   "Move to the smallest model now and watch user complaints for any sign of regression.",
+   "Keep the model and cap `max_tokens` tightly to force quicker and cheaper replies.",
+   "Split traffic at random between the two models to halve the average response time.",
+   "Run the eval set at lower effort levels on the current model and compare results."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "The model selection guidance says tuning effort is often a better lever than switching models, and to step effort down where your evals show quality holds. Switching tiers without an eval leaves users to find the regressions. A tight `max_tokens` truncates output without making the work cheaper in a controlled way, and a random split gives inconsistent quality with no evidence behind it.",
+  "ref": {
+   "title": "Choosing the right model",
+   "url": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
+  },
+  "check": "judgement"
+ },
+ {
+  "id": "h-004",
+  "scenario": 4,
+  "domain": 5,
+  "task": "5.2",
+  "type": "single",
+  "stem": "A product calls Claude through a partner-operated cloud platform. The team plans its migration around the retirement date on Anthropic's deprecations page and expects Anthropic's reminder email before the model goes away. What is wrong with this plan?",
+  "options": [
+   "Retirement only affects model aliases, so their pinned model id will keep working.",
+   "Partner-operated platforms set their own retirement schedules, so check theirs.",
+   "Retired models still serve requests at lower priority, so there is no deadline.",
+   "Deprecated models stop serving on the notice date, so the migration is already late."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "The dates on Anthropic's deprecations page apply to Anthropic-operated platforms, while partner-operated platforms set their own schedules, and the docs say cloud platform users should check which dates apply instead of relying on an email. A pinned id does not survive retirement, because requests to a retired model fail. A deprecated model still works until its retirement date.",
+  "ref": {
+   "title": "Model deprecations",
+   "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "h-005",
+  "scenario": 4,
+  "domain": 5,
+  "task": "5.3",
+  "type": "single",
+  "stem": "After prompt caching is enabled on a route with a very large system prompt, a cost report built on the `input_tokens` usage field shows input volume falling by 95%, yet the invoice fell far less. What is the most likely explanation?",
+  "options": [
+   "`input_tokens` omits cached tokens; add the cache read and cache creation fields.",
+   "The usage field is only sampled on cached requests; trust the invoice figures alone.",
+   "Cached requests bill their output at a higher rate, which offsets the input saving.",
+   "The breakpoint is misplaced, so nothing is cached and the report itself is wrong."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "With caching, `input_tokens` counts only the tokens after the last cache breakpoint, so total input is that field plus `cache_read_input_tokens` and `cache_creation_input_tokens`, each billed at its own rate. The usage block is exact for every response, and caching has no effect on output tokens. If nothing were cached, `input_tokens` would not have fallen at all.",
+  "ref": {
+   "title": "Prompt caching",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "h-006",
+  "scenario": 4,
+  "domain": 5,
+  "task": "5.3",
+  "type": "single",
+  "stem": "A job sends forty requests at the same instant, all sharing one large document prefix that ends with a cache breakpoint. The usage data shows nearly every request paying to write the cache and almost none reading from it. What should the job do?",
+  "options": [
+   "Move the breakpoint to the end of each request so that the whole prompt is cached.",
+   "Switch the prefix to the one-hour cache duration so entries outlive the whole burst.",
+   "Send one request first, wait for its response to start, then send the remainder.",
+   "Add a breakpoint to every block of the document so each one can be read separately."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "A cache entry only becomes available once the first response has started, so requests sent in parallel before that point each write their own copy. Sending one request ahead of the rest lets the others read the entry. A longer lifetime does not help because the entries are not expiring, and moving or multiplying breakpoints does not change the fact that no entry exists yet when the requests arrive.",
+  "ref": {
+   "title": "Prompt caching",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "h-007",
+  "scenario": 2,
+  "domain": 6,
+  "task": "6.1",
+  "type": "single",
+  "stem": "An agent uses tool result clearing together with prompt caching. Once the context passes the trigger, clearing removes only a small amount on many turns, and each time the cached prefix has to be rewritten at cache-write prices. What should you configure?",
+  "options": [
+   "Set `keep` to zero so that every earlier tool result is removed on each activation.",
+   "Lower the `trigger` threshold so that clearing begins much earlier in the task.",
+   "Turn on `clear_tool_inputs` so the tool calls are cleared along with their results.",
+   "Set `clear_at_least` so clearing only runs when it frees a worthwhile amount."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Clearing tool results invalidates the cached prefix, so the docs recommend `clear_at_least` to make sure each activation clears enough tokens to justify the new cache write; if that minimum cannot be met, the strategy is not applied. Keeping nothing removes results the agent is still working from. An earlier trigger or clearing tool inputs as well changes how much is cleared, not how often the cache is broken for little gain.",
+  "ref": {
+   "title": "Context editing",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/context-editing"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "h-008",
+  "scenario": 1,
+  "domain": 6,
+  "task": "6.1",
+  "type": "single",
+  "stem": "A support chat uses server-side compaction. After a compaction the assistant no longer knows the customer's order number and contract tier, which were given early in the conversation and are needed in later turns. What should you change?",
+  "options": [
+   "Supply your own summarisation prompt that states which details must be kept.",
+   "Disable compaction and resend the full history until the context limit is hit.",
+   "Raise the effort level so the model infers the lost details from later turns.",
+   "Ask customers to restate their details whenever a conversation grows long."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "The compaction docs point to writing your own summarisation prompt for exactly this case, where the default summary drops something a later turn needs; your prompt replaces the default one. Turning compaction off brings back the cost and context-limit problems it was added to solve. More effort cannot recover facts that are no longer in context, and making customers repeat themselves pushes the defect onto them.",
+  "ref": {
+   "title": "Compaction overview",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/compaction"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "h-009",
+  "scenario": 5,
+  "domain": 6,
+  "task": "6.2",
+  "type": "single",
+  "stem": "A regression eval for an identity-check assistant shows it skipping one of five verification steps in about a tenth of cases and sometimes doing them out of order. The steps are described in one dense paragraph of the system prompt. What revision should the team try first?",
+  "options": [
+   "Move the paragraph into the first user message so that it sits nearer to the input.",
+   "Add capital letters and 'MUST' to the paragraph to stress that no step is optional.",
+   "Rewrite the steps as a numbered list, one step per item, in the required order.",
+   "Raise `max_tokens` so the assistant has enough room to complete all five steps."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "The prompting guidance says to give instructions as sequential steps in a numbered list when the order or completeness of steps matters, which is the gap the eval exposed. Moving standing instructions out of the system prompt does not make the sequence any clearer. Emphatic wording adds stress without making the sequence any easier to follow, and nothing suggests the replies are being truncated.",
+  "ref": {
+   "title": "Prompting best practices",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "h-010",
+  "scenario": 2,
+  "domain": 6,
+  "task": "6.3",
+  "type": "single",
+  "stem": "A service sends a raw JSON schema for structured outputs that sets `minimum` and `maximum` on a `quantity` field. The API rejects the request with a 400 error that names an unsupported schema feature. What should you do?",
+  "options": [
+   "Keep the schema and move to strict tool use, which accepts numeric constraints.",
+   "Replace the range with a `oneOf` that lists every allowed quantity as an option.",
+   "Keep the schema and retry the request, as grammar compilation can fail at first.",
+   "Drop those keywords from the sent schema and check the range in your own code."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Structured outputs support a subset of JSON Schema, and numerical constraints such as `minimum` and `maximum` are not in it, so the range has to be enforced by validation in your code (the SDK helpers do this transformation for you). Strict tool use shares the same schema limitations, and `oneOf` is itself unsupported. The 400 is a validation error, so retrying the same request will fail again.",
+  "ref": {
+   "title": "Structured outputs",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "h-011",
+  "scenario": 4,
+  "domain": 6,
+  "task": "6.3",
+  "type": "single",
+  "stem": "A router uses structured outputs with an `enum` of queue names such as 'Billing queue'. Downstream code matches the value exactly and occasionally fails on 'Billing Queue', although the response ended normally. What should you do?",
+  "options": [
+   "Retry the request, since the schema guarantee means this was a transient fault.",
+   "Compare the enum values case-insensitively, as casing is not guaranteed.",
+   "Mark the routing tool `strict: true`, which enforces exact enum capitalisation.",
+   "Raise `max_tokens`, since the value was cut short and then repaired by the API."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "The docs state that structured outputs do not guarantee the capitalisation of string `enum` and `const` values, that this happens with no error and no special stop reason, and that you should compare values case-insensitively and avoid values that differ only in case. The caveat applies to strict tool use as well, so switching mechanism does not remove it. Nothing was truncated, and a retry may simply repeat the variation.",
+  "ref": {
+   "title": "Structured outputs",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "h-013",
+  "scenario": 1,
+  "domain": 6,
+  "task": "6.4",
+  "type": "single",
+  "stem": "A support assistant answers from a knowledge base through the team's own retrieval tool, which returns matching passages as plain text. Product wants every answer to carry citations that show the article title and source link. What should the tool return?",
+  "options": [
+   "The same plain text, with a prompt instruction telling Claude to append the links.",
+   "A JSON string of passages and links, with structured outputs set for the reply.",
+   "The passages joined into the system prompt under one heading for each article.",
+   "`search_result` blocks with source, title and content, with citations enabled."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Search result content blocks exist for retrieval applications: each block carries a source and a title, and with citations enabled Claude attaches citations naming them to the text that draws on the content. Asking for links in the prompt leaves attribution to the model's own wording, with no guarantee the link belongs to the passage used. Citations cannot be combined with structured outputs, and passages pasted into the system prompt carry no source or title for a citation to name.",
+  "ref": {
+   "title": "Search results",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/search-results"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "h-015",
+  "scenario": 7,
+  "domain": 7,
+  "task": "7.2",
+  "type": "multi",
+  "stem": "A CI job built on the Claude Agent SDK runs unattended in `bypassPermissions` mode. It must never run `terraform destroy`, but the `canUseTool` callback written to refuse that command is not being consulted. Which two controls still block the command in this mode? (Select TWO.)",
+  "options": [
+   "A `PreToolUse` hook that inspects each Bash command and denies a match.",
+   "An `allowed_tools` list naming only the tools the job is meant to use.",
+   "A deny rule in `disallowed_tools` that matches the destructive command.",
+   "A system prompt rule stating that destructive commands are forbidden.",
+   "A `PostToolUse` hook that inspects each Bash command and reports a match."
+  ],
+  "answer": [
+   0,
+   2
+  ],
+  "explanation": "Hooks and deny rules are evaluated before the permission mode, so a hook denial and a matching `disallowed_tools` rule both apply even in `bypassPermissions`, where calls are otherwise approved before the callback is asked. `allowed_tools` only pre-approves the tools it lists and does not constrain this mode. A prompt rule is advice the model may not follow, and a hook that runs after the tool cannot stop a command that has already executed.",
+  "ref": {
+   "title": "Configure permissions",
+   "url": "https://code.claude.com/docs/en/agent-sdk/permissions"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "h-016",
+  "scenario": 1,
+  "domain": 7,
+  "task": "7.3",
+  "type": "single",
+  "stem": "A production chat service authenticates with an API key that an engineer created as a personal key. The day after that engineer leaves the organisation, every request fails with a 401 error. What should the service use instead?",
+  "options": [
+   "Another engineer's personal key, scoped to the whole organisation to be safe.",
+   "An Admin API key, since that belongs to the organisation and not to a person.",
+   "The same personal key, re-enabled by an admin on the Console's API keys page.",
+   "A service account key, which is not tied to any one person's membership."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "A personal key acts as its creator and stops working when that person leaves, so the docs say a shared or unattended workload should use a service account key. A colleague's personal key repeats the problem and widens its scope. An Admin API key manages the organisation and cannot call Claude, and the departed engineer's key cannot be brought back.",
+  "ref": {
+   "title": "Developer API keys",
+   "url": "https://platform.claude.com/docs/en/manage-claude/api-keys"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "h-017",
+  "scenario": 4,
+  "domain": 7,
+  "task": "7.3",
+  "type": "single",
+  "stem": "A nightly finance job must pull organisation-wide token usage and cost. To keep configuration simple, an engineer plans to give the chat backend a single credential that can both report usage and send messages. What is the right setup?",
+  "options": [
+   "One Admin API key for both, since admin keys can also call the Messages API.",
+   "An Admin API key held only by the finance job; the backend keeps its key.",
+   "One developer key for both, since any key in the organisation can read cost.",
+   "An organisation-scoped developer key for the job, as it spans all workspaces."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "There are two kinds of key: a Developer API key calls Claude, and an Admin API key manages and reports on the organisation, including usage and cost, but cannot call Claude. One credential therefore cannot do both jobs, and keeping the powerful admin key out of the customer-facing backend limits the damage if either leaks. Widening a developer key's scope to the organisation does not give it access to the reporting APIs.",
+  "ref": {
+   "title": "Admin API keys and tokens",
+   "url": "https://platform.claude.com/docs/en/manage-claude/admin-api-keys"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "h-019",
+  "scenario": 3,
+  "domain": 8,
+  "task": "8.2",
+  "type": "single",
+  "stem": "A stdio MCP server, launched locally by each developer's client, must call the company's ticketing API with that developer's token. An engineer proposes implementing the MCP OAuth authorisation flow inside the server. What does the specification recommend?",
+  "options": [
+   "Implement the full OAuth flow, since every MCP transport has to support it equally.",
+   "Take the token as an argument on each tool call, so that the model supplies it.",
+   "Read the credential from the environment; the OAuth flow is for HTTP transports.",
+   "Embed one shared service token in the server build so that no setup is needed."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "The authorisation specification defines its flow for HTTP-based transports and says stdio implementations should not follow it and should retrieve credentials from the environment instead. Authorisation is optional in MCP, not mandatory on every transport. Passing the token through tool arguments puts a secret into the model's context, and a shared embedded token removes per-developer identity and leaks with the build.",
+  "ref": {
+   "title": "Authorization",
+   "url": "https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization/index"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "h-020",
+  "scenario": 3,
+  "domain": 8,
+  "task": "8.2",
+  "type": "single",
+  "stem": "An MCP server exposes the warehouse's table schemas through a `get_schema` tool. The host application wants to fetch this read-only reference material itself and decide what goes into context, without depending on the model to call anything. Which primitive fits?",
+  "options": [
+   "Tools: the model decides when to call them, so it should fetch the schemas itself.",
+   "Prompts: templates that the user selects, with the schemas pasted into the wording.",
+   "Sampling: the server asks the client's model to describe the schemas on request.",
+   "Resources: read-only data, identified by URI, that the application retrieves."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "MCP resources are passive, read-only data sources that the application reads and decides how to use, which is exactly the control the host wants. Tools are model-controlled, so the model, not the application, would decide whether the schemas are ever fetched. Prompts are user-selected instruction templates, and sampling is a request for a model completion, not a way to publish reference data.",
+  "ref": {
+   "title": "Understanding MCP servers",
+   "url": "https://modelcontextprotocol.io/docs/2026-07-28/learn/server-concepts"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "h-021",
+  "scenario": 2,
+  "domain": 8,
+  "task": "8.2",
+  "type": "multi",
+  "stem": "A backend calls the Messages API directly and wants Claude to use a vendor's MCP server through the MCP connector, without building an MCP client. Which two constraints should the team check first? (Select TWO.)",
+  "options": [
+   "The server must be reachable over HTTP; a local stdio server cannot be attached.",
+   "Each server tool must also be redefined as a custom tool in the `tools` array.",
+   "Only the server's tools are available; its resources and prompts are not exposed.",
+   "The connector works only inside Claude Code, so the backend must shell out to it.",
+   "The backend must run each server tool and relay the output in `tool_result` blocks."
+  ],
+  "answer": [
+   0,
+   2
+  ],
+  "explanation": "The MCP connector lets the Messages API connect to remote MCP servers without a client, but it supports only tool calls from the MCP feature set and needs a server exposed over HTTP, so local stdio servers cannot be connected directly. Tools are enabled through an MCP toolset entry that refers to the server, not redefined one by one. The connector is an API feature, and the calls and results come back in the response without the backend executing anything.",
+  "ref": {
+   "title": "MCP connector",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/mcp-connector"
+  },
+  "check": "confirmed"
+ },
+ {
+  "id": "h-022",
+  "scenario": 7,
+  "domain": 8,
+  "task": "8.3",
+  "type": "single",
+  "stem": "A team wrote a Claude Code Skill describing their analytics database: schema notes, naming rules and query patterns. Claude now writes good SQL but cannot run it, and developers paste query results in by hand. What should the team add?",
+  "options": [
+   "A longer Skill that also includes the connection string and login credentials.",
+   "An MCP server for the database, keeping the Skill as guidance on how to use it.",
+   "A subagent dedicated to SQL, so that the queries run in an isolated context window.",
+   "A `CLAUDE.md` section repeating the schema so that it is loaded in every session."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "MCP connects Claude to external services and gives it tools and data access, while a Skill supplies knowledge about how to use them, so the two work together: the missing piece here is the connection. A longer Skill is still only text, and it would put credentials into context. A subagent isolates context but has no more access than the main session, and repeating the schema in `CLAUDE.md` adds always-on context without adding any ability to query.",
+  "ref": {
+   "title": "Extend Claude Code",
+   "url": "https://code.claude.com/docs/en/features-overview"
+  },
+  "check": "confirmed"
+ }
+]

@@ -1,0 +1,427 @@
+{
+ "verdicts": [
+  {
+   "id": "a-001",
+   "verdict": "keep",
+   "task": "2.1"
+  },
+  {
+   "id": "a-002",
+   "verdict": "keep",
+   "task": "2.1"
+  },
+  {
+   "id": "a-003",
+   "verdict": "keep",
+   "task": "2.1"
+  },
+  {
+   "id": "a-004",
+   "verdict": "keep",
+   "task": "2.1"
+  },
+  {
+   "id": "a-005",
+   "verdict": "keep",
+   "task": "2.1"
+  },
+  {
+   "id": "a-011",
+   "verdict": "keep",
+   "task": "2.1"
+  },
+  {
+   "id": "a-012",
+   "verdict": "keep",
+   "task": "2.1"
+  },
+  {
+   "id": "a-013",
+   "verdict": "keep",
+   "task": "2.1"
+  },
+  {
+   "id": "a-014",
+   "verdict": "move",
+   "task": "2.4",
+   "reason": "Diagnoses a degraded streaming integration (error event after HTTP 200), which Integration Resilience names."
+  },
+  {
+   "id": "a-015",
+   "verdict": "move",
+   "task": "2.4",
+   "reason": "Recovery from a dropped stream is integration failure handling, not basic API mechanics."
+  },
+  {
+   "id": "a-022",
+   "verdict": "keep",
+   "task": "2.1"
+  },
+  {
+   "id": "a-024",
+   "verdict": "keep",
+   "task": "2.1"
+  },
+  {
+   "id": "a-025",
+   "verdict": "keep",
+   "task": "2.1"
+  },
+  {
+   "id": "a-027",
+   "verdict": "keep",
+   "task": "2.1"
+  },
+  {
+   "id": "a-028",
+   "verdict": "move",
+   "task": "6.4",
+   "reason": "Citing the exact source passage for each claim is Grounding and Source Citation."
+  },
+  {
+   "id": "a-031",
+   "verdict": "keep",
+   "task": "2.1"
+  },
+  {
+   "id": "a-032",
+   "verdict": "keep",
+   "task": "2.1"
+  },
+  {
+   "id": "a-033",
+   "verdict": "keep",
+   "task": "2.1"
+  },
+  {
+   "id": "a-034",
+   "verdict": "keep",
+   "task": "2.1"
+  },
+  {
+   "id": "a-035",
+   "verdict": "keep",
+   "task": "2.1"
+  },
+  {
+   "id": "a-041",
+   "verdict": "move",
+   "task": "2.1",
+   "reason": "Opting in to a beta request field with a header is Messages API request mechanics, not surface or boundary behaviour."
+  },
+  {
+   "id": "a-042",
+   "verdict": "keep",
+   "task": "2.2"
+  },
+  {
+   "id": "a-043",
+   "verdict": "keep",
+   "task": "2.2"
+  },
+  {
+   "id": "a-044",
+   "verdict": "keep",
+   "task": "2.2"
+  },
+  {
+   "id": "a-045",
+   "verdict": "keep",
+   "task": "2.2"
+  },
+  {
+   "id": "a-046",
+   "verdict": "move",
+   "task": "2.1",
+   "reason": "A required request header on raw HTTP calls is Messages API request mechanics."
+  },
+  {
+   "id": "a-047",
+   "verdict": "keep",
+   "task": "2.2"
+  },
+  {
+   "id": "a-048",
+   "verdict": "move",
+   "task": "2.4",
+   "reason": "Tests SDK retries with backoff and typed error classes, which is retry and error-class handling."
+  },
+  {
+   "id": "a-049",
+   "verdict": "keep",
+   "task": "2.2"
+  },
+  {
+   "id": "a-050",
+   "verdict": "keep",
+   "task": "2.2"
+  },
+  {
+   "id": "b-001",
+   "verdict": "keep",
+   "task": "2.4"
+  },
+  {
+   "id": "b-002",
+   "verdict": "keep",
+   "task": "2.4"
+  },
+  {
+   "id": "b-003",
+   "verdict": "keep",
+   "task": "2.4"
+  },
+  {
+   "id": "b-004",
+   "verdict": "keep",
+   "task": "2.4"
+  },
+  {
+   "id": "b-005",
+   "verdict": "keep",
+   "task": "2.4"
+  },
+  {
+   "id": "b-006",
+   "verdict": "keep",
+   "task": "2.4"
+  },
+  {
+   "id": "b-007",
+   "verdict": "keep",
+   "task": "2.4"
+  },
+  {
+   "id": "b-008",
+   "verdict": "out_of_scope",
+   "task": "2.4",
+   "reason": "Blocking an async event loop with a synchronous client is general Python concurrency, not Claude API error semantics."
+  },
+  {
+   "id": "b-009",
+   "verdict": "keep",
+   "task": "2.4"
+  },
+  {
+   "id": "b-010",
+   "verdict": "keep",
+   "task": "2.4"
+  },
+  {
+   "id": "b-011",
+   "verdict": "keep",
+   "task": "2.3"
+  },
+  {
+   "id": "b-012",
+   "verdict": "keep",
+   "task": "2.3"
+  },
+  {
+   "id": "b-013",
+   "verdict": "move",
+   "task": "5.2",
+   "reason": "Planning a migration to a replacement model with regression evals is Model Tier Selection and Release Planning."
+  },
+  {
+   "id": "b-014",
+   "verdict": "move",
+   "task": "7.3",
+   "reason": "Keeping the API key out of the repository and loading it from a secret manager is API Key and Credential Handling."
+  },
+  {
+   "id": "b-015",
+   "verdict": "move",
+   "task": "7.3",
+   "reason": "Separate workspaces and keys per environment is the environment separation named in API Key and Credential Handling."
+  },
+  {
+   "id": "b-016",
+   "verdict": "keep",
+   "task": "2.3"
+  },
+  {
+   "id": "b-017",
+   "verdict": "move",
+   "task": "2.1",
+   "reason": "A required request header on raw HTTP calls is Messages API request mechanics (near duplicate of a-046)."
+  },
+  {
+   "id": "b-018",
+   "verdict": "out_of_scope",
+   "task": "2.3",
+   "reason": "Pinning a library version in a lockfile is general dependency management, not Claude configuration."
+  },
+  {
+   "id": "b-019",
+   "verdict": "keep",
+   "task": "2.3"
+  },
+  {
+   "id": "b-020",
+   "verdict": "keep",
+   "task": "2.3"
+  },
+  {
+   "id": "g-010",
+   "verdict": "keep",
+   "task": "2.1"
+  },
+  {
+   "id": "g-011",
+   "verdict": "keep",
+   "task": "2.1"
+  },
+  {
+   "id": "g-012",
+   "verdict": "keep",
+   "task": "2.2"
+  },
+  {
+   "id": "g-013",
+   "verdict": "keep",
+   "task": "2.2"
+  },
+  {
+   "id": "g-014",
+   "verdict": "keep",
+   "task": "2.2"
+  },
+  {
+   "id": "g-015",
+   "verdict": "keep",
+   "task": "2.3"
+  },
+  {
+   "id": "g-016",
+   "verdict": "keep",
+   "task": "2.3"
+  },
+  {
+   "id": "g-017",
+   "verdict": "keep",
+   "task": "2.4"
+  },
+  {
+   "id": "g-018",
+   "verdict": "keep",
+   "task": "2.4"
+  },
+  {
+   "id": "g-019",
+   "verdict": "move",
+   "task": "2.2",
+   "reason": "Accepting client-supplied file ids across tenants is an application boundary flaw, not a Files API ingestion fault."
+  }
+ ],
+ "gaps": [
+  {
+   "task": "2.1",
+   "missing": "Tool use message structure: returning a tool_result block with the matching tool_use_id in the next user turn"
+  },
+  {
+   "task": "2.1",
+   "missing": "tool_choice options (auto, any, a named tool, none) and parallel tool calls"
+  },
+  {
+   "task": "2.1",
+   "missing": "Handling stop_reason values tool_use, end_turn and pause_turn in the application loop"
+  },
+  {
+   "task": "2.1",
+   "missing": "Message structure rules: user and assistant turns, content block arrays, an assistant turn placed last"
+  },
+  {
+   "task": "2.1",
+   "missing": "Vision: sending image content blocks (base64, URL or file), supported formats and image limits"
+  },
+  {
+   "task": "2.1",
+   "missing": "Thinking: enabling it in a request and passing thinking blocks back unchanged during a tool-use loop"
+  },
+  {
+   "task": "2.1",
+   "missing": "Structured output request setup: the JSON schema output format and strict tool schemas (only failure cases are covered)"
+  },
+  {
+   "task": "2.1",
+   "missing": "Choosing between realtime and batch processing for a workload (latency need, result retrieval, 24 hour window)"
+  },
+  {
+   "task": "2.1",
+   "missing": "Prompt caching with tool use and multi-turn conversations: breakpoint placement in messages"
+  },
+  {
+   "task": "2.2",
+   "missing": "How instructions are interpreted by placement: system prompt versus user turn versus tool result content"
+  },
+  {
+   "task": "2.2",
+   "missing": "Surface differences for Claude Code and Managed Agents: how CLAUDE.md and appended system prompts reach the model"
+  },
+  {
+   "task": "2.2",
+   "missing": "What content crosses the application boundary: which user data, files and tool results are sent to the API, and minimising it"
+  },
+  {
+   "task": "2.2",
+   "missing": "Schema decisions: judging whether a request or output schema design meets stated requirements"
+  },
+  {
+   "task": "2.2",
+   "missing": "Session decisions: where conversation state lives, resuming or forking a session, session id handling against requirements"
+  },
+  {
+   "task": "2.3",
+   "missing": "CLAUDE.md files as configuration artifacts: which file applies in a given repository or CI context"
+  },
+  {
+   "task": "2.3",
+   "missing": "settings.json: reading project, user, local and managed settings to determine the effective configuration"
+  },
+  {
+   "task": "2.3",
+   "missing": "Prompt versioning: storing prompts in version control, tying a prompt version to a release, rollback"
+  },
+  {
+   "task": "2.3",
+   "missing": "CI integration with headless Claude Code: non-interactive runs, permissions and allowed tools in a pipeline"
+  },
+  {
+   "task": "2.3",
+   "missing": "Assessing how one configuration change affects each environment (development, staging, production, CI)"
+  },
+  {
+   "task": "2.3",
+   "missing": "Plugin dependencies beyond version ranges: marketplace sources and enabling plugins through settings"
+  },
+  {
+   "task": "2.4",
+   "missing": "Terminal-event semantics: treating content_block_stop as the end of the message instead of message_stop (the sample question pattern)"
+  },
+  {
+   "task": "2.4",
+   "missing": "Streaming events that must be tolerated: ping events and unknown event types"
+  },
+  {
+   "task": "2.4",
+   "missing": "Fallback logic: falling back to another model or route on overload, and when a fallback is wrong"
+  },
+  {
+   "task": "2.4",
+   "missing": "Invalid request errors (400, 413): reading the error body and correcting the request instead of retrying"
+  },
+  {
+   "task": "2.4",
+   "missing": "Timeout errors as their own class: SDK timeout settings and retry behaviour for long requests"
+  },
+  {
+   "task": "2.4",
+   "missing": "Files API multi-format ingestion: choosing the right content block per file type (PDF, image, text, CSV or spreadsheet)"
+  },
+  {
+   "task": "2.4",
+   "missing": "Files API failures: missing beta header, unsupported file type, file not found or deleted, size limits"
+  }
+ ]
+}

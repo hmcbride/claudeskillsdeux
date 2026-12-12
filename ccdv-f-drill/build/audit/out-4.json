@@ -1,0 +1,479 @@
+{
+ "verdicts": [
+  {
+   "id": "e-001",
+   "verdict": "keep",
+   "task": "6.2"
+  },
+  {
+   "id": "e-002",
+   "verdict": "keep",
+   "task": "6.2"
+  },
+  {
+   "id": "e-003",
+   "verdict": "keep",
+   "task": "6.2"
+  },
+  {
+   "id": "e-004",
+   "verdict": "keep",
+   "task": "6.2"
+  },
+  {
+   "id": "e-005",
+   "verdict": "keep",
+   "task": "6.2"
+  },
+  {
+   "id": "e-006",
+   "verdict": "keep",
+   "task": "6.2"
+  },
+  {
+   "id": "e-007",
+   "verdict": "keep",
+   "task": "6.2"
+  },
+  {
+   "id": "e-008",
+   "verdict": "move",
+   "task": "6.4",
+   "reason": "Tests grounding answers in supplied documents (quote extraction and permission to say not found), which is the Grounding and Source Citation skill."
+  },
+  {
+   "id": "e-009",
+   "verdict": "keep",
+   "task": "6.2"
+  },
+  {
+   "id": "e-010",
+   "verdict": "keep",
+   "task": "6.3"
+  },
+  {
+   "id": "e-011",
+   "verdict": "keep",
+   "task": "6.3"
+  },
+  {
+   "id": "e-012",
+   "verdict": "keep",
+   "task": "6.3"
+  },
+  {
+   "id": "e-013",
+   "verdict": "keep",
+   "task": "6.3"
+  },
+  {
+   "id": "e-014",
+   "verdict": "keep",
+   "task": "6.3"
+  },
+  {
+   "id": "e-015",
+   "verdict": "keep",
+   "task": "6.3"
+  },
+  {
+   "id": "e-016",
+   "verdict": "keep",
+   "task": "6.3"
+  },
+  {
+   "id": "e-017",
+   "verdict": "keep",
+   "task": "6.3"
+  },
+  {
+   "id": "e-018",
+   "verdict": "keep",
+   "task": "6.3"
+  },
+  {
+   "id": "e-019",
+   "verdict": "keep",
+   "task": "6.1"
+  },
+  {
+   "id": "e-020",
+   "verdict": "keep",
+   "task": "6.1"
+  },
+  {
+   "id": "e-021",
+   "verdict": "keep",
+   "task": "6.1"
+  },
+  {
+   "id": "e-022",
+   "verdict": "keep",
+   "task": "6.1"
+  },
+  {
+   "id": "e-023",
+   "verdict": "keep",
+   "task": "6.1"
+  },
+  {
+   "id": "e-024",
+   "verdict": "keep",
+   "task": "6.1"
+  },
+  {
+   "id": "e-025",
+   "verdict": "keep",
+   "task": "6.1"
+  },
+  {
+   "id": "e-026",
+   "verdict": "keep",
+   "task": "6.1"
+  },
+  {
+   "id": "e-027",
+   "verdict": "keep",
+   "task": "8.1"
+  },
+  {
+   "id": "e-028",
+   "verdict": "keep",
+   "task": "8.1"
+  },
+  {
+   "id": "e-029",
+   "verdict": "keep",
+   "task": "8.1"
+  },
+  {
+   "id": "e-030",
+   "verdict": "keep",
+   "task": "8.1"
+  },
+  {
+   "id": "e-031",
+   "verdict": "keep",
+   "task": "8.1"
+  },
+  {
+   "id": "e-032",
+   "verdict": "keep",
+   "task": "8.1"
+  },
+  {
+   "id": "e-033",
+   "verdict": "keep",
+   "task": "8.1"
+  },
+  {
+   "id": "e-034",
+   "verdict": "move",
+   "task": "2.1",
+   "reason": "Tests tool_use/tool_result message structure, a Messages API mechanic, not tool design."
+  },
+  {
+   "id": "e-035",
+   "verdict": "move",
+   "task": "2.1",
+   "reason": "Tests the tool_choice request setting, a Messages API tool-use mechanic, not tool design."
+  },
+  {
+   "id": "e-036",
+   "verdict": "move",
+   "task": "2.1",
+   "reason": "Tests tool_choice request behaviour and a 400 on a newer model, a Messages API mechanic rather than tool design."
+  },
+  {
+   "id": "e-037",
+   "verdict": "keep",
+   "task": "8.1"
+  },
+  {
+   "id": "e-038",
+   "verdict": "move",
+   "task": "2.1",
+   "reason": "Tests the disable_parallel_tool_use request setting, a Messages API tool-use mechanic rather than tool design."
+  },
+  {
+   "id": "e-039",
+   "verdict": "keep",
+   "task": "8.2"
+  },
+  {
+   "id": "e-040",
+   "verdict": "keep",
+   "task": "8.2"
+  },
+  {
+   "id": "e-041",
+   "verdict": "keep",
+   "task": "8.2"
+  },
+  {
+   "id": "e-042",
+   "verdict": "keep",
+   "task": "8.2"
+  },
+  {
+   "id": "e-043",
+   "verdict": "keep",
+   "task": "8.2"
+  },
+  {
+   "id": "e-044",
+   "verdict": "keep",
+   "task": "8.2"
+  },
+  {
+   "id": "e-045",
+   "verdict": "keep",
+   "task": "8.3"
+  },
+  {
+   "id": "e-046",
+   "verdict": "keep",
+   "task": "8.3"
+  },
+  {
+   "id": "e-047",
+   "verdict": "keep",
+   "task": "8.3"
+  },
+  {
+   "id": "e-048",
+   "verdict": "keep",
+   "task": "8.3"
+  },
+  {
+   "id": "f-014",
+   "verdict": "keep",
+   "task": "6.1"
+  },
+  {
+   "id": "f-015",
+   "verdict": "keep",
+   "task": "6.1"
+  },
+  {
+   "id": "f-016",
+   "verdict": "keep",
+   "task": "6.2"
+  },
+  {
+   "id": "f-017",
+   "verdict": "keep",
+   "task": "6.2"
+  },
+  {
+   "id": "f-018",
+   "verdict": "keep",
+   "task": "6.4"
+  },
+  {
+   "id": "f-019",
+   "verdict": "keep",
+   "task": "6.4"
+  },
+  {
+   "id": "f-020",
+   "verdict": "keep",
+   "task": "6.4"
+  },
+  {
+   "id": "f-021",
+   "verdict": "keep",
+   "task": "6.4"
+  },
+  {
+   "id": "f-022",
+   "verdict": "keep",
+   "task": "6.4"
+  },
+  {
+   "id": "f-023",
+   "verdict": "keep",
+   "task": "6.4"
+  },
+  {
+   "id": "f-024",
+   "verdict": "keep",
+   "task": "6.4"
+  },
+  {
+   "id": "f-025",
+   "verdict": "keep",
+   "task": "6.4"
+  },
+  {
+   "id": "f-026",
+   "verdict": "keep",
+   "task": "8.1"
+  },
+  {
+   "id": "f-027",
+   "verdict": "keep",
+   "task": "8.1"
+  },
+  {
+   "id": "f-028",
+   "verdict": "keep",
+   "task": "8.1"
+  },
+  {
+   "id": "h-007",
+   "verdict": "keep",
+   "task": "6.1"
+  },
+  {
+   "id": "h-008",
+   "verdict": "keep",
+   "task": "6.1"
+  },
+  {
+   "id": "h-009",
+   "verdict": "keep",
+   "task": "6.2"
+  },
+  {
+   "id": "h-010",
+   "verdict": "keep",
+   "task": "6.3"
+  },
+  {
+   "id": "h-011",
+   "verdict": "keep",
+   "task": "6.3"
+  },
+  {
+   "id": "h-012",
+   "verdict": "keep",
+   "task": "6.3"
+  },
+  {
+   "id": "h-013",
+   "verdict": "keep",
+   "task": "6.4"
+  },
+  {
+   "id": "h-018",
+   "verdict": "keep",
+   "task": "8.2"
+  },
+  {
+   "id": "h-019",
+   "verdict": "keep",
+   "task": "8.2"
+  },
+  {
+   "id": "h-020",
+   "verdict": "keep",
+   "task": "8.2"
+  },
+  {
+   "id": "h-021",
+   "verdict": "move",
+   "task": "8.2",
+   "reason": "The mechanism is already chosen; it tests constraints of integrating an MCP server through the connector (transport, tools only)."
+  },
+  {
+   "id": "h-022",
+   "verdict": "keep",
+   "task": "8.3"
+  }
+ ],
+ "gaps": [
+  {
+   "task": "6.1",
+   "missing": "Subagent isolation in a custom or Agent SDK agent (the only subagent question is a Claude Code file survey)"
+  },
+  {
+   "task": "6.1",
+   "missing": "Choosing between techniques from a trace: when compaction or pruning is enough versus when the criteria for a fresh session are met, in an API agent rather than Claude Code"
+  },
+  {
+   "task": "6.1",
+   "missing": "Drift without bloat: instructions or persona fading late in a long agent run and the technique that restores them"
+  },
+  {
+   "task": "6.2",
+   "missing": "Zero-shot versus single- or multi-shot choice (a case where examples over-constrain and should be removed, or none are needed)"
+  },
+  {
+   "task": "6.2",
+   "missing": "Output constraints such as length limits or a fixed response structure as the revision that closes an eval gap"
+  },
+  {
+   "task": "6.2",
+   "missing": "Input sanitization beyond wrapping in tags: stripping or escaping user text that collides with the prompt delimiters or template variables"
+  },
+  {
+   "task": "6.2",
+   "missing": "Keeping the gap closed: adding the failing cases to the regression set, and a revision that fixes one slice but regresses another"
+  },
+  {
+   "task": "6.3",
+   "missing": "Defensive parsing of a free-text fallback: extracting JSON from a reply with a preamble or code fence when structured outputs are unavailable, and failing closed"
+  },
+  {
+   "task": "6.3",
+   "missing": "Handling unexpected but parseable output downstream: unknown values or extra fields, reject or quarantine rather than default silently"
+  },
+  {
+   "task": "6.3",
+   "missing": "Handling a refusal or safety stop in a structured-output response as its own scenario (only one option in a multi-select mentions it)"
+  },
+  {
+   "task": "6.4",
+   "missing": "Freshness as the deciding factor between full-context and retrieval (data that changes hourly, stale index or stale cached prefix)"
+  },
+  {
+   "task": "6.4",
+   "missing": "Cost as the deciding factor for a mid-sized corpus: comparing per-request cost of full context with caching against retrieval"
+  },
+  {
+   "task": "6.4",
+   "missing": "Constructing the request so each answer cites document and location (page or section) when the API citations feature is not used"
+  },
+  {
+   "task": "8.1",
+   "missing": "Choice of execution side: client-executed tool versus server-executed tool, and where the code and credentials must run"
+  },
+  {
+   "task": "8.1",
+   "missing": "Approval pattern implementation: how the loop pauses on a tool call and resumes or returns a denial result to the model"
+  },
+  {
+   "task": "8.1",
+   "missing": "Assembling the tool set for performance by scoping tools per task or per agent (only deferred loading and deduplication are covered)"
+  },
+  {
+   "task": "8.2",
+   "missing": "Choosing stdio for a local, single-user server (the only transport-choice question goes from stdio to HTTP)"
+  },
+  {
+   "task": "8.2",
+   "missing": "Building a server: declaring a tool with its input schema and description in an MCP SDK, and capability declaration at initialisation"
+  },
+  {
+   "task": "8.2",
+   "missing": "Integrating an MCP server into an Agent SDK agent or custom harness (server configuration and allowing its tools)"
+  },
+  {
+   "task": "8.2",
+   "missing": "Deploying a remote server: hosting, session state and scaling behind HTTP"
+  },
+  {
+   "task": "8.3",
+   "missing": "Who maintains the capability as the deciding factor (vendor-maintained MCP server versus tools the team owns)"
+  },
+  {
+   "task": "8.3",
+   "missing": "How Claude discovers and invokes each mechanism as the deciding factor (Skill loaded from its description versus tool definitions always in the request versus MCP tool listing)"
+  },
+  {
+   "task": "8.3",
+   "missing": "Built-in client-side tools (bash, text editor, computer use, code execution) versus writing a custom tool for the same job"
+  }
+ ]
+}

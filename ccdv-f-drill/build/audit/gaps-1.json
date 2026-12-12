@@ -1,0 +1,37 @@
+{
+ "1.1": [
+  "Cloud-platform deployment (Bedrock, Vertex AI) versus the first-party API as a constraint on which agent runtime or managed features are available",
+  "Choosing how to split work between orchestrator and subagents when subtasks are tightly coupled (decomposition that should NOT be split, or split along the wrong boundary)",
+  "Error tolerance as the deciding factor where an irreversible action needs a human approval checkpoint inside an otherwise agentic design"
+ ],
+ "1.2": [
+  "Agent SDK hook used to make a required action always happen (for example an audit log or test run via PostToolUse or Stop hook) instead of relying on a system-prompt instruction",
+  "Correcting a hook configuration that never fires: wrong event or matcher that does not match the tool name",
+  "Hook callback return values in the Agent SDK: denying a call or modifying tool input from PreToolUse",
+  "Defining custom tools for an Agent SDK agent (in-process MCP server) and naming them correctly in the allowed tools list",
+  "Correcting Agent SDK agent options other than tools: system prompt preset, setting sources for CLAUDE.md and project settings, permission mode",
+  "Custom harness handling of a failed tool execution: returning a tool_result with is_error so the loop continues instead of crashing"
+ ],
+ "1.3": [
+  "A question built on an actual trace excerpt (turn-by-turn tool calls) rather than a prose description",
+  "Tool-use loop that terminates too early: agent declares completion with work remaining, and the missing pattern is a completion check",
+  "Memory misapplied: stale or contradictory stored memory overriding current instructions, diagnosed from a trace",
+  "Subagent isolation misapplied the other way: parallel subagents writing to the same files or shared state and conflicting"
+ ],
+ "3.1": [
+  "Surface differences: desktop, IDE extension, web and mobile (what runs locally versus in the cloud, moving a session between surfaces)",
+  "Interactive session management: continue versus resume, /clear, /compact, and rewind or checkpoints",
+  "Permission modes by name: default, acceptEdits, plan mode, bypassPermissions, and when each fits",
+  "Built-in commands such as /init, /memory, /permissions, /mcp, /context, /model",
+  "CLAUDE.md precedence when levels conflict: managed, user, project, CLAUDE.local.md, and subdirectory files loaded on demand",
+  "settings.json precedence order when user, project, local and command-line settings disagree, and that deny beats allow",
+  "Streaming input in headless mode (stream-json input format for multi-turn piping)"
+ ],
+ "3.2": [
+  "Authoring a plugin: manifest and directory layout, marketplace file, versioning and updates",
+  "Authoring a Skill: SKILL.md frontmatter, supporting files and scripts loaded on demand, restricting tools with allowed-tools",
+  "Personal versus project scope for skills and subagents (home directory versus the repository .claude folder) and which wins on a name clash",
+  "Authoring a hook configuration in settings.json: choosing the event, the matcher, and what the exit code or JSON output does",
+  "Slash command versus Skill versus subagent when the three look interchangeable (a direct comparison item with all as options)"
+ ]
+}
