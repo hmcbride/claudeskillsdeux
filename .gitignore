@@ -8,3 +8,7 @@ ccar_p_drill/
 # A saved copy of a NIST web page. Its HTML embeds that site's own map-service
 # token, which GitHub's push protection rejects. Kept on disk, not published.
 ccdv-p-drill/build/refs/pages-e/nist_rmf.html
+
+# A separate clone of the internal Unity-Advisory-Tech/ua-bundle-desk repository.
+# It has its own git history and must not be added here.
+ua-bundle-desk/
